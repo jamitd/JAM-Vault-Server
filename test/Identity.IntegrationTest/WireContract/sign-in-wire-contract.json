@@ -1,0 +1,2133 @@
+{
+  "password: web": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: browser": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "browser",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: desktop": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "desktop",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: mobile": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "mobile",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: cli": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "cli",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: connector": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "connector",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+86400",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 86400,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: scope api only": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "scope": "api",
+      "token_type": "Bearer"
+    }
+  },
+  "password: scopes in reverse order": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: scope repeated": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: no scope": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: scope offline_access only": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: scope of another client": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_scope"
+    }
+  },
+  "password: unknown scope": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_scope"
+    }
+  },
+  "password: scope openid": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_scope"
+    }
+  },
+  "password: email in capitals": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: unneeded client secret": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "password: wrong password": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "ErrorModel": {
+        "Message": "Username or password is incorrect. Try again.",
+        "Object": "error"
+      },
+      "error": "invalid_grant",
+      "error_description": "invalid_username_or_password"
+    }
+  },
+  "password: unknown user": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "ErrorModel": {
+        "Message": "Username or password is incorrect. Try again.",
+        "Object": "error"
+      },
+      "error": "invalid_grant",
+      "error_description": "invalid_username_or_password"
+    }
+  },
+  "password: no username": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "password: no password": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "ErrorModel": {
+        "Message": "Username or password is incorrect. Try again.",
+        "Object": "error"
+      },
+      "error": "invalid_grant",
+      "error_description": "invalid_username_or_password"
+    }
+  },
+  "password: empty password": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "ErrorModel": {
+        "Message": "Username or password is incorrect. Try again.",
+        "Object": "error"
+      },
+      "error": "invalid_grant",
+      "error_description": "invalid_username_or_password"
+    }
+  },
+  "password: username too long": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "password: password too long": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "password: no device": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "ErrorModel": {
+        "Message": "no device information provided",
+        "Object": "error"
+      },
+      "error": "device_error",
+      "error_description": "No device information provided"
+    }
+  },
+  "malformed: empty form": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_request"
+    }
+  },
+  "malformed: no grant type": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "unsupported_grant_type"
+    }
+  },
+  "malformed: unknown grant type": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "unsupported_grant_type"
+    }
+  },
+  "malformed: grant type too long": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "unsupported_grant_type"
+    }
+  },
+  "malformed: no client": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_request"
+    }
+  },
+  "malformed: unknown client": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_client"
+    }
+  },
+  "malformed: unknown client prefix": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_client"
+    }
+  },
+  "malformed: client too long": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_request"
+    }
+  },
+  "malformed: send client asks for the password grant": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "unauthorized_client"
+    }
+  },
+  "malformed: web client asks for the client credentials grant": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "unauthorized_client"
+    }
+  },
+  "malformed: web client asks for the device code grant": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "unauthorized_client"
+    }
+  },
+  "malformed: web client asks for the token exchange grant": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "unsupported_grant_type"
+    }
+  },
+  "malformed: GET": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_request"
+    }
+  },
+  "malformed: JSON body": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_request"
+    }
+  },
+  "refresh: first use": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "refresh: second use": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "refresh: fewer scopes": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "refresh: more scopes": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "bitwarden",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "refresh: another client": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "refresh: unknown token": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "refresh: token too long": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "refresh: no token": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_request"
+    }
+  },
+  "refresh: send client": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "user API key": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "client_id": "user.<guid>",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>",
+          "type": "User"
+        }
+      },
+      "expires_in": 3600,
+      "scope": "api",
+      "token_type": "Bearer"
+    }
+  },
+  "user API key: no scope": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "client_id": "user.<guid>",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>",
+          "type": "User"
+        }
+      },
+      "expires_in": 3600,
+      "scope": "api",
+      "token_type": "Bearer"
+    }
+  },
+  "user API key: scope offline_access": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_scope"
+    }
+  },
+  "user API key: no device": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "ErrorModel": {
+        "Message": "no device information provided",
+        "Object": "error"
+      },
+      "error": "device_error",
+      "error_description": "No device information provided"
+    }
+  },
+  "user API key: wrong secret": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_client"
+    }
+  },
+  "user API key: no secret": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_client"
+    }
+  },
+  "user API key: secret too long": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_request"
+    }
+  },
+  "user API key: unknown user": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_client"
+    }
+  },
+  "user API key: password grant": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "unauthorized_client"
+    }
+  },
+  "user API key: basic authentication": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "Application"
+          ],
+          "client_id": "user.<guid>",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api"
+          ],
+          "sstamp": "<value>",
+          "sub": "<guid>",
+          "type": "User"
+        }
+      },
+      "expires_in": 3600,
+      "scope": "api",
+      "token_type": "Bearer"
+    }
+  },
+  "user API key: basic authentication with the wrong secret": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_client"
+    }
+  },
+  "user API key: basic authentication that is not base64": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_request"
+    }
+  },
+  "organization API key": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "client_id": "organization.<guid>",
+          "client_sub": "<guid>",
+          "client_type": "Organization",
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "nbf": "iat+0",
+          "scope": [
+            "api.organization"
+          ]
+        }
+      },
+      "expires_in": 3600,
+      "scope": "api.organization",
+      "token_type": "Bearer"
+    }
+  },
+  "organization API key: scope of another client": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_scope"
+    }
+  },
+  "organization API key: organization disabled": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_client"
+    }
+  },
+  "installation": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "client_id": "installation.<guid>",
+          "client_sub": "<guid>",
+          "exp": "iat+86400",
+          "iat": "iat+0",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "nbf": "iat+0",
+          "scope": [
+            "api.licensing",
+            "api.push"
+          ]
+        }
+      },
+      "expires_in": 86400,
+      "scope": "api.licensing api.push",
+      "token_type": "Bearer"
+    }
+  },
+  "installation: no scope": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "client_id": "installation.<guid>",
+          "client_sub": "<guid>",
+          "exp": "iat+86400",
+          "iat": "iat+0",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "nbf": "iat+0",
+          "scope": [
+            "api.installation",
+            "api.licensing",
+            "api.push"
+          ]
+        }
+      },
+      "expires_in": 86400,
+      "scope": "api.installation api.licensing api.push",
+      "token_type": "Bearer"
+    }
+  },
+  "send: no send id": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_request",
+      "error_description": "send_id is required.",
+      "send_access_error_type": "send_id_required"
+    }
+  },
+  "send: unknown send": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant",
+      "error_description": "send_id_invalid",
+      "send_access_error_type": "send_id_invalid"
+    }
+  },
+  "passkey: no token": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "passkey: invalid token": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_request"
+    }
+  },
+  "authorize: signed in": {
+    "status": 303,
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "Location": "https://localhost:8080/sso-connector.html?code=<value>&state=test-state&iss=http%3A%2F%2Flocalhost"
+  },
+  "code: wrong verifier": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "code: no verifier": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "code: verifier too short": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "code: wrong redirect": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "code: no redirect": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "unauthorized_client"
+    }
+  },
+  "code: another client": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "code: unknown code": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "code: no code": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "code: redeemed as a refresh token": {
+    "status": 400,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "error": "invalid_grant"
+    }
+  },
+  "code: redeemed": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "body": {
+      "AccountKeys": {
+        "Object": "privateKeys",
+        "publicKeyEncryptionKeyPair": {
+          "Object": "publicKeyEncryptionKeyPair",
+          "publicKey": "pk_test",
+          "wrappedPrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+      },
+      "ForcePasswordReset": false,
+      "Kdf": 0,
+      "KdfIterations": 600000,
+      "KdfMemory": null,
+      "KdfParallelism": null,
+      "Key": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "MasterPasswordPolicy": {
+        "Object": "masterPasswordPolicy"
+      },
+      "PrivateKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "UserDecryptionOptions": {
+        "HasMasterPassword": true,
+        "MasterPasswordUnlock": {
+          "Kdf": {
+            "Iterations": 600000,
+            "KdfType": 0
+          },
+          "MasterKeyEncryptedUserKey": "2.AAECAwQFBgcICQoLDA0ODw==|QmFzZTY0UGFydA==|AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "Salt": "test@email.qa"
+        },
+        "Object": "userDecryptionOptions"
+      },
+      "access_token": {
+        "header": {
+          "alg": "RS256",
+          "kid": "<value>",
+          "typ": "at+jwt"
+        },
+        "payload": {
+          "amr": [
+            "external"
+          ],
+          "auth_time": "<time>",
+          "client_id": "web",
+          "device": "<guid>",
+          "devicetype": "FirefoxExtension",
+          "email": "test@email.qa",
+          "email_verified": true,
+          "exp": "iat+3600",
+          "iat": "iat+0",
+          "idp": "sso",
+          "iss": "http://localhost",
+          "jti": "<value>",
+          "name": "name",
+          "nbf": "iat+0",
+          "premium": false,
+          "scope": [
+            "api",
+            "offline_access"
+          ],
+          "sid": "<value>",
+          "sstamp": "<value>",
+          "sub": "<guid>"
+        }
+      },
+      "expires_in": 3600,
+      "refresh_token": "<value>",
+      "scope": "api offline_access",
+      "token_type": "Bearer"
+    }
+  },
+  "authorize: fragment response mode": {
+    "status": 303,
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "Location": "https://localhost:8080/sso-connector.html#code=<value>&state=test-state&iss=http%3A%2F%2Flocalhost"
+  },
+  "authorize: prompt none, signed out": {
+    "status": 303,
+    "Cache-Control": "no-store, no-cache, max-age=0",
+    "Pragma": "no-cache",
+    "Location": "https://localhost:8080/sso-connector.html?error=login_required&state=test-state#_"
+  },
+  "authorize: signed out": {
+    "status": 303,
+    "Location": "http://localhost/sso/Login?ReturnUrl=%2Fconnect%2Fauthorize%2Fcallback%3Fclient_id%3Dweb%26redirect_uri%3Dhttps%253A%252F%252Flocalhost%253A8080%252Fsso-connector.html%26response_type%3Dcode%26scope%3Dapi%2520offline_access%26state%3Dtest-state%26code_challenge%3Dw1TpKUdYE9hUAcNSeeSRFioHDxfUxuHho_JHAfZ_vDM%26code_challenge_method%3DS256%26domain_hint%3Dorg"
+  },
+  "authorize: unknown client": {
+    "status": 303,
+    "Location": "http://localhost/home/error?errorId=<value>"
+  },
+  "authorize: client without the code grant": {
+    "status": 303,
+    "Location": "http://localhost/home/error?errorId=<value>"
+  },
+  "authorize: unregistered redirect": {
+    "status": 303,
+    "Location": "http://localhost/home/error?errorId=<value>"
+  },
+  "authorize: no redirect": {
+    "status": 303,
+    "Location": "http://localhost/home/error?errorId=<value>"
+  },
+  "authorize: no code challenge": {
+    "status": 303,
+    "Location": "http://localhost/home/error?errorId=<value>"
+  },
+  "authorize: plain code challenge": {
+    "status": 303,
+    "Location": "http://localhost/home/error?errorId=<value>"
+  },
+  "authorize: token response type": {
+    "status": 303,
+    "Location": "http://localhost/home/error?errorId=<value>"
+  },
+  "authorize: scope of another client": {
+    "status": 303,
+    "Location": "http://localhost/home/error?errorId=<value>"
+  },
+  "discovery: keys": {
+    "status": 200,
+    "Content-Type": "application/json; charset=UTF-8",
+    "body": {
+      "keys": [
+        {
+          "alg": "RS256",
+          "e": "AQAB",
+          "kid": "<value>",
+          "kty": "RSA",
+          "n": "<value>",
+          "use": "sig"
+        }
+      ]
+    }
+  },
+  "endpoint: introspect": {
+    "status": 404
+  },
+  "endpoint: revocation": {
+    "status": 404
+  },
+  "endpoint: userinfo": {
+    "status": 404
+  },
+  "endpoint: endsession": {
+    "status": 404
+  },
+  "endpoint: checksession": {
+    "status": 404
+  },
+  "endpoint: par": {
+    "status": 404
+  },
+  "endpoint: deviceauthorization": {
+    "status": 400
+  },
+  "endpoint: ciba": {
+    "status": 400
+  }
+}
