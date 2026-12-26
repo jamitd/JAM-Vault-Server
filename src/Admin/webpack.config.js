@@ -18,6 +18,7 @@ module.exports = {
       "font-awesome/css/font-awesome.css",
       "toastr",
       "toastr/build/toastr.css",
+      "qrcode-generator",
     ],
   },
   output: {
@@ -54,6 +55,13 @@ module.exports = {
           exposes: ["toastr"],
         },
       },
+      {
+        test: require.resolve("qrcode-generator"),
+        loader: "expose-loader",
+        options: {
+          exposes: ["qrcode"],
+        },
+      },
     ],
   },
   resolve: {
@@ -63,6 +71,7 @@ module.exports = {
       // webpack to resolve "jquery" to the CJS build so the expose-loader
       // rule fires and window.$ / window.jQuery are set for inline scripts.
       jquery: require.resolve("jquery"),
+      "qrcode-generator": require.resolve("qrcode-generator"),
     },
   },
   plugins: [

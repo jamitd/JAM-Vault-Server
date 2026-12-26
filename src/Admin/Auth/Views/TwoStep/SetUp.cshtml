@@ -1,0 +1,44 @@
+@model TwoStepSetUpModel
+@{
+    ViewData["Title"] = "Set up two-step sign-in";
+}
+
+<section class="panel">
+    <div class="panel-body">
+        <h1>Set up two-step sign-in</h1>
+        <p>From now on you sign in with your email link and a code from your phone.</p>
+        <ol>
+            <li>Install an authenticator app on your phone, such as Microsoft Authenticator.</li>
+            <li>In the app, press the plus button and choose to scan a QR code.</li>
+            <li>Scan this picture.</li>
+        </ol>
+        <div class="qr" id="qr" role="img" aria-label="QR code for your authenticator app"
+             data-uri="@Model.SetUp.Uri"></div>
+        <details class="mb-3">
+            <summary>I cannot scan it</summary>
+            <p class="mt-2">Choose to enter a key by hand in the app, and type this:</p>
+            <p><code>@Model.SetUp.Secret</code></p>
+        </details>
+        <form method="post" asp-action="SetUp">
+            <input type="hidden" name="Ticket" value="@Model.Ticket" />
+            <div class="mb-3">
+                <label class="form-label" asp-for="Code">Then type the 6-digit code that the app shows</label>
+                <input class="form-control" asp-for="Code" autocomplete="one-time-code" inputmode="numeric" required autofocus />
+                <span class="text-danger" asp-validation-for="Code"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Finish</button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const target = document.getElementById('qr');
+            const code = qrcode(0, 'M');
+            code.addData(target.dataset.uri);
+            code.make();
+            target.innerHTML = code.createSvgTag({ scalable: true, margin: 0 });
+        })();
+    </script>
+}

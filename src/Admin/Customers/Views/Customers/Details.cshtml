@@ -1,0 +1,290 @@
+@model CustomerDetailsModel
+@{
+    ViewData["Title"] = Model.Name;
+    var kind = CustomerRoutes.GetKind(Model.Kind);
+    var isOrganization = Model.Kind == CustomerKind.Organization;
+    var canChange = Model.CanEdit && Model.Kind != CustomerKind.Invitation;
+    var suspended = Model.Plan?.SuspendedDate is not null;
+    var memberCount = Model.Members.Count(m => m.Status != OrganizationUserStatusType.Revoked);
+    var lastDay = CustomerDates.ToLastDay(Model.Plan?.ValidUntil)?.ToString("yyyy-MM-dd");
+}
+
+<a class="back-link" asp-action="Index">Back to customers</a>
+<div class="page-head">
+    <div>
+        <h1>@Model.Name</h1>
+        <p>
+            @CustomerText.GetPlan(Model.Plan?.Type)@(isOrganization ? $", {memberCount} of {Model.Seats?.ToString() ?? "unlimited"} places used" : "")
+        </p>
+    </div>
+    <span class="status status-@Model.Status.Style">@Model.Status.Label</span>
+</div>
+
+<div class="row">
+    <div class="col-xl-7">
+        @if (Model.Invited)
+        {
+            <section class="panel">
+                <div class="panel-head"><h2>Waiting for them to join</h2></div>
+                <div class="panel-body">
+                    <p>
+                        The invitation went to @Model.Email@(Model.InvitationSentDate is { } sent ? $" on {CustomerDates.FormatDay(sent)}" : "").
+                        They choose their own master password when they join.
+                    </p>
+                    @if (Model.CanEdit)
+                    {
+                        <div class="actions">
+                            <form method="post" asp-action="Resend" asp-route-kind="@kind" asp-route-id="@Model.Id">
+                                <button type="submit" class="btn btn-primary">Send it again</button>
+                            </form>
+                            <form method="post" asp-action="Cancel" asp-route-kind="@kind" asp-route-id="@Model.Id"
+                                  data-confirm="Cancel this invitation? The link in the email will stop working.">
+                                <button type="submit" class="btn btn-outline-danger">Cancel invitation</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        <section class="panel">
+            <div class="panel-head"><h2>Plan</h2></div>
+            <div class="panel-body">
+                <dl class="facts mb-3">
+                    <dt>Plan</dt>
+                    <dd>@CustomerText.GetPlan(Model.Plan?.Type)@(isOrganization && Model.Seats is not null ? $", {Model.Seats} people" : "")</dd>
+                    @if (Model.Plan is not null)
+                    {
+                        <dt>Last day</dt>
+                        <dd>@CustomerDates.FormatLastDay(Model.Plan.ValidUntil)</dd>
+                        <dt>Discount</dt>
+                        <dd>
+                            @if (Model.Discount is null)
+                            {
+                                <text>None</text>
+                            }
+                            else
+                            {
+                                @CustomerText.GetDiscount(Model.Discount.PercentOff, Model.Discount.Duration)
+                                <br />
+                                <span class="text-body-secondary">@Model.Discount.Reason</span>
+                            }
+                        </dd>
+                        @if (Model.FullPrice is { } fullPrice)
+                        {
+                            <dt>Next price</dt>
+                            <dd>
+                                @if (Model.NextPrice != fullPrice)
+                                {
+                                    <s>@CustomerText.GetPrice(fullPrice)</s>
+                                }
+                                @CustomerText.GetPrice(Model.NextPrice!.Value) a year
+                            </dd>
+                        }
+                    }
+                    else
+                    {
+                        <dt>What this means</dt>
+                        <dd>Nothing limits this account and nobody bills it. Give it a plan below.</dd>
+                    }
+                    <dt>Email</dt>
+                    <dd>@Model.Email</dd>
+                    <dt>Added</dt>
+                    <dd>@CustomerDates.FormatDay(Model.CreationDate)</dd>
+                </dl>
+
+                @if (canChange)
+                {
+                    <details class="change" open="@(Model.Plan is null)">
+                        <summary>@(Model.Plan is null ? "Give a plan" : "Change plan")</summary>
+                        <form method="post" asp-action="ChangePlan" asp-route-kind="@kind" asp-route-id="@Model.Id">
+                            <div class="row g-3 mb-3">
+                                @if (isOrganization)
+                                {
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="plan-type">Plan</label>
+                                        <select class="form-select" id="plan-type" name="Plan">
+                                            <option value="@AccountPlanType.Family" selected="@(Model.Plan?.Type == AccountPlanType.Family)">Family</option>
+                                            <option value="@AccountPlanType.Business" selected="@(Model.Plan?.Type == AccountPlanType.Business)">Business</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label" for="plan-seats">People</label>
+                                        <input class="form-control" id="plan-seats" type="number" min="1" name="Seats"
+                                               value="@(Model.Seats ?? Math.Max(memberCount, AccountPlanPrices.FamilyMembersIncluded))" required />
+                                    </div>
+                                }
+                                <div class="col-md-5">
+                                    <label class="form-label" for="plan-last-day">Last day</label>
+                                    <input class="form-control" id="plan-last-day" type="date" name="LastDay" value="@lastDay" />
+                                    <div class="form-text">Leave empty for no end date.</div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save plan</button>
+                        </form>
+                    </details>
+                }
+                @if (canChange && Model.Plan is not null)
+                {
+                    <details class="change">
+                        <summary>@(Model.Discount is null ? "Give a discount" : "Change discount")</summary>
+                        <form method="post" asp-action="SetDiscount" asp-route-kind="@kind" asp-route-id="@Model.Id">
+                            @await Html.PartialAsync("_DiscountFields", new DiscountFormModel
+                            {
+                                PercentOff = Model.Discount?.PercentOff,
+                                Duration = Model.Discount?.Duration ?? AccountPlanDiscountDuration.NextPayment,
+                                Reason = Model.Discount?.Reason,
+                            })
+                            <p class="form-text">
+                                It replaces any discount they have now. Payments are not connected yet, so for now
+                                JAM Vault only records it.
+                            </p>
+                            <button type="submit" class="btn btn-primary">Save discount</button>
+                        </form>
+                        @if (Model.Discount is not null)
+                        {
+                            <form class="mt-2" method="post" asp-action="RemoveDiscount" asp-route-kind="@kind"
+                                  asp-route-id="@Model.Id" data-confirm="Remove this discount?">
+                                <button type="submit" class="btn btn-outline-danger">Remove discount</button>
+                            </form>
+                        }
+                    </details>
+                    @if (Model.Plan.ValidUntil is not null)
+                    {
+                        <details class="change">
+                            <summary>Add free time</summary>
+                            <form method="post" asp-action="AddFreeTime" asp-route-kind="@kind" asp-route-id="@Model.Id">
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="free-days">Free days</label>
+                                        <input class="form-control" id="free-days" type="number" min="1" max="730"
+                                               name="days" value="30" required />
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Add free time</button>
+                            </form>
+                        </details>
+                    }
+                    @if (Model.Kind == CustomerKind.Person)
+                    {
+                        <details class="change">
+                            <summary>Move to a family plan</summary>
+                            <form method="post" asp-action="MoveToFamily" asp-route-id="@Model.Id">
+                                <p>
+                                    They get an email to set the family up. Their own passwords stay where they are. The
+                                    individual plan ends within @MoveAccountPlanCommand.DaysOldPlanStays days.
+                                </p>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-7">
+                                        <label class="form-label" for="family-name">Family name</label>
+                                        <input class="form-control" id="family-name" name="FamilyName" maxlength="50" required />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label" for="family-members">People</label>
+                                        <input class="form-control" id="family-members" type="number" name="Members" required
+                                               min="@AccountPlanPrices.FamilyMembersIncluded" max="@AccountPlanPrices.FamilyMembersMaximum"
+                                               value="@AccountPlanPrices.FamilyMembersIncluded" />
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Move to family</button>
+                            </form>
+                        </details>
+                    }
+                    @if (Model.Plan.Type == AccountPlanType.Family && !Model.Invited)
+                    {
+                        <details class="change">
+                            <summary>Move to an individual plan</summary>
+                            <form method="post" asp-action="MoveToIndividual" asp-route-id="@Model.Id"
+                                  data-confirm="Move this family's owner to an individual plan?">
+                                <p>
+                                    The owner gets an individual plan now. The family ends within
+                                    @MoveAccountPlanCommand.DaysOldPlanStays days, so there is time to copy shared passwords.
+                                </p>
+                                <button type="submit" class="btn btn-primary">Move to individual</button>
+                            </form>
+                        </details>
+                    }
+                }
+            </div>
+        </section>
+
+        @if (canChange && Model.Plan is not null)
+        {
+            <section class="panel panel-danger">
+                <div class="panel-head"><h2>@(suspended ? "Suspended" : "Suspend")</h2></div>
+                <div class="panel-body">
+                    @if (suspended)
+                    {
+                        <p>They can view and export their passwords, but not add or change them.</p>
+                        <form method="post" asp-action="Resume" asp-route-kind="@kind" asp-route-id="@Model.Id">
+                            <button type="submit" class="btn btn-primary">End the suspension</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p>They can still view and export their passwords, but not add or change them.</p>
+                        <form method="post" asp-action="Suspend" asp-route-kind="@kind" asp-route-id="@Model.Id"
+                              data-confirm="Suspend this customer? They will not be able to add or change passwords.">
+                            <button type="submit" class="btn btn-outline-danger">Suspend this customer</button>
+                        </form>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="col-xl-5">
+        @if (isOrganization)
+        {
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>People</h2>
+                    <a asp-controller="Organizations" asp-action="View" asp-route-id="@Model.Id">Account details</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <tbody>
+                            @foreach (var member in Model.Members)
+                            {
+                                <tr>
+                                    <td class="text-break">
+                                        @if (member.UserId is { } userId)
+                                        {
+                                            <a asp-controller="Users" asp-action="View" asp-route-id="@userId">@member.Email</a>
+                                        }
+                                        else
+                                        {
+                                            @member.Email
+                                        }
+                                    </td>
+                                    <td>@(member.Status == OrganizationUserStatusType.Confirmed ? member.Type : member.Status)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+        else if (Model.Kind == CustomerKind.Person)
+        {
+            <p><a asp-controller="Users" asp-action="View" asp-route-id="@Model.Id">Account details</a></p>
+        }
+
+        <section class="panel">
+            <div class="panel-head"><h2>History</h2></div>
+            <ul class="history">
+                @foreach (var activity in Model.History)
+                {
+                    <li>
+                        @CustomerText.GetActivity(activity)@(string.IsNullOrEmpty(activity.Detail) ? "" : $": {activity.Detail}")
+                        <small>@activity.AdminEmail, @CustomerDates.FormatTime(activity.CreationDate, Model.Now)</small>
+                    </li>
+                }
+                @if (Model.History.Count == 0)
+                {
+                    <li>Nothing has been changed here yet.</li>
+                }
+            </ul>
+        </section>
+    </div>
+</div>

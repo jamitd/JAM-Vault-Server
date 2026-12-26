@@ -1,0 +1,463 @@
+// The frame, panels and status labels shared by every page of the admin site.
+$plum-dark: #3f1136;
+$plum-tint: #f8f4f7;
+$plum-line: #e6dae3;
+$sidebar-width: 15.5rem;
+
+body {
+    background: $plum-tint;
+    line-height: 1.55;
+}
+
+.shell {
+    display: flex;
+    min-height: 100vh;
+    background: linear-gradient(to right, $plum $sidebar-width, transparent $sidebar-width);
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    flex: 0 0 $sidebar-width;
+    width: $sidebar-width;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem .875rem 1rem;
+    overflow-y: auto;
+    background: $plum;
+    color: #fff;
+}
+
+.sidebar-brand {
+    display: block;
+    padding: 0 .625rem;
+    margin-bottom: 1.75rem;
+    color: #fff;
+
+    &:hover {
+        color: #fff;
+        text-decoration: none;
+    }
+
+    span {
+        display: block;
+        margin-top: .625rem;
+        font-size: .9375rem;
+        color: rgba(#fff, .8);
+    }
+}
+
+.sidebar-nav {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: .625rem .625rem .5rem;
+        margin-bottom: .125rem;
+        border-radius: .375rem;
+        color: rgba(#fff, .85);
+
+        &:hover {
+            background: rgba(#fff, .1);
+            color: #fff;
+            text-decoration: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: -2px;
+        }
+    }
+
+    .active a {
+        background: #fff;
+        color: $plum;
+        font-weight: 600;
+    }
+
+    .fa {
+        width: 1.25rem;
+        text-align: center;
+    }
+
+    .count {
+        margin-left: auto;
+        min-width: 1.5rem;
+        padding: .125rem .4375rem 0;
+        border-radius: 1rem;
+        background: $strawberry;
+        color: #fff;
+        font-size: .8125rem;
+        font-weight: 600;
+        text-align: center;
+    }
+}
+
+.sidebar-foot {
+    padding: 1rem .625rem 0;
+    border-top: 1px solid rgba(#fff, .2);
+    font-size: .9375rem;
+
+    .email {
+        display: block;
+        margin-bottom: .5rem;
+        overflow-wrap: anywhere;
+        color: rgba(#fff, .85);
+    }
+}
+
+.page {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 2.5rem 1.25rem;
+
+    > main {
+        flex: 1;
+        width: 100%;
+        max-width: 74rem;
+    }
+
+    > footer {
+        max-width: 74rem;
+        margin-top: 2.5rem;
+        color: $text-muted;
+        font-size: .875rem;
+    }
+}
+
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+
+    h1 {
+        margin: 0;
+    }
+
+    p {
+        margin: .25rem 0 0;
+        color: $text-muted;
+    }
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: .75rem;
+}
+
+.panel {
+    margin-bottom: 1.5rem;
+    border: 1px solid $plum-line;
+    border-radius: .5rem;
+    background: #fff;
+
+    .table {
+        margin: 0;
+
+        th {
+            color: $text-muted;
+            font-size: .9375rem;
+            font-weight: 400;
+        }
+
+        th, td {
+            padding: .75rem 1.25rem .625rem;
+            border-color: $plum-line;
+            vertical-align: middle;
+        }
+
+        tr:last-child > td {
+            border-bottom: 0;
+        }
+    }
+}
+
+.panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: 1rem 1.25rem .875rem;
+    border-bottom: 1px solid $plum-line;
+
+    h2 {
+        margin: 0;
+    }
+}
+
+.panel-body {
+    padding: 1.25rem;
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+.panel-danger {
+    border-color: rgba($strawberry, .4);
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: minmax(8rem, 12rem) 1fr;
+    gap: .625rem 1rem;
+    margin: 0;
+
+    dt {
+        color: $text-muted;
+        font-weight: 400;
+    }
+
+    dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+.status {
+    display: inline-block;
+    padding: .25rem .625rem .125rem;
+    border-radius: .25rem;
+    background: #eee;
+    color: $anthracite;
+    font-size: .875rem;
+    line-height: 1.3;
+    white-space: nowrap;
+
+    &-active { background: #e2f1e4; color: #225c2d; }
+    &-grace { background: #fbeed6; color: #6f4708; }
+    &-viewonly { background: #fce1e8; color: $raspberry; }
+    &-portal { background: #efe3ec; color: $plum; }
+}
+
+.tallies {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    margin: 0 0 1.5rem;
+    border: 1px solid $plum-line;
+    border-radius: .5rem;
+    background: #fff;
+
+    a {
+        padding: 1.125rem 1.25rem .875rem;
+        color: $anthracite;
+
+        + a {
+            border-left: 1px solid $plum-line;
+        }
+
+        &:hover {
+            background: $plum-tint;
+            text-decoration: none;
+        }
+    }
+
+    strong {
+        display: block;
+        color: $plum;
+        font-size: 2rem;
+        font-weight: 600;
+        line-height: 1.1;
+        font-variant-numeric: lining-nums tabular-nums;
+    }
+}
+
+.tasks, .history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        padding: .875rem 1.25rem .75rem;
+
+        + li {
+            border-top: 1px solid $plum-line;
+        }
+    }
+
+    small {
+        display: block;
+        color: $text-muted;
+        font-size: .9375rem;
+    }
+}
+
+.tasks li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid $plum-line;
+
+    input {
+        flex: 1 1 16rem;
+        width: auto;
+    }
+
+    select {
+        width: auto;
+    }
+}
+
+.choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: .75rem;
+
+    label {
+        display: block;
+        padding: 1rem;
+        border: 1px solid $plum-line;
+        border-radius: .5rem;
+        cursor: pointer;
+
+        &:has(input:checked) {
+            border-color: $plum;
+            box-shadow: inset 0 0 0 1px $plum;
+            background: $plum-tint;
+        }
+
+        &:has(input:focus-visible) {
+            outline: 2px solid $plum;
+            outline-offset: 2px;
+        }
+    }
+
+    input {
+        accent-color: $plum;
+        margin-right: .375rem;
+    }
+
+    small {
+        display: block;
+        margin-top: .25rem;
+        color: $text-muted;
+        font-size: .9375rem;
+    }
+}
+
+.notice {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem .875rem;
+    border: 1px solid #d9c3d3;
+    border-radius: .5rem;
+    background: #f3e9f0;
+    color: $anthracite;
+}
+
+.signed-out {
+    max-width: 30rem;
+    margin: 0 auto;
+    padding: 4rem 1.25rem 2rem;
+
+    .brand {
+        margin-bottom: 1.5rem;
+        padding: 1.5rem;
+        border-radius: .5rem;
+        background: $plum;
+        text-align: center;
+    }
+
+    footer {
+        color: $text-muted;
+        font-size: .875rem;
+    }
+}
+
+.qr {
+    display: block;
+    width: 12rem;
+    height: 12rem;
+    margin: 0 auto 1rem;
+}
+
+.recovery-code {
+    padding: 1rem;
+    border: 1px solid $plum-line;
+    border-radius: .375rem;
+    background: $plum-tint;
+    font-family: $font-family-monospace;
+    font-size: 1.125rem;
+    text-align: center;
+}
+
+.change {
+    border-top: 1px solid $plum-line;
+
+    summary {
+        padding: .75rem 0 .625rem;
+        color: $plum;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    &[open] {
+        padding-bottom: 1.25rem;
+    }
+}
+
+.actions, .pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+@include media-breakpoint-down(lg) {
+    .shell {
+        display: block;
+        background: none;
+    }
+
+    .sidebar {
+        position: static;
+        width: auto;
+        height: auto;
+        padding: 1rem;
+    }
+
+    .sidebar-brand {
+        margin-bottom: 1rem;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+
+    .page {
+        padding: 1.5rem 1rem;
+    }
+
+    .facts {
+        grid-template-columns: 1fr;
+        gap: 0;
+
+        dd {
+            margin-bottom: .75rem;
+        }
+    }
+}
