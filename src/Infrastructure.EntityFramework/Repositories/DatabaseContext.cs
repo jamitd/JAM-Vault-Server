@@ -9,6 +9,7 @@ using Bit.Infrastructure.EntityFramework.Dirt.Models;
 using Bit.Infrastructure.EntityFramework.Models;
 using Bit.Infrastructure.EntityFramework.NotificationCenter.Models;
 using Bit.Infrastructure.EntityFramework.Pam.Models;
+using Bit.Infrastructure.EntityFramework.Partner;
 using Bit.Infrastructure.EntityFramework.Platform;
 using Bit.Infrastructure.EntityFramework.Providers.Models;
 using Bit.Infrastructure.EntityFramework.SecretsManager.Models;
@@ -32,6 +33,11 @@ public class DatabaseContext : DbContext
 
     public DbSet<AccountLock> AccountLocks { get; set; }
     public DbSet<AccountPlan> AccountPlans { get; set; }
+    public DbSet<PartnerBusiness> PartnerBusinesses { get; set; }
+    public DbSet<PartnerDomainConfirmation> PartnerDomainConfirmations { get; set; }
+    public DbSet<PartnerEvent> PartnerEvents { get; set; }
+    public DbSet<PartnerMember> PartnerMembers { get; set; }
+    public DbSet<PartnerSharedVault> PartnerSharedVaults { get; set; }
     public DbSet<AccessPolicy> AccessPolicies { get; set; }
     public DbSet<UserProjectAccessPolicy> UserProjectAccessPolicy { get; set; }
     public DbSet<GroupProjectAccessPolicy> GroupProjectAccessPolicy { get; set; }
@@ -380,6 +386,10 @@ public class DatabaseContext : DbContext
 
         if (Database.IsMySql())
         {
+            // The portal's IDs are case-sensitive, as they already are in the other databases.
+            builder.Entity<PartnerBusiness>().Property(e => e.ExternalId).UseCollation("utf8mb4_bin");
+            builder.Entity<PartnerMember>().Property(e => e.ExternalId).UseCollation("utf8mb4_bin");
+
             // MySQL and MariaDB read double-quoted names as string literals, so the constraint from
             // PlayItemEntityTypeConfiguration never references a column and rejects every row.
             builder.Entity<PlayItem>().ToTable(t => t.HasCheckConstraint(

@@ -1,0 +1,72 @@
+CREATE PROCEDURE [dbo].[PartnerMember_Update]
+    @Id                    UNIQUEIDENTIFIER,
+    @PartnerBusinessId     UNIQUEIDENTIFIER,
+    @ExternalId            NVARCHAR(64),
+    @Revision              BIGINT,
+    @RequestHash           NVARCHAR(64),
+    @Type                  TINYINT,
+    @Name                  NVARCHAR(200),
+    @Email                 NVARCHAR(256),
+    @WorkVault             BIT,
+    @Role                  TINYINT,
+    @RoleApproved          BIT,
+    @Status                TINYINT,
+    @LeavesAt              DATETIME2(7) = NULL,
+    @SharedVaults          NVARCHAR(MAX),
+    @OrganizationUserId    UNIQUEIDENTIFIER = NULL,
+    @NewEmail              NVARCHAR(256) = NULL,
+    @NewEmailRequestedDate DATETIME2(7) = NULL,
+    @NewEmailConfirmedDate DATETIME2(7) = NULL,
+    @LockedDate            DATETIME2(7) = NULL,
+    @RemovalDate           DATETIME2(7) = NULL,
+    @PendingChange         TINYINT = NULL,
+    @PendingReason         TINYINT = NULL,
+    @PendingRole           TINYINT = NULL,
+    @PendingEmail          NVARCHAR(256) = NULL,
+    @PendingLeavesAt       DATETIME2(7) = NULL,
+    @PendingRequestedDate  DATETIME2(7) = NULL,
+    @PendingExpirationDate DATETIME2(7) = NULL,
+    @PendingNotified       BIT,
+    @NotifiedState         NVARCHAR(64),
+    @CreationDate          DATETIME2(7),
+    @RevisionDate          DATETIME2(7)
+AS
+BEGIN
+    SET NOCOUNT ON
+
+    UPDATE
+        [dbo].[PartnerMember]
+    SET
+        [PartnerBusinessId] = @PartnerBusinessId,
+        [ExternalId] = @ExternalId,
+        [Revision] = @Revision,
+        [RequestHash] = @RequestHash,
+        [Type] = @Type,
+        [Name] = @Name,
+        [Email] = @Email,
+        [WorkVault] = @WorkVault,
+        [Role] = @Role,
+        [RoleApproved] = @RoleApproved,
+        [Status] = @Status,
+        [LeavesAt] = @LeavesAt,
+        [SharedVaults] = @SharedVaults,
+        [OrganizationUserId] = @OrganizationUserId,
+        [NewEmail] = @NewEmail,
+        [NewEmailRequestedDate] = @NewEmailRequestedDate,
+        [NewEmailConfirmedDate] = @NewEmailConfirmedDate,
+        [LockedDate] = @LockedDate,
+        [RemovalDate] = @RemovalDate,
+        [PendingChange] = @PendingChange,
+        [PendingReason] = @PendingReason,
+        [PendingRole] = @PendingRole,
+        [PendingEmail] = @PendingEmail,
+        [PendingLeavesAt] = @PendingLeavesAt,
+        [PendingRequestedDate] = @PendingRequestedDate,
+        [PendingExpirationDate] = @PendingExpirationDate,
+        [PendingNotified] = @PendingNotified,
+        [NotifiedState] = @NotifiedState,
+        [CreationDate] = @CreationDate,
+        [RevisionDate] = @RevisionDate
+    WHERE
+        [Id] = @Id
+END

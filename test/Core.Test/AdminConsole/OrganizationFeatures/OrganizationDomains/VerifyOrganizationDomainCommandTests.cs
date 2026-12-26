@@ -331,4 +331,34 @@ public class VerifyOrganizationDomainCommandTests
                 x.EmailList.Count() == 1 &&
                 x.EmailList.Contains(confirmedUser.Email)));
     }
+
+    [Theory, BitAutoData]
+    public async Task SystemTrustOrganizationDomainAsync_VerifiesWithoutLookingForTheRecord(
+        SutProvider<VerifyOrganizationDomainCommand> sutProvider)
+    {
+        var domain = new OrganizationDomain { OrganizationId = Guid.NewGuid(), DomainName = "example.com", Txt = "x" };
+
+        await sutProvider.Sut.SystemTrustOrganizationDomainAsync(domain);
+
+        Assert.NotNull(domain.VerifiedDate);
+        await sutProvider.GetDependency<IDnsResolverService>().DidNotReceiveWithAnyArgs().ResolveAsync(default, default);
+        await sutProvider.GetDependency<IOrganizationDomainRepository>().Received(1).ReplaceAsync(domain);
+        await sutProvider.GetDependency<ISavePolicyCommand>().Received(1).SaveAsync(Arg.Is<SavePolicyModel>(m =>
+            m.PolicyUpdate.OrganizationId == domain.OrganizationId &&
+            m.PolicyUpdate.Type == PolicyType.SingleOrg && m.PolicyUpdate.Enabled));
+        await sutProvider.GetDependency<IEventService>().Received(1).LogOrganizationDomainEventAsync(
+            domain, EventType.OrganizationDomain_Verified, EventSystemUser.DomainVerification);
+    }
+
+    [Theory, BitAutoData]
+    public async Task SystemTrustOrganizationDomainAsync_AlreadyVerified_Throws(
+        SutProvider<VerifyOrganizationDomainCommand> sutProvider)
+    {
+        var domain = new OrganizationDomain { OrganizationId = Guid.NewGuid(), DomainName = "example.com", Txt = "x" };
+        domain.SetVerifiedDate();
+
+        await Assert.ThrowsAsync<ConflictException>(() => sutProvider.Sut.SystemTrustOrganizationDomainAsync(domain));
+
+        await sutProvider.GetDependency<ISavePolicyCommand>().DidNotReceiveWithAnyArgs().SaveAsync(default);
+    }
 }

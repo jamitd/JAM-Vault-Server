@@ -1,0 +1,63 @@
+@model PartnerDomainsModel
+@{
+    ViewData["Title"] = "Customer domains";
+}
+
+<h1>Customer domains</h1>
+
+<p>
+    These customers were added in the customer portal. No invitation is sent until their email domain is confirmed here.
+</p>
+<div class="alert alert-warning">
+    <strong>Before you confirm, check that:</strong>
+    <ul class="mb-0">
+        <li>you know this customer, and the business name is theirs</li>
+        <li>the domain is spelt exactly as they use it in their email addresses</li>
+        <li>the first owner is someone who should control the business's passwords</li>
+        <li>nobody else uses the domain, such as other schools, other councils or an internet provider's customers</li>
+    </ul>
+</div>
+
+@if (Model.Domains.Count == 0)
+{
+    <p>No domain is waiting to be confirmed.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Business</th>
+                    <th>Domain</th>
+                    <th>First owner</th>
+                    <th>Added</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var domain in Model.Domains)
+                {
+                    <tr>
+                        <td>@domain.BusinessName<br /><small class="text-muted">@domain.BusinessExternalId</small></td>
+                        <td><strong>@domain.DomainName</strong></td>
+                        <td>@(domain.FirstOwnerEmail ?? "Already invited")</td>
+                        <td>@domain.CreationDate.ToString("d MMM yyyy")</td>
+                        <td class="text-end">
+                            <form asp-action="Confirm" asp-route-businessId="@domain.BusinessExternalId"
+                                  asp-route-domainId="@domain.DomainId" method="post"
+                                  data-confirm="Confirm that @domain.DomainName belongs only to @domain.BusinessName?">
+                                <button type="submit" class="btn btn-primary">Confirm domain</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.BusinessId is not null)
+{
+    <a asp-action="Index" asp-route-businessId="">Show every customer that is waiting</a>
+}
