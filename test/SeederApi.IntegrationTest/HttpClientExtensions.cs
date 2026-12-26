@@ -1,4 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using System.Net.Http.Headers;
+using System.Text;
 using System.Text.Json;
 
 namespace Bit.SeederApi.IntegrationTest;
@@ -37,4 +39,11 @@ public static class HttpClientExtensions
 
         return client.PostAsync(requestUri, content, cancellationToken);
     }
+
+    /// <summary>
+    /// Sends HTTP Basic credentials with every request of the client.
+    /// </summary>
+    public static void SetBasicAuthentication(this HttpClient client, string userName, string password) =>
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic",
+            Convert.ToBase64String(Encoding.UTF8.GetBytes($"{userName}:{password}")));
 }

@@ -15,10 +15,8 @@ using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Settings;
 using Bit.Identity.IdentityServer;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.IdentityServer.RequestValidators;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Validation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
@@ -359,7 +357,7 @@ public class CustomTokenRequestValidatorTests
         // Arrange
         var userId = Guid.NewGuid();
         var subject = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(JwtClaimTypes.Subject, userId.ToString())], "Duende.IdentityServer"));
+            [new Claim(JwtClaimTypes.Subject, userId.ToString())], "Test"));
         var context = CreateTokenRequestContext("authorization_code", subject);
         var claims = CreateSubjectClaims();
 
@@ -371,7 +369,6 @@ public class CustomTokenRequestValidatorTests
         Assert.Equal("device-identifier", subject.FindFirstValue(Claims.Device));
         Assert.Equal(DeviceType.ChromeBrowser.ToString(), subject.FindFirstValue(Claims.DeviceType));
         Assert.Empty(context.Result!.ValidatedRequest.ClientClaims);
-        Assert.False(context.Result.ValidatedRequest.Client.AlwaysSendClientClaims);
     }
 
     [Fact]
@@ -387,7 +384,6 @@ public class CustomTokenRequestValidatorTests
         // Assert
         var validatedRequest = context.Result!.ValidatedRequest;
         Assert.Equal(claims, validatedRequest.ClientClaims);
-        Assert.True(validatedRequest.Client.AlwaysSendClientClaims);
         Assert.Equal(string.Empty, validatedRequest.Client.ClientClaimsPrefix);
     }
 
@@ -407,7 +403,6 @@ public class CustomTokenRequestValidatorTests
 
         // Assert
         Assert.Empty(context.Result.ValidatedRequest.ClientClaims);
-        Assert.False(client.AlwaysSendClientClaims);
         Assert.Equal(originalPrefix, client.ClientClaimsPrefix);
     }
 

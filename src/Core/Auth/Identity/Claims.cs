@@ -1,6 +1,4 @@
-﻿using Duende.IdentityModel;
-
-namespace Bit.Core.Auth.Identity;
+﻿namespace Bit.Core.Auth.Identity;
 
 public static class Claims
 {
@@ -60,7 +58,7 @@ public static class Claims
     /// </summary>
     public static readonly IReadOnlySet<string> UserIdentityClaimTypes = new HashSet<string>
     {
-        // Added by Duende's GrantValidationResult when the subject is first authenticated; not produced by
+        // Added by GrantValidationResult in the Identity project when the subject is first authenticated; not produced by
         // BuildIdentityClaims, but required for the refreshed token to keep resolving to the correct principal.
         JwtClaimTypes.Subject,
         JwtClaimTypes.AuthenticationMethod,

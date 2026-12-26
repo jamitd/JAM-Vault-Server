@@ -15,7 +15,6 @@ using Bit.SharedWeb.Certificates;
 using Bit.SharedWeb.Swagger;
 using Bit.SharedWeb.Utilities;
 using Bit.Subscriptions.Organization;
-using Duende.IdentityServer.Services;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.OpenApi;
 
@@ -134,7 +133,7 @@ public class Startup
                 };
             });
 
-        // IdentityServer
+        // Sign-in service
         services.AddCustomIdentityServerServices(Environment, globalSettings);
 
         // Identity
@@ -167,16 +166,6 @@ public class Startup
     {
         // Add general security headers
         app.UseMiddleware<SecurityHeadersMiddleware>();
-
-        if (!environment.IsDevelopment())
-        {
-            var uri = new Uri(globalSettings.BaseServiceUri.Identity);
-            app.Use(async (ctx, next) =>
-            {
-                ctx.RequestServices.GetRequiredService<IServerUrls>().Origin = $"{uri.Scheme}://{uri.Host}";
-                await next();
-            });
-        }
 
         if (globalSettings.SelfHosted)
         {
@@ -217,13 +206,13 @@ public class Startup
         // Add current context
         app.UseMiddleware<CurrentContextMiddleware>();
 
-        // Tag IdentityServer protocol requests with http.route for traces and metrics
+        // Tag sign-in requests with http.route for traces and metrics
         app.UseMiddleware<IdentityServerRouteDiagnosticsMiddleware>();
 
-        // Add IdentityServer to the request pipeline.
-        app.UseIdentityServer();
+        // The sign-in service answers its requests here
+        app.UseAuthentication();
 
-        // Requests IdentityServer passes on (e.g. disabled endpoints) are not tagged with its routes
+        // Requests the sign-in service passes on are not tagged with its routes
         app.Use(IdentityServerRouteDiagnosticsMiddleware.MarkUnhandled);
 
         // Gates endpoints carrying IFeatureMetadata; required in any app that

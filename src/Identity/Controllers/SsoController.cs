@@ -2,16 +2,15 @@
 #nullable disable
 
 using System.Security.Claims;
+using Bit.Core.Auth.Identity;
 using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Auth.Models.Business.Tokenables;
 using Bit.Core.Auth.Repositories;
 using Bit.Core.Entities;
 using Bit.Core.Models.Api;
 using Bit.Core.Repositories;
+using Bit.Identity.IdentityServer.SignIn;
 using Bit.Identity.Models;
-using Duende.IdentityModel;
-using Duende.IdentityServer;
-using Duende.IdentityServer.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,20 +20,20 @@ namespace Bit.Identity.Controllers;
 [Route("sso/[action]")]
 public class SsoController : Controller
 {
-    private readonly IIdentityServerInteractionService _interaction;
+    private readonly IAuthorizationRequestValidator _authorizationRequestValidator;
     private readonly ILogger<SsoController> _logger;
     private readonly ISsoConfigRepository _ssoConfigRepository;
     private readonly IUserRepository _userRepository;
     private readonly IHttpClientFactory _clientFactory;
 
     public SsoController(
-        IIdentityServerInteractionService interaction,
+        IAuthorizationRequestValidator authorizationRequestValidator,
         ILogger<SsoController> logger,
         ISsoConfigRepository ssoConfigRepository,
         IUserRepository userRepository,
         IHttpClientFactory clientFactory)
     {
-        _interaction = interaction;
+        _authorizationRequestValidator = authorizationRequestValidator;
         _logger = logger;
         _ssoConfigRepository = ssoConfigRepository;
         _userRepository = userRepository;
@@ -79,7 +78,8 @@ public class SsoController : Controller
     [HttpGet]
     public async Task<IActionResult> Login(string returnUrl)
     {
-        var context = await _interaction.GetAuthorizationContextAsync(returnUrl, HttpContext.RequestAborted);
+        var context = await _authorizationRequestValidator.ReadReturnUrlAsync(returnUrl, Request.PathBase,
+            HttpContext.RequestAborted) ?? throw new Exception("Invalid return URL");
 
         var domainHint = context.Parameters.AllKeys.Contains("domain_hint") ?
             context.Parameters["domain_hint"] : null;
@@ -181,12 +181,9 @@ public class SsoController : Controller
         ProcessLoginCallback(result, additionalLocalClaims, localSignInProps);
 
         // Issue authentication cookie for user
-        await HttpContext.SignInAsync(new IdentityServerUser(user.Id.ToString())
-        {
-            DisplayName = user.Email,
-            IdentityProvider = provider,
-            AdditionalClaims = additionalLocalClaims.ToArray()
-        }, localSignInProps);
+        await HttpContext.SignInAsync(AuthenticationSchemes.IdentityLoginCookie,
+            LoginPrincipal.Create(user.Id.ToString(), user.Email, provider, additionalLocalClaims),
+            localSignInProps);
 
         // Delete temporary cookie used during external authentication
         await HttpContext.SignOutAsync(AuthenticationSchemes.IdentityExternalCookie);
@@ -194,7 +191,8 @@ public class SsoController : Controller
         // Retrieve return URL
         var returnUrl = result.Properties.Items["return_url"] ?? "~/";
 
-        var context = await _interaction.GetAuthorizationContextAsync(returnUrl, HttpContext.RequestAborted);
+        var context = await _authorizationRequestValidator.ReadReturnUrlAsync(returnUrl, Request.PathBase,
+            HttpContext.RequestAborted);
         if (context != null)
         {
             if (IsNativeClient(context))
@@ -206,7 +204,7 @@ public class SsoController : Controller
                 return View("Redirect", new RedirectViewModel { RedirectUrl = returnUrl });
             }
 
-            // We can trust model.ReturnUrl since GetAuthorizationContextAsync returned non-null
+            // We can trust model.ReturnUrl since ReadReturnUrlAsync returned non-null
             return Redirect(returnUrl);
         }
 
@@ -279,7 +277,7 @@ public class SsoController : Controller
         }
     }
 
-    private bool IsNativeClient(Duende.IdentityServer.Models.AuthorizationRequest context)
+    private bool IsNativeClient(AuthorizationRequest context)
     {
         return !context.RedirectUri.StartsWith("https", StringComparison.Ordinal)
            && !context.RedirectUri.StartsWith("http", StringComparison.Ordinal);

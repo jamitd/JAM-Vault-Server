@@ -18,6 +18,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="OpenIddict.Server.AspNetCore" Version="[7.10.1]" />
+    <PackageReference Include="OpenIddict.Server.DataProtection" Version="[7.10.1]" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Identity.Test" />
     <InternalsVisibleTo Include="Identity.IntegrationTest" />
   </ItemGroup>

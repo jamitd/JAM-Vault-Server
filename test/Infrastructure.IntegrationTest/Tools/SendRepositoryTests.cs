@@ -67,8 +67,9 @@ public class SendRepositoryTests
         });
 
         var toDeleteSends = await sendRepository.GetManyByDeletionDateAsync(deletionDate);
-        var toDeleteSend = Assert.Single(toDeleteSends);
-        Assert.Equal(shouldDeleteSend.Id, toDeleteSend.Id);
+        // Other tests leave Sends of their own in the database.
+        Assert.Contains(toDeleteSends, send => send.Id == shouldDeleteSend.Id);
+        Assert.DoesNotContain(toDeleteSends, send => send.Id == shouldKeepSend.Id);
     }
 
     [DatabaseTheory, DatabaseData]

@@ -68,14 +68,14 @@ public sealed class GeneratedFilesTests : IDisposable
         new EnvironmentFileBuilder(_context).BuildForInstaller();
         Assert.Equal("REPLACE", ReadOverride("globalSettings__licenseCertificatePath"));
         var installationId = ReadOverride("globalSettings__installation__id");
-        SetOverride("globalSettings__identityServer__licenseKey", "duende-key");
+        SetOverride("globalSettings__hibpApiKey", "hibp-key");
         _dir.CreateSubdirectory("core");
         File.WriteAllText(Path.Combine(_dir.FullName, "core", "licensing.cer"), "certificate");
 
         new EnvironmentFileBuilder(_context).BuildForUpdater();
 
         Assert.Equal("/etc/bitwarden/core/licensing.cer", ReadOverride("globalSettings__licenseCertificatePath"));
-        Assert.Equal("duende-key", ReadOverride("globalSettings__identityServer__licenseKey"));
+        Assert.Equal("hibp-key", ReadOverride("globalSettings__hibpApiKey"));
         Assert.Equal(installationId, ReadOverride("globalSettings__installation__id"));
     }
 

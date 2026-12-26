@@ -1,9 +1,9 @@
 ﻿using System.Security.Claims;
+using Bit.Core.Auth.Identity;
 using Bit.Core.Auth.Models.Api.Request.Accounts;
 using Bit.Core.Entities;
 using Bit.IntegrationTestCommon;
 using Bit.IntegrationTestCommon.Factories;
-using Duende.IdentityModel;
 using Microsoft.AspNetCore.Authentication;
 using Xunit;
 
@@ -31,7 +31,7 @@ public class SsoExternalCallbackChallengeSchemeTests
 
         // Assert
         Assert.Equal(StatusCodes.Status302Found, context.Response.StatusCode);
-        Assert.True(factory.SetsIdentityServerSessionCookie(context));
+        Assert.True(factory.SetsLoginCookie(context));
         Assert.Equal(user.Id.ToString(), tokenSubject);
     }
 
@@ -51,7 +51,7 @@ public class SsoExternalCallbackChallengeSchemeTests
 
         // Assert
         Assert.Null(tokenSubject);
-        Assert.False(factory.SetsIdentityServerSessionCookie(context));
+        Assert.False(factory.SetsLoginCookie(context));
         Assert.NotEqual(StatusCodes.Status302Found, context.Response.StatusCode);
     }
 

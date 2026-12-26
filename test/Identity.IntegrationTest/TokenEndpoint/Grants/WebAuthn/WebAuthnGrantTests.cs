@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using System.Text.Json;
 using Bit.Core.Auth.Entities;
+using Bit.Core.Auth.Identity;
 using Bit.Core.Auth.Models.Api.Request.Accounts;
 using Bit.Core.Auth.Models.Api.Response.Accounts;
 using Bit.Core.Auth.Repositories;
@@ -13,7 +14,6 @@ using Bit.IntegrationTestCommon.Factories;
 using Bit.Test.Common.AutoFixture.Attributes;
 using Bit.Test.Common.Fakes;
 using Bit.Test.Common.Helpers;
-using Duende.IdentityModel;
 using Fido2NetLib.Objects;
 using Xunit;
 

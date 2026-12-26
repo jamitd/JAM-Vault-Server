@@ -67,8 +67,6 @@ using Bit.Infrastructure.EntityFramework;
 using Bit.SharedWeb.Certificates;
 using Bit.SharedWeb.Play;
 using DnsClient;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -517,10 +515,10 @@ public static class ServiceCollectionExtensions
 
 
 
-    public static IIdentityServerBuilder AddIdentityServerCertificate(
-        this IIdentityServerBuilder identityServerBuilder, IWebHostEnvironment env, GlobalSettings globalSettings)
+    public static IServiceCollection AddIdentityServerCertificate(
+        this IServiceCollection services, IWebHostEnvironment env, GlobalSettings globalSettings)
     {
-        return AddSigningCertificateSet(identityServerBuilder, env, globalSettings,
+        return AddSigningCertificateSet(services, env, globalSettings,
             GetIdentitySigningCertificates(new IdentityCertificateSlots(globalSettings)),
             CertificateRole.IdentitySigning);
     }
@@ -531,11 +529,11 @@ public static class ServiceCollectionExtensions
     /// developer signing key.
     /// </summary>
     /// <exception cref="Exception">The host is not a Development host and has no active certificate.</exception>
-    public static IIdentityServerBuilder AddSsoSigningCertificate(
-        this IIdentityServerBuilder identityServerBuilder, IWebHostEnvironment env, GlobalSettings globalSettings,
+    public static IServiceCollection AddSsoSigningCertificate(
+        this IServiceCollection services, IWebHostEnvironment env, GlobalSettings globalSettings,
         SigningCertificateSet certificates)
     {
-        return AddSigningCertificateSet(identityServerBuilder, env, globalSettings, certificates,
+        return AddSigningCertificateSet(services, env, globalSettings, certificates,
             CertificateRole.SsoSigning);
     }
 
@@ -618,37 +616,22 @@ public static class ServiceCollectionExtensions
             _ => throw new ArgumentOutOfRangeException(nameof(role), role, "The certificate role is not known."),
         };
 
-    private static IIdentityServerBuilder AddSigningCertificateSet(IIdentityServerBuilder identityServerBuilder,
+    private static IServiceCollection AddSigningCertificateSet(IServiceCollection services,
         IWebHostEnvironment env, GlobalSettings globalSettings, SigningCertificateSet certificates, CertificateRole role)
     {
-        identityServerBuilder.Services.AddSingleton(new CertificateSourceReport(role, certificates.Active,
+        services.AddSingleton(new CertificateSourceReport(role, certificates.Active,
             certificates.Staged, certificates.Retired, certificates.IsFallback));
 
-        if (certificates.Active != null)
-        {
-            AddSigningCertificates(identityServerBuilder, certificates.Active,
-                certificates.Staged.Concat(certificates.Retired));
-        }
-        else
-        {
-            AddDeveloperSigningCredential(identityServerBuilder, env, globalSettings, role);
-        }
-        return identityServerBuilder;
+        var keys = certificates.Active != null
+            ? SigningKeySet.FromCertificates(certificates.Active, certificates.Staged.Concat(certificates.Retired))
+            : SigningKeySet.FromDeveloperKey(GetDeveloperSigningKey(env, globalSettings, role));
+        return services.AddSingleton(keys);
     }
 
-    private static void AddDeveloperSigningCredential(IIdentityServerBuilder identityServerBuilder,
-        IWebHostEnvironment env, GlobalSettings globalSettings, CertificateRole role)
+    private static RsaSecurityKey GetDeveloperSigningKey(IWebHostEnvironment env, GlobalSettings globalSettings,
+        CertificateRole role)
     {
-        if (env.IsDevelopment() && !string.IsNullOrEmpty(globalSettings.DevelopmentDirectory))
-        {
-            var developerSigningKeyPath = Path.Combine(globalSettings.DevelopmentDirectory, "signingkey.jwk");
-            identityServerBuilder.AddDeveloperSigningCredential(true, developerSigningKeyPath);
-        }
-        else if (env.IsDevelopment())
-        {
-            identityServerBuilder.AddDeveloperSigningCredential(false);
-        }
-        else
+        if (!env.IsDevelopment())
         {
             throw new InvalidOperationException(
                 $"No {Bit.Core.Enums.EnumExtensions.GetDisplayName(role)} certificate loaded from " +
@@ -657,31 +640,14 @@ public static class ServiceCollectionExtensions
                 "A cloud host must set blobName and certificatePassword, and the blob must exist. " +
                 "Check that the password is correct.");
         }
+
+        return string.IsNullOrEmpty(globalSettings.DevelopmentDirectory)
+            ? DeveloperSigningKey.Create()
+            : DeveloperSigningKey.LoadOrCreate(Path.Combine(globalSettings.DevelopmentDirectory, "signingkey.jwk"));
     }
 
     private static SigningCertificateSet GetIdentitySigningCertificates(IdentityCertificateSlots identity) =>
         new(identity.Active, identity.Staged, identity.Retired, IsFallback: false);
-
-    private static IIdentityServerBuilder AddSigningCertificates(IIdentityServerBuilder identityServerBuilder,
-        X509Certificate2 active, IEnumerable<X509Certificate2> published)
-    {
-        identityServerBuilder.AddSigningCredential(active);
-
-        var validationKeys = published
-            .DistinctBy(certificate => certificate.Thumbprint)
-            .Where(certificate => certificate.Thumbprint != active.Thumbprint)
-            .Select(certificate => new SecurityKeyInfo
-            {
-                Key = new X509SecurityKey(certificate) { KeyId = certificate.Thumbprint + SecurityAlgorithms.RsaSha256 },
-                SigningAlgorithm = SecurityAlgorithms.RsaSha256,
-            })
-            .ToArray();
-        if (validationKeys.Length > 0)
-        {
-            identityServerBuilder.AddValidationKey(validationKeys);
-        }
-        return identityServerBuilder;
-    }
 
     public static void UseDefaultMiddleware(this IApplicationBuilder app,
         IWebHostEnvironment env, GlobalSettings globalSettings)
@@ -778,7 +744,6 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddDistributedIdentityServices(this IServiceCollection services)
     {
-        services.AddOidcStateDataFormatterCache();
         services.AddSession();
         services.ConfigureApplicationCookie(configure => configure.CookieManager = new DistributedCacheCookieManager());
         services.ConfigureExternalCookie(configure => configure.CookieManager = new DistributedCacheCookieManager());

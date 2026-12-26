@@ -14,9 +14,7 @@ using Bit.Core.Platform.Installations;
 using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Settings;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Extensions;
-using Duende.IdentityServer.Validation;
+using Bit.Identity.IdentityServer.Protocol;
 using Microsoft.AspNetCore.Identity;
 
 namespace Bit.Identity.IdentityServer.RequestValidators;
@@ -195,7 +193,6 @@ public class CustomTokenRequestValidator : BaseRequestValidator<CustomTokenReque
             return;
         }
 
-        request.Client.AlwaysSendClientClaims = true;
         request.Client.ClientClaimsPrefix = string.Empty;
         foreach (var claim in claims)
         {

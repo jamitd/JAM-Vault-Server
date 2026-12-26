@@ -16,7 +16,6 @@ using Bit.SeederApi.Models.Request;
 using Bit.SeederApi.Models.Response;
 using Bit.SeederApi.Services;
 using Bit.Test.Common.Helpers;
-using Duende.IdentityModel.Client;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;

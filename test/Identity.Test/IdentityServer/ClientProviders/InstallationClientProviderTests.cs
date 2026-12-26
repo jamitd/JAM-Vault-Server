@@ -1,7 +1,7 @@
-﻿using Bit.Core.Auth.IdentityServer;
+﻿using Bit.Core.Auth.Identity;
+using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Platform.Installations;
 using Bit.Identity.IdentityServer.ClientProviders;
-using Duende.IdentityModel;
 using NSubstitute;
 using Xunit;
 

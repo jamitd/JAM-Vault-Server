@@ -1,9 +1,9 @@
-﻿using Bit.Core.Auth.IdentityServer;
+﻿using Bit.Core.Auth.Identity;
+using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Enums;
 using Bit.Core.Utilities;
 using Bit.Identity.IdentityServer.Enums;
 using Bit.Identity.IdentityServer.RequestValidators.SendAccess;
-using Duende.IdentityModel;
 
 namespace Bit.Identity.IntegrationTest.Helpers;
 

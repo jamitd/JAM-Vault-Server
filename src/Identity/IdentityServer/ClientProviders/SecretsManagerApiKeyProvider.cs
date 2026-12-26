@@ -5,8 +5,7 @@ using Bit.Core.Auth.Identity;
 using Bit.Core.Repositories;
 using Bit.Core.SecretsManager.Models.Data;
 using Bit.Core.SecretsManager.Repositories;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Models;
+using Bit.Identity.IdentityServer.Protocol;
 
 namespace Bit.Identity.IdentityServer.ClientProviders;
 

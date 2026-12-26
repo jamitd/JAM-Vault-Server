@@ -4,7 +4,6 @@ using Bit.Core.Repositories;
 using Bit.Core.SecretsManager.Models.Data;
 using Bit.Core.SecretsManager.Repositories;
 using Bit.Identity.IdentityServer.ClientProviders;
-using Duende.IdentityModel;
 using NSubstitute;
 using Xunit;
 

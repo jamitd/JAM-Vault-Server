@@ -10,6 +10,4 @@ public record ApiClientConfiguration
     public int? SlidingRefreshTokenLifetimeSecondsOverride { get; init; }
     public int? AbsoluteRefreshTokenLifetimeSeconds { get; init; }
     public ICollection<string>? RedirectUris { get; init; }
-    public ICollection<string>? PostLogoutRedirectUris { get; init; }
-    public ICollection<string>? AllowedCorsOrigins { get; init; }
 }

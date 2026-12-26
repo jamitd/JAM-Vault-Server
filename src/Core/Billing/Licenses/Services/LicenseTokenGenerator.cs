@@ -1,7 +1,7 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
-using Duende.IdentityModel;
+using Bit.Core.Auth.Identity;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Bit.Core.Billing.Licenses.Services;

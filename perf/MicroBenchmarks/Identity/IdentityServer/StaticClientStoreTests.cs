@@ -1,7 +1,7 @@
 ﻿using BenchmarkDotNet.Attributes;
 using Bit.Core.Settings;
 using Bit.Identity.IdentityServer;
-using Duende.IdentityServer.Models;
+using Bit.Identity.IdentityServer.Protocol;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Bit.MicroBenchmarks.Identity.IdentityServer;

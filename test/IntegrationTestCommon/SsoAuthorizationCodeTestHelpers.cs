@@ -1,16 +1,19 @@
-﻿using System.Globalization;
-using System.Security.Claims;
+﻿using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using Bit.Core.Auth.Identity;
+using Bit.Core.Auth.IdentityServer;
+using Bit.Identity.IdentityServer.SignIn;
 using Bit.IntegrationTestCommon.Factories;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Stores;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace Bit.IntegrationTestCommon;
 
 /// <summary>
-/// Issues SSO authorization codes through the Identity host's real <see cref="IAuthorizationCodeStore"/>, so a
-/// token request redeems them through the same store, serializer, and grant repository as a real SSO login.
+/// Gets SSO authorization codes from the Identity host's real authorize endpoint, for a user whose login cookie is
+/// already there. A token request then redeems them exactly as after a real SSO login.
 /// </summary>
 public static class SsoAuthorizationCodeTestHelpers
 {
@@ -18,46 +21,43 @@ public static class SsoAuthorizationCodeTestHelpers
     public const string RedirectUri = "https://localhost:8080/sso-connector.html";
 
     /// <summary>
-    /// Stores an authorization code for an SSO login by <paramref name="userId"/> through
+    /// Gets an authorization code for an SSO login by <paramref name="userId"/> through
     /// <paramref name="organizationId"/>, and returns the code that a client sends to the token endpoint.
     /// </summary>
     /// <param name="codeVerifier">The PKCE verifier that the token request must send as <c>code_verifier</c>.</param>
-    public static async Task<string> StoreSsoAuthorizationCodeAsync(
+    public static async Task<string> GetSsoAuthorizationCodeAsync(
         this IdentityApplicationFactory factory,
         Guid userId,
         string email,
         Guid organizationId,
         string codeVerifier)
     {
-        var authorizationCode = new AuthorizationCode
-        {
-            ClientId = ClientId,
-            CreationTime = DateTime.UtcNow,
-            Lifetime = (int)TimeSpan.FromMinutes(5).TotalSeconds,
-            RedirectUri = RedirectUri,
-            RequestedScopes = ["api", "offline_access"],
-            CodeChallenge = codeVerifier.Sha256(),
-            CodeChallengeMethod = OidcConstants.CodeChallengeMethods.Plain,
-            Subject = BuildSsoSubject(userId, email, organizationId),
-        };
+        var (cookieName, cookieValue) = await ExternalCookieTestHelpers.SignInCookieAsync(factory.Services,
+            AuthenticationSchemes.IdentityLoginCookie, BuildSsoSubject(userId, email, organizationId),
+            new AuthenticationProperties());
 
-        using var scope = factory.Services.CreateScope();
-        var authorizationCodeStore = scope.ServiceProvider.GetRequiredService<IAuthorizationCodeStore>();
-        return await authorizationCodeStore.StoreAuthorizationCodeAsync(authorizationCode, CancellationToken.None);
+        var authorize = await factory.Server.GetAsync("/connect/authorize", httpContext =>
+        {
+            httpContext.Request.QueryString = QueryString.Create(new Dictionary<string, string?>
+            {
+                ["client_id"] = ClientId,
+                ["redirect_uri"] = RedirectUri,
+                ["response_type"] = "code",
+                ["scope"] = "api offline_access",
+                ["code_challenge"] = WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(codeVerifier))),
+                ["code_challenge_method"] = OidcConstants.CodeChallengeMethods.Sha256,
+            });
+            httpContext.Request.Headers.Cookie = $"{cookieName}={cookieValue}";
+        });
+
+        var location = new Uri(authorize.Response.Headers.Location.ToString());
+        return QueryHelpers.ParseQuery(location.Query)["code"].ToString();
     }
 
-    private static ClaimsPrincipal BuildSsoSubject(Guid userId, string email, Guid organizationId)
-    {
-        return new ClaimsPrincipal(new ClaimsIdentity([
-            new Claim(JwtClaimTypes.Subject, userId.ToString()),
-            new Claim(JwtClaimTypes.Name, email),
-            new Claim(JwtClaimTypes.IdentityProvider, "sso"),
+    private static ClaimsPrincipal BuildSsoSubject(Guid userId, string email, Guid organizationId) =>
+        LoginPrincipal.Create(userId.ToString(), email, AuthenticationSchemes.IdentitySsoOidc,
+        [
             new Claim("organizationId", organizationId.ToString()),
             new Claim(JwtClaimTypes.SessionId, "SOMETHING"),
-            new Claim(JwtClaimTypes.AuthenticationMethod, "external"),
-            new Claim(JwtClaimTypes.AuthenticationTime,
-                new DateTimeOffset(DateTime.UtcNow.AddMinutes(-1)).ToUnixTimeSeconds()
-                    .ToString(CultureInfo.InvariantCulture))
-        ], "Duende.IdentityServer", JwtClaimTypes.Name, JwtClaimTypes.Role));
-    }
+        ]);
 }

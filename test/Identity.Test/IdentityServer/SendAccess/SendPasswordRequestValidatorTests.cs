@@ -2,11 +2,10 @@
 using Bit.Core.Auth.UserFeatures.SendAccess;
 using Bit.Core.KeyManagement.Sends;
 using Bit.Core.Tools.Models.Data;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.IdentityServer.RequestValidators.SendAccess;
 using Bit.Test.Common.AutoFixture;
 using Bit.Test.Common.AutoFixture.Attributes;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Validation;
 using NSubstitute;
 using Xunit;
 

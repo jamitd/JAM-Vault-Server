@@ -1,6 +1,5 @@
 ﻿using Bit.Core.Auth.Identity;
 using Bit.IntegrationTestCommon.Factories;
-using Duende.IdentityModel;
 using Xunit;
 using static Bit.Identity.IntegrationTest.Helpers.AccessTokenAssertions;
 using static Bit.Identity.IntegrationTest.Helpers.PasswordGrantTestHelpers;
