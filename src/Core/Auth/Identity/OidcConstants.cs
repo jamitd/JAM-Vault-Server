@@ -17,6 +17,8 @@ public static class OidcConstants
         public const string Code = "code";
         public const string CodeVerifier = "code_verifier";
         public const string RedirectUri = "redirect_uri";
+        public const string ClientAssertion = "client_assertion";
+        public const string ClientAssertionType = "client_assertion_type";
     }
 
     public static class TokenResponse

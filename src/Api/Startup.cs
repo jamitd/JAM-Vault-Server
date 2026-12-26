@@ -4,6 +4,7 @@ using Bit.Api.Auth.Models.Request;
 using Bit.Api.Auth.Models.Request.WebAuthn;
 using Bit.Api.KeyManagement.Models.Requests;
 using Bit.Api.KeyManagement.Validators;
+using Bit.Api.Partner.Utilities;
 using Bit.Api.Tools.Models.Request;
 using Bit.Api.Utilities;
 using Bit.Api.Vault.Models.Request;
@@ -37,6 +38,7 @@ using Bit.SharedWeb.Health;
 using Bit.SharedWeb.Utilities;
 using Bit.Subscriptions.Organization;
 using Bit.Subscriptions.User;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.OpenApi;
@@ -194,6 +196,7 @@ public class Startup
         services.AddCoreLocalizationServices();
         services.AddBillingOperations(Configuration);
         services.AddPartnerServices(Configuration);
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, PartnerAuthorizationResultHandler>();
         services.AddReportingServices(globalSettings);
         services.AddImportServices();
 

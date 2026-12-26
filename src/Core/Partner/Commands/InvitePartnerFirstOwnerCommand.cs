@@ -3,6 +3,7 @@ using Bit.Core.AdminConsole.OrganizationFeatures.OrganizationUsers.InviteUsers.M
 using Bit.Core.Entities;
 using Bit.Core.Enums;
 using Bit.Core.Partner.Entities;
+using Bit.Core.Partner.Enums;
 using Bit.Core.Partner.Repositories;
 using Bit.Core.Repositories;
 using Bit.Core.Services;
@@ -19,7 +20,7 @@ public class InvitePartnerFirstOwnerCommand(
 {
     public async Task InviteIfReadyAsync(PartnerBusiness business)
     {
-        if (business.FirstOwnerEmail is null)
+        if (business.FirstOwnerEmail is null || business.Status == PartnerBusinessStatus.Closed)
         {
             return;
         }

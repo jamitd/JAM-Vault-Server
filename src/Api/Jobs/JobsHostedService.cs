@@ -59,6 +59,11 @@ public class JobsHostedService : BaseJobsHostedService
             .StartNow()
             .WithCronSchedule("0 20 * * * ?")
             .Build();
+        var syncPartnerBusinessesTrigger = TriggerBuilder.Create()
+            .WithIdentity("SyncPartnerBusinessesTrigger")
+            .StartNow()
+            .WithCronSchedule("30 * * * * ?")
+            .Build();
         var updateOrgSubscriptionsTrigger = TriggerBuilder.Create()
             .WithIdentity("UpdateOrgSubscriptionsTrigger")
             .StartNow()
@@ -75,6 +80,7 @@ public class JobsHostedService : BaseJobsHostedService
             new Tuple<Type, ITrigger>(typeof(ValidateOrganizationsJob), everyTwelfthHourAndThirtyMinutesTrigger),
             new Tuple<Type, ITrigger>(typeof(ValidateOrganizationDomainJob), validateOrganizationDomainTrigger),
             new Tuple<Type, ITrigger>(typeof(CheckPartnerDomainsJob), checkPartnerDomainsTrigger),
+            new Tuple<Type, ITrigger>(typeof(SyncPartnerBusinessesJob), syncPartnerBusinessesTrigger),
             new (typeof(OrganizationSubscriptionUpdateJob), updateOrgSubscriptionsTrigger),
         };
 
@@ -101,6 +107,7 @@ public class JobsHostedService : BaseJobsHostedService
         services.AddTransient<ValidateOrganizationsJob>();
         services.AddTransient<ValidateOrganizationDomainJob>();
         services.AddTransient<CheckPartnerDomainsJob>();
+        services.AddTransient<SyncPartnerBusinessesJob>();
         services.AddTransient<OrganizationSubscriptionUpdateJob>();
     }
 }
