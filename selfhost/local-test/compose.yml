@@ -1,0 +1,39 @@
+# Runs JAM Vault on this computer only, for testing with made-up data.
+name: jam-vault-test
+
+services:
+  app:
+    image: jam-vault-local-test:latest
+    pull_policy: never
+    restart: on-failure
+    environment:
+      JAM_VAULT_URL: https://localhost:${JAM_VAULT_PORT:-8787}
+    # 127.0.0.1 keeps it off the network, so nobody else can reach it
+    ports:
+      - "127.0.0.1:${JAM_VAULT_PORT:-8787}:8443"
+    volumes:
+      - data:/etc/bitwarden
+      - secrets:/secrets
+
+  database:
+    image: mcr.microsoft.com/mssql/server:2025-CU5-ubuntu-22.04
+    restart: on-failure
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+    command:
+      - /bin/bash
+      - -c
+      - |
+        until [ -s /secrets/database-password ]; do sleep 1; done
+        export MSSQL_SA_PASSWORD=$$(cat /secrets/database-password)
+        exec /opt/mssql/bin/sqlservr
+    volumes:
+      - database:/var/opt/mssql
+      - secrets:/secrets:ro
+
+volumes:
+  data:
+  secrets:
+  database:
