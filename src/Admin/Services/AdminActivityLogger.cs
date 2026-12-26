@@ -11,8 +11,9 @@ public interface IAdminActivityLogger
     /// <summary>
     /// Records something that the signed-in admin did.
     /// </summary>
+    /// <param name="targetId">Null when it was not about one customer.</param>
     /// <param name="detail">What changed. Never put a customer's name or email address in it.</param>
-    Task LogAsync(AdminActivityType type, AdminActivityTargetType targetType, Guid targetId, string? detail = null);
+    Task LogAsync(AdminActivityType type, AdminActivityTargetType targetType, Guid? targetId, string? detail = null);
 
     /// <summary>
     /// Records a step of signing in, before there is a signed-in admin.
@@ -26,7 +27,7 @@ public class AdminActivityLogger(
     TimeProvider timeProvider) : IAdminActivityLogger
 {
     public Task LogAsync(
-        AdminActivityType type, AdminActivityTargetType targetType, Guid targetId, string? detail = null)
+        AdminActivityType type, AdminActivityTargetType targetType, Guid? targetId, string? detail = null)
     {
         var email = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.Email)
             ?? throw new InvalidOperationException("Nobody is signed in.");
