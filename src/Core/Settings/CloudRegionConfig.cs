@@ -3,7 +3,7 @@
 namespace Bit.Core.Settings;
 
 /// <summary>
-/// Canonical per-region URLs for Bitwarden's public cloud regions. A region is one
+/// Canonical per-region URLs for the hosted JAM Vault service. A region is one
 /// entry in <see cref="All"/>; consumers resolve URLs through
 /// <see cref="FindByRegion"/> or <see cref="FindByDomain"/>.
 /// </summary>
@@ -11,6 +11,8 @@ namespace Bit.Core.Settings;
 /// Scope: URLs that are fixed by region and shared across multiple consumers belong
 /// here. URLs that vary per deployment -- those sourced from <c>GlobalSettings</c>/
 /// appsettings, such as notifications, icons, and events -- do not.
+/// JAM Vault runs a single service, held under the default <see cref="CloudRegion.US"/> value because clients
+/// receive that name in the config response. Any other region resolves to it.
 /// </remarks>
 public sealed class CloudRegionConfig
 {
@@ -41,25 +43,11 @@ public sealed class CloudRegionConfig
     [
         new(
             CloudRegion.US,
-            "bitwarden.com",
-            "https://api.bitwarden.com",
-            "https://identity.bitwarden.com",
-            "https://vault.bitwarden.com",
-            "https://bitwarden.com/sso-callback"),
-        new(
-            CloudRegion.EU,
-            "bitwarden.eu",
-            "https://api.bitwarden.eu",
-            "https://identity.bitwarden.eu",
-            "https://vault.bitwarden.eu",
-            "https://bitwarden.eu/sso-callback"),
-        new(
-            CloudRegion.Gov,
-            "bitwarden-gov.com",
-            "https://api.bitwarden-gov.com",
-            "https://identity.bitwarden-gov.com",
-            "https://vault.bitwarden-gov.com",
-            "https://bitwarden-gov.com/sso-callback"),
+            "jamitd.co.uk",
+            "https://vault.jamitd.co.uk/api",
+            "https://vault.jamitd.co.uk/identity",
+            "https://vault.jamitd.co.uk",
+            "https://vault.jamitd.co.uk/sso-callback"),
     ];
 
     public static CloudRegionConfig FindByDomain(string domain) =>

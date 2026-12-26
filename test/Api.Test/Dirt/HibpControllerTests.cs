@@ -252,7 +252,7 @@ public class HibpControllerTests : IDisposable
         Assert.True(capturedRequest.Headers.Contains("hibp-api-key"));
         Assert.True(capturedRequest.Headers.Contains("hibp-client-id"));
         Assert.True(capturedRequest.Headers.Contains("User-Agent"));
-        Assert.Equal("Bitwarden", capturedRequest.Headers.GetValues("User-Agent").First());
+        Assert.Equal("JAM-Vault", capturedRequest.Headers.GetValues("User-Agent").First());
     }
 
     /// <summary>

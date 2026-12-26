@@ -13,7 +13,7 @@ public class ConfigureCorsOptionsTests
     [InlineData("https://vault.example.com", true)]   // configured vault URI
     [InlineData("file://", true)]                     // Safari extension origin
     [InlineData("bw-desktop-file://bundle", true)]    // Desktop application protocol
-    [InlineData("https://bitwarden.com", true)]       // Product website (cloud only)
+    [InlineData("https://jamitd.co.uk", true)]       // Product website (cloud only)
     [InlineData("https://evil.example.com", false)]   // Unknown origin
     public void Configure_CloudInstance_AllowsExpectedOrigins(string origin, bool expected)
     {
@@ -26,7 +26,7 @@ public class ConfigureCorsOptionsTests
     [InlineData("https://vault.example.com", true)]   // configured vault URI
     [InlineData("file://", true)]                     // Safari extension origin
     [InlineData("bw-desktop-file://bundle", true)]    // Desktop application protocol
-    [InlineData("https://bitwarden.com", false)]      // Product website blocked for self-host
+    [InlineData("https://jamitd.co.uk", false)]      // Product website blocked for self-host
     [InlineData("https://evil.example.com", false)]   // Unknown origin
     public void Configure_SelfHostedInstance_AllowsExpectedOrigins(string origin, bool expected)
     {

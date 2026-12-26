@@ -16,22 +16,17 @@ public class SwaggerGenServiceCollectionExtensionsTests
     public void AddSwaggerGen_ExcludesGovCloudRegionFromServers()
     {
         var options = BuildSwaggerGenOptions();
-        var govRegion = CloudRegionConfig.FindByRegion(CloudRegion.Gov);
-
-        Assert.DoesNotContain(options.SwaggerGeneratorOptions.Servers, s => s.Url == govRegion.ApiUrl);
         Assert.DoesNotContain(options.SwaggerGeneratorOptions.SecuritySchemes.Keys, k => k == $"{CloudRegion.Gov}_server");
     }
 
-    [Theory]
-    [InlineData(CloudRegion.US)]
-    [InlineData(CloudRegion.EU)]
-    public void AddSwaggerGen_IncludesPublicCloudRegionServers(CloudRegion region)
+    [Fact]
+    public void AddSwaggerGen_ListsOnlyTheHostedServer()
     {
         var options = BuildSwaggerGenOptions();
-        var regionConfig = CloudRegionConfig.FindByRegion(region);
 
-        Assert.Contains(options.SwaggerGeneratorOptions.Servers, s => s.Url == regionConfig.ApiUrl);
-        Assert.Contains($"{region}_server", options.SwaggerGeneratorOptions.SecuritySchemes.Keys);
+        var server = Assert.Single(options.SwaggerGeneratorOptions.Servers);
+        Assert.Equal("https://vault.jamitd.co.uk/api", server.Url);
+        Assert.Contains($"{CloudRegion.US}_server", options.SwaggerGeneratorOptions.SecuritySchemes.Keys);
     }
 
     private static SwaggerGenOptions BuildSwaggerGenOptions()

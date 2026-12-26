@@ -93,7 +93,7 @@ public class OrganizationSponsorshipsController : Controller
 
         if (freeFamiliesSponsorshipPolicy.Enabled)
         {
-            throw new BadRequestException("Free Bitwarden Families sponsorship has been disabled by your organization administrator.");
+            throw new BadRequestException("Free JAM Vault Families sponsorship has been disabled by your organization administrator.");
         }
 
         var sponsorship = await _createSponsorshipCommand.CreateSponsorshipAsync(
@@ -121,7 +121,7 @@ public class OrganizationSponsorshipsController : Controller
 
         if (freeFamiliesSponsorshipPolicy.Enabled)
         {
-            throw new BadRequestException("Free Bitwarden Families sponsorship has been disabled by your organization administrator.");
+            throw new BadRequestException("Free JAM Vault Families sponsorship has been disabled by your organization administrator.");
         }
 
         var sponsoringOrgUser = await _organizationUserRepository
@@ -152,7 +152,7 @@ public class OrganizationSponsorshipsController : Controller
 
         if (freeFamiliesSponsorshipPolicy.Enabled)
         {
-            throw new BadRequestException("Free Bitwarden Families sponsorship has been disabled by your organization administrator.");
+            throw new BadRequestException("Free JAM Vault Families sponsorship has been disabled by your organization administrator.");
         }
 
         var sponsoringOrgUser = await _organizationUserRepository
@@ -235,7 +235,7 @@ public class OrganizationSponsorshipsController : Controller
                 "Sponsorship redemption failed: Free Families sponsorship has been disabled by org admin policy. SponsoredOrganizationId={SponsoredOrganizationId}, SponsorshipId={SponsorshipId}",
                 model.SponsoredOrganizationId,
                 sponsorship.Id);
-            throw new BadRequestException("Free Bitwarden Families sponsorship has been disabled by your organization administrator.");
+            throw new BadRequestException("Free JAM Vault Families sponsorship has been disabled by your organization administrator.");
         }
 
         await _setUpSponsorshipCommand.SetUpSponsorshipAsync(

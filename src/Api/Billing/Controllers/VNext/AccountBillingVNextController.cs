@@ -179,7 +179,7 @@ public class AccountBillingVNextController(
             return TypedResults.NotFound();
         }
 
-        var returnUrl = "bitwarden://premium-upgrade-callback";
+        var returnUrl = "jamvault://premium-upgrade-callback";
 
         var result = await createBillingPortalSessionCommand.Run(user, returnUrl);
         return Handle(result.Map(url => new PortalSessionResponse { Url = url }));

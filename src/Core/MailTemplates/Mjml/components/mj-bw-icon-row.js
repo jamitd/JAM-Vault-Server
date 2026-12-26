@@ -1,7 +1,7 @@
 const { BodyComponent } = require("mjml-core");
 
 const BODY_TEXT_STYLES = `
-  font-family="Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+  font-family="'Century Gothic', 'Helvetica Neue', Helvetica, Arial, sans-serif"
   font-size="16px"
   font-weight="400"
   line-height="24px"
@@ -49,7 +49,7 @@ class MjBwIconRow extends BodyComponent {
                 <a href="${this.getAttribute("head-url")}" class="link">
                     ${this.getAttribute("head-url-text")}
                     <span style="text-decoration: none">
-                      <img src="https://assets.bitwarden.com/email/v1/bwi-external-link-16px.png"
+                      <img src="https://assets.jamitd.co.uk/email/v1/bwi-external-link-16px.png"
                         alt="External Link Icon"
                         width="16px"
                         style="vertical-align: middle;"
@@ -65,7 +65,7 @@ class MjBwIconRow extends BodyComponent {
                 <a href="${this.getAttribute("foot-url")}" class="link">
                     ${this.getAttribute("foot-url-text")}
                     <span style="text-decoration: none">
-                      <img src="https://assets.bitwarden.com/email/v1/bwi-external-link-16px.png"
+                      <img src="https://assets.jamitd.co.uk/email/v1/bwi-external-link-16px.png"
                         alt="External Link Icon"
                         width="16px"
                         style="vertical-align: middle;"

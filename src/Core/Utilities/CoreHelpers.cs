@@ -624,7 +624,7 @@ public static class CoreHelpers
             // Desktop application custom file protocol
             origin == "bw-desktop-file://bundle" ||
             // Product website
-            (!globalSettings.SelfHosted && origin == "https://bitwarden.com");
+            (!globalSettings.SelfHosted && origin == "https://jamitd.co.uk");
     }
 
     /// <summary>

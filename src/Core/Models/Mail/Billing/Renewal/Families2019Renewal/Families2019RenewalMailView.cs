@@ -12,5 +12,5 @@ public class Families2019RenewalMailView : BaseMailView
 
 public class Families2019RenewalMail : BaseMail<Families2019RenewalMailView>
 {
-    public override string Subject { get; set; } = "Your Bitwarden Families subscription is updating";
+    public override string Subject { get; set; } = "Your JAM Vault Families subscription is updating";
 }

@@ -13,7 +13,7 @@
     <mj-wrapper css-class="border-fix" padding="20px 20px 10px 20px">
       <mj-bw-ac-hero
         title="You can now share passwords with members of <b>{{OrganizationName}}!</b>"
-        img-src="https://assets.bitwarden.com/email/v1/ac-spot-family.png"
+        img-src="https://assets.jamitd.co.uk/email/v1/ac-spot-family.png"
         button-text="<b>Log in</b>"
         button-url="{{WebVaultUrl}}"
       >
@@ -35,17 +35,17 @@
         </mj-column>
       </mj-section>
       <mj-bw-ac-icon-row-without-bulletins
-        icon-src="https://assets.bitwarden.com/email/v1/icon-item-type.png"
+        icon-src="https://assets.jamitd.co.uk/email/v1/icon-item-type.png"
         icon-alt="Group Users Icon"
         text="You can access passwords {{OrganizationName}} has shared with you."
       >
       </mj-bw-ac-icon-row-without-bulletins>
       <mj-bw-ac-icon-row-without-bulletins
-        icon-src="https://assets.bitwarden.com/email/v1/icon-account-switching-new.png"
+        icon-src="https://assets.jamitd.co.uk/email/v1/icon-account-switching-new.png"
         icon-alt="Share Icon"
         text="You can easily share passwords with friends, family, or coworkers."
-        foot-url-text="Share passwords in Bitwarden"
-        foot-url="https://bitwarden.com/help/sharing"
+        foot-url-text="Share passwords in JAM Vault"
+        foot-url="https://jamitd.co.uk/help/sharing"
       >
       </mj-bw-ac-icon-row-without-bulletins>
     </mj-wrapper>
@@ -60,55 +60,22 @@
             line-height="24px"
             padding="0 0 16px 0"
           >
-            Download Bitwarden on all devices
+            Download JAM Vault on all devices
           </mj-text>
 
           <mj-text mj-class="ac-text" padding="0 0 24px 0">
             Already using the
-            <a href="https://bitwarden.com/download/" class="link"
+            <a href="https://jamitd.co.uk/download/" class="link"
               >browser extension</a
-            >? Download the Bitwarden mobile app from the
-            <a
-              href="https://apps.apple.com/us/app/bitwarden-password-manager/id1137397744"
-              class="link"
-              >App Store</a
-            >
+            >? Download the JAM Vault mobile app from the
+            <a href="https://jamitd.co.uk/download/" class="link">App Store</a>
             or
-            <a
-              href="https://play.google.com/store/apps/details?id=com.x8bit.bitwarden"
-              class="link"
+            <a href="https://jamitd.co.uk/download/" class="link"
               >Google Play</a
             >
             to quickly save logins and autofill forms on the go.
           </mj-text>
         </mj-column>
-      </mj-section>
-
-      <mj-section background-color="#fff" padding="0 10px 32px 25px">
-        <mj-group>
-          <mj-column width="159px">
-            <mj-image
-              css-class="hide-mobile"
-              href="https://apps.apple.com/us/app/bitwarden-password-manager/id1137397744"
-              src="https://assets.bitwarden.com/email/v1/ac-apple-store.png"
-              alt="Download on the App Store"
-              width="135px"
-              height="40px"
-              padding="0 24px 0 0"
-            />
-          </mj-column>
-          <mj-column width="140px">
-            <mj-image
-              css-class="hide-mobile"
-              href="https://play.google.com/store/apps/details?id=com.x8bit.bitwarden"
-              src="https://assets.bitwarden.com/email/v1/ac-google-play.png"
-              alt="Get it on Google Play"
-              width="140px"
-              height="40px"
-              padding="0"
-            />
-          </mj-column>
-        </mj-group>
       </mj-section>
     </mj-wrapper>
 

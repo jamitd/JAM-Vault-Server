@@ -7,8 +7,8 @@
     <!-- Blue Header Section -->
     <mj-wrapper css-class="border-fix" padding="20px 20px 10px 20px">
       <mj-bw-ac-hero
-        img-src="https://assets.bitwarden.com/email/v1/spot-family-homes.png"
-        title="<b>{{OrganizationName}}</b> invited you to join them on Bitwarden"
+        img-src="https://assets.jamitd.co.uk/email/v1/spot-family-homes.png"
+        title="<b>{{OrganizationName}}</b> invited you to join them on JAM Vault"
         button-text="<b>{{ButtonText}}</b>"
         button-url="{{Url}}"
       />
@@ -23,24 +23,24 @@
             line-height="24px"
             padding="15px 15px 0px 15px"
           >
-            <b>{{ OrganizationName }}</b> is using Bitwarden to simplify
+            <b>{{ OrganizationName }}</b> is using JAM Vault to simplify
             password sharing and protect your sensitive data. Once you accept
             this invitation, you can:
           </mj-text>
         </mj-column>
       </mj-section>
       <mj-bw-ac-icon-row
-        icon-src="https://assets.bitwarden.com/email/v1/icon-item-type.png"
+        icon-src="https://assets.jamitd.co.uk/email/v1/icon-item-type.png"
         icon-alt="Store Icon"
         text="Store logins securely so you never forget your passwords."
       />
       <mj-bw-ac-icon-row
-        icon-src="https://assets.bitwarden.com/email/v1/icon-autofill.png"
+        icon-src="https://assets.jamitd.co.uk/email/v1/icon-autofill.png"
         icon-alt="Autofill Icon"
         text="Sign in to accounts quickly by filling passwords with one click."
       />
       <mj-bw-ac-icon-row
-        icon-src="https://assets.bitwarden.com/email/v1/icon-account-switching-new.png"
+        icon-src="https://assets.jamitd.co.uk/email/v1/icon-account-switching-new.png"
         icon-alt="Share Icon"
         text="Share logins easily with your friends, family, or coworkers."
       />
@@ -49,14 +49,14 @@
           <mj-text
             font-size="12px"
             line-height="16px"
-            color="#1B2029"
+            color="#272727"
             padding="0px 15px 15px 15px"
           >
             {{#if InviterEmail}}
             This invitation was sent by
             <a
               href="mailto:{{InviterEmail}}"
-              style="color: #175ddc; text-decoration: none"
+              style="color: #57194b; text-decoration: none"
               >{{ InviterEmail }}</a
             >
             and expires {{ ExpirationDate }}

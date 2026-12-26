@@ -84,8 +84,8 @@ In order to view the custom component you have written you will need to include 
 ```html
 <!-- Custom component implementation-->
 <mj-bw-hero
-  img-src="https://assets.bitwarden.com/email/v1/business.png"
-  title="Verify your email to access this Bitwarden Send"
+  img-src="https://assets.jamitd.co.uk/email/v1/business.png"
+  title="Verify your email to access this JAM Vault Send"
 />
 ```
 

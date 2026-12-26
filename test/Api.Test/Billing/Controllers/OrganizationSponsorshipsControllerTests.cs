@@ -208,7 +208,7 @@ public class OrganizationSponsorshipsControllerTests
         var exception = await Assert.ThrowsAsync<BadRequestException>(() =>
             sutProvider.Sut.ResendOwnSponsorshipOffer(sponsoringOrgId));
 
-        Assert.Contains("Free Bitwarden Families sponsorship has been disabled", exception.Message);
+        Assert.Contains("Free JAM Vault Families sponsorship has been disabled", exception.Message);
         await sutProvider.GetDependency<ISendSponsorshipOfferCommand>()
             .DidNotReceiveWithAnyArgs()
             .SendSponsorshipOfferAsync(default, default, default);

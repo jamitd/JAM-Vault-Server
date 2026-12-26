@@ -164,7 +164,7 @@ public class StaticClientStoreTests
     {
         var client = Build(NewSettings()).Clients[BitwardenClient.Desktop];
 
-        Assert.Contains("bitwarden://sso-callback", client.RedirectUris);
+        Assert.Contains("jamvault://sso-callback", client.RedirectUris);
         foreach (var port in Enumerable.Range(8065, 6))
         {
             Assert.Contains($"http://localhost:{port}", client.RedirectUris);

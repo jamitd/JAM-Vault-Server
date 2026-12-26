@@ -67,7 +67,7 @@ public class Startup
         {
             config.InitializeSwaggerFilters(Environment);
 
-            config.SwaggerDoc("v1", new OpenApiInfo { Title = "Bitwarden Identity", Version = "v1" });
+            config.SwaggerDoc("v1", new OpenApiInfo { Title = "JAM Vault Identity", Version = "v1" });
         });
 
         services.AddIpRateLimiting(globalSettings);

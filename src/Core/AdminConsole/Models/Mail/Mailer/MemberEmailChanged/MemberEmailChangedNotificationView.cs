@@ -9,5 +9,5 @@ public class MemberEmailChangedNotificationView : BaseMailView
 
 public class MemberEmailChangedNotificationMail : BaseMail<MemberEmailChangedNotificationView>
 {
-    public override string Subject { get; set; } = "Your Bitwarden account email was updated";
+    public override string Subject { get; set; } = "Your JAM Vault account email was updated";
 }

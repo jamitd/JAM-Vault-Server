@@ -87,7 +87,7 @@ public class SsoCookieVendorControllerTests : IDisposable
         Assert.Equal(404, result404.StatusCode);
         Assert.Equal("text/html", result404.ContentType);
         Assert.Contains("Error code 404", result404.Content);
-        Assert.Contains("Please return to the Bitwarden app and try again", result404.Content);
+        Assert.Contains("Please return to the JAM Vault app and try again", result404.Content);
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public class SsoCookieVendorControllerTests : IDisposable
         Assert.Equal(500, contentResult.StatusCode);
         Assert.Equal("text/html", contentResult.ContentType);
         Assert.Contains("Error code 500", contentResult.Content);
-        Assert.Contains("Please return to the Bitwarden app and try again", contentResult.Content);
+        Assert.Contains("Please return to the JAM Vault app and try again", contentResult.Content);
         Assert.DoesNotContain("SSO cookie vendor is not properly configured", contentResult.Content);
     }
 
@@ -124,7 +124,7 @@ public class SsoCookieVendorControllerTests : IDisposable
         Assert.Equal(500, contentResult.StatusCode);
         Assert.Equal("text/html", contentResult.ContentType);
         Assert.Contains("Error code 500", contentResult.Content);
-        Assert.Contains("Please return to the Bitwarden app and try again", contentResult.Content);
+        Assert.Contains("Please return to the JAM Vault app and try again", contentResult.Content);
         Assert.DoesNotContain("SSO cookie vendor is not properly configured", contentResult.Content);
     }
 
@@ -143,7 +143,7 @@ public class SsoCookieVendorControllerTests : IDisposable
 
         // Assert
         var redirectResult = Assert.IsType<RedirectResult>(result);
-        Assert.Equal("bitwarden://sso-cookie-vendor?test-cookie=my-token-value-123&d=1", redirectResult.Url);
+        Assert.Equal("jamvault://sso-cookie-vendor?test-cookie=my-token-value-123&d=1", redirectResult.Url);
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public class SsoCookieVendorControllerTests : IDisposable
 
         // Assert
         var redirectResult = Assert.IsType<RedirectResult>(result);
-        Assert.StartsWith("bitwarden://sso-cookie-vendor?", redirectResult.Url);
+        Assert.StartsWith("jamvault://sso-cookie-vendor?", redirectResult.Url);
         Assert.Contains("test-cookie-0=part1", redirectResult.Url);
         Assert.Contains("test-cookie-1=part2", redirectResult.Url);
         Assert.Contains("test-cookie-2=part3", redirectResult.Url);
@@ -236,7 +236,7 @@ public class SsoCookieVendorControllerTests : IDisposable
         Assert.Equal(404, contentResult.StatusCode);
         Assert.Equal("text/html", contentResult.ContentType);
         Assert.Contains("Error code 404", contentResult.Content);
-        Assert.Contains("Please return to the Bitwarden app and try again", contentResult.Content);
+        Assert.Contains("Please return to the JAM Vault app and try again", contentResult.Content);
         Assert.DoesNotContain("No SSO cookies found", contentResult.Content);
     }
 
@@ -254,7 +254,7 @@ public class SsoCookieVendorControllerTests : IDisposable
         Assert.Equal(404, contentResult.StatusCode);
         Assert.Equal("text/html", contentResult.ContentType);
         Assert.Contains("Error code 404", contentResult.Content);
-        Assert.Contains("Please return to the Bitwarden app and try again", contentResult.Content);
+        Assert.Contains("Please return to the JAM Vault app and try again", contentResult.Content);
         Assert.DoesNotContain("No SSO cookies found", contentResult.Content);
     }
 
@@ -277,7 +277,7 @@ public class SsoCookieVendorControllerTests : IDisposable
         Assert.Equal(404, contentResult.StatusCode);
         Assert.Equal("text/html", contentResult.ContentType);
         Assert.Contains("Error code 404", contentResult.Content);
-        Assert.Contains("Please return to the Bitwarden app and try again", contentResult.Content);
+        Assert.Contains("Please return to the JAM Vault app and try again", contentResult.Content);
         Assert.DoesNotContain("No SSO cookies found", contentResult.Content);
     }
 
@@ -285,7 +285,7 @@ public class SsoCookieVendorControllerTests : IDisposable
     public void Get_WhenUriExceedsMaxLength_Returns400()
     {
         // Arrange - create a very long cookie value that will exceed 8192 characters
-        // URI format: "bitwarden://sso-cookie-vendor?test-cookie={value}"
+        // URI format: "jamvault://sso-cookie-vendor?test-cookie={value}"
         // Base URI length is about 43 characters, so we need value > 8149
         var longValue = new string('a', 8200);
         var cookies = new Dictionary<string, string>
@@ -302,7 +302,7 @@ public class SsoCookieVendorControllerTests : IDisposable
         Assert.Equal(400, contentResult.StatusCode);
         Assert.Equal("text/html", contentResult.ContentType);
         Assert.Contains("Error code 400", contentResult.Content);
-        Assert.Contains("Please return to the Bitwarden app and try again", contentResult.Content);
+        Assert.Contains("Please return to the JAM Vault app and try again", contentResult.Content);
     }
 
     [Fact]
@@ -322,7 +322,7 @@ public class SsoCookieVendorControllerTests : IDisposable
 
         // Assert
         var redirectResult = Assert.IsType<RedirectResult>(result);
-        Assert.Equal("bitwarden://sso-cookie-vendor?test-cookie=single-value&d=1", redirectResult.Url);
+        Assert.Equal("jamvault://sso-cookie-vendor?test-cookie=single-value&d=1", redirectResult.Url);
     }
 
     [Fact]
@@ -343,7 +343,7 @@ public class SsoCookieVendorControllerTests : IDisposable
         Assert.Equal(404, contentResult.StatusCode);
         Assert.Equal("text/html", contentResult.ContentType);
         Assert.Contains("Error code 404", contentResult.Content);
-        Assert.Contains("Please return to the Bitwarden app and try again", contentResult.Content);
+        Assert.Contains("Please return to the JAM Vault app and try again", contentResult.Content);
         Assert.DoesNotContain("No SSO cookies found", contentResult.Content);
     }
 

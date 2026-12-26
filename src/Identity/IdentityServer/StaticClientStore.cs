@@ -62,7 +62,7 @@ public class StaticClientStore
             },
             BitwardenClient.Desktop => config with
             {
-                RedirectUris = ["bitwarden://sso-callback", .. LocalhostPortUris()],
+                RedirectUris = ["jamvault://sso-callback", .. LocalhostPortUris()],
             },
             BitwardenClient.DirectoryConnector => config with
             {

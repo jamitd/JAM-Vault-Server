@@ -12,7 +12,7 @@ public sealed class CloudCorsTests : IAsyncDisposable
     [InlineData(VaultOrigin)]
     [InlineData("file://")]
     [InlineData("bw-desktop-file://bundle")]
-    [InlineData("https://bitwarden.com")]
+    [InlineData("https://jamitd.co.uk")]
     public async Task AllowedOrigin_ReturnsAccessControlAllowOrigin(string origin)
     {
         using var client = _factory.CreateClient();
@@ -65,7 +65,7 @@ public sealed class SelfHostedCorsTests : IAsyncDisposable
     {
         using var client = _factory.CreateClient();
         var request = new HttpRequestMessage(HttpMethod.Get, "/alive");
-        request.Headers.TryAddWithoutValidation("Origin", "https://bitwarden.com");
+        request.Headers.TryAddWithoutValidation("Origin", "https://jamitd.co.uk");
 
         var response = await client.SendAsync(request);
 

@@ -18,7 +18,7 @@
             <p>
               Your two-step verification code is: <b>{{ Token }}</b>
             </p>
-            <p>Use this code to complete logging in with Bitwarden.</p>
+            <p>Use this code to complete logging in with JAM Vault.</p>
           </mj-text>
         </mj-column>
       </mj-section>

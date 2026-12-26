@@ -384,10 +384,10 @@ public class Startup
             // adds the middleware to display the web UI
             app.UseSwaggerUI(config =>
             {
-                config.DocumentTitle = "Bitwarden API Documentation";
+                config.DocumentTitle = "JAM Vault API Documentation";
                 config.RoutePrefix = "docs";
                 config.SwaggerEndpoint($"{globalSettings.BaseServiceUri.Api}/specs/public/swagger.json",
-                    "Bitwarden Public API");
+                    "JAM Vault Public API");
                 config.OAuthClientId("accountType.id");
                 config.OAuthClientSecret("secretKey");
 

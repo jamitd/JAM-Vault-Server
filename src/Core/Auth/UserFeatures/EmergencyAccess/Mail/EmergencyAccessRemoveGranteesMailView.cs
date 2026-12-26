@@ -9,7 +9,7 @@ public class EmergencyAccessRemoveGranteesMailView : BaseMailView
     // ReSharper disable once MemberCanBeMadeStatic.Global
 #pragma warning disable CA1822
     // Handlebars needs it to be an instance variable to work properly.
-    public string EmergencyAccessHelpPageUrl => "https://bitwarden.com/help/emergency-access/";
+    public string EmergencyAccessHelpPageUrl => "https://jamitd.co.uk/help/emergency-access/";
 #pragma warning restore CA1822
 }
 

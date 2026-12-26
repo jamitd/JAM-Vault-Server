@@ -25,5 +25,5 @@ public class BusinessPlanRenewal2020MigrationMailView : BaseMailView
 
 public class BusinessPlanRenewal2020MigrationMail : BaseMail<BusinessPlanRenewal2020MigrationMailView>
 {
-    public override string Subject { get; set; } = "Your Bitwarden subscription price is changing";
+    public override string Subject { get; set; } = "Your JAM Vault subscription price is changing";
 }
