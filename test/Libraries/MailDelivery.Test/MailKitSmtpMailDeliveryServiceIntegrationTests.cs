@@ -1,4 +1,6 @@
-﻿using System.Security.Cryptography;
+﻿using System.Net;
+using System.Net.Sockets;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Bit.Core.Models.Mail;
 using Bit.Core.Platform.Mail.Delivery;
@@ -69,7 +71,10 @@ public class MailKitSmtpMailDeliveryServiceIntegrationTests
     }
     private static int RandomPort()
     {
-        return Random.Shared.Next(50000, 60000);
+        // A port picked at random can already be in use, so ask the system for a free one.
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        return ((IPEndPoint)listener.LocalEndpoint).Port;
     }
 
     private static IOptions<MailDeliveryOptions> GetOptions(Action<MailDeliveryOptions> configure)

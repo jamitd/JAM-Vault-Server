@@ -209,6 +209,6 @@ public static class TwoFactorLoginTestHelpers
             Data = JsonSerializer.Serialize(ssoConfigurationData, JsonHelpers.CamelCase),
         });
 
-        return await factory.StoreSsoAuthorizationCodeAsync(user.Id, testEmail, organization.Id, challenge);
+        return await factory.GetSsoAuthorizationCodeAsync(user.Id, testEmail, organization.Id, challenge);
     }
 }

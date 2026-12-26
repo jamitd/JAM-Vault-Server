@@ -2,8 +2,8 @@
 
 > [!CAUTION]
 > Use made-up passwords only. **No real customer passwords may go in until a security review has passed and a backup
-> has been restored successfully on a second server** (step 10). The server must also not go live until its sign-in software has been
-> replaced (see [What you need](#what-you-need)).
+> has been restored successfully on a second server** (step 10). The review must cover the sign-in service (see
+> [What you need](#what-you-need)).
 
 These steps work with any hosting company. The example address is `vault.jamitd.co.uk`.
 
@@ -25,9 +25,9 @@ has the details.
 
 One more thing has to be settled:
 
-- **The sign-in software must be replaced before going live.** Sign-in still runs on Duende IdentityServer, which needs a
-  paid or approved licence for production use. JAM Vault is replacing it instead of licensing it. Until the replacement
-  is merged, use this setup for private testing only, with made-up data, and do not open it to customers.
+- **An outside security review must come before going live.** JAM Vault has its own sign-in service, and nobody outside
+  has checked it yet. Until that review is done, use this setup for private testing only, with made-up data, and do not
+  open it to customers.
 
 ## Step 1: create the server and point the address at it
 
@@ -153,7 +153,8 @@ JAM Vault accepts only licences signed with JAM's certificate. Do this on your *
    dotnet run --project util/LicenseSigner -- sign-organization --certificate C:\JAM-Licensing\licensing.pfx --installation-id PASTE-ID-HERE --name "JAM Pilot" --email you@jamitd.co.uk --seats 10 --days 90 --out C:\JAM-Licensing\jam-pilot.json
    ```
 
-2. In the web vault, sign in with the test account and select **New organisation**.
+2. In the web vault, sign in with the test account. Then open `https://vault.jamitd.co.uk/#/settings/add-plan` in the same
+   tab. This page is not in the menus, because only JAM needs it.
 3. Under **Licence file**, select **Choose File**, pick `jam-pilot.json`, then select **Submit**.
 
 Each licence works on one installation only and lasts up to 366 days. To renew, sign a new one, then open
@@ -212,6 +213,60 @@ The backup holds the database, settings, keys and attachments. The server also s
 
 Write down the date and the result. Repeat this before any real passwords go in, and after each large update.
 
+## Sign in with Microsoft (optional)
+
+Lets staff of a business log in with their work Microsoft account. They still type their master password to unlock their
+vault, because that is what keeps the contents private. Skip this and the server works without it.
+
+### 1. Register JAM Vault with Microsoft (JAM does this once)
+
+1. Open <https://entra.microsoft.com> and sign in with a JAM administrator account.
+2. On the left, select **Entra ID**, then **App registrations**, then **New registration** at the top.
+3. Name: `JAM Vault`. Supported account types: the option for **multiple Entra ID tenants** (any organisation), **without**
+   personal Microsoft accounts.
+4. Redirect URI: choose **Web** and enter `https://vault.jamitd.co.uk/identity/signin-microsoft`. Select **Register**.
+5. On the left, select **Authentication**. Add a second web redirect URI,
+   `https://vault.jamitd.co.uk/identity/sso/Approved`, and save.
+6. Select **Token configuration**, then **Add optional claim**. Choose **ID**, tick `acct`, `email` and `xms_edov`, and
+   select **Add**. **Do not skip this.** Without `acct` the server cannot tell staff from guests and refuses everyone. If
+   `xms_edov` is not in the list, add it under **Manifest**, in `optionalClaims` > `idToken`.
+7. Select **Certificates & secrets**, then **New client secret**. Copy the **Value** straight away. It is only shown once.
+   Put its end date in your calendar: sign-ins stop on that day unless you replace it.
+8. Select **Overview** and copy the **Application (client) ID**.
+9. Optional, but customers see a warning without it: select **Branding & properties** and complete **Publisher
+   verification**.
+
+### 2. Tell the server
+
+1. Run `nano /opt/jam-vault/bwdata/env/global.override.env` and add:
+
+   ```text
+   globalSettings__microsoftSso__clientId=the-application-id
+   globalSettings__microsoftSso__clientSecret=the-secret-value
+   ```
+
+2. Press **Ctrl+O**, **Enter** and **Ctrl+X**, then run `./jam-vault.sh start`. The apps now show the **Sign in with
+   Microsoft** button. It can take them up to an hour to notice. Until this step is done, nobody sees it.
+
+Licences signed before this was added do not include it. Sign and upload a new one for those customers.
+
+### 3. Turn it on for a business (an owner does this)
+
+1. In the web vault, open **Admin Console**, then **Settings**, then **Sign in with Microsoft**.
+2. Add the business's email domain, put the TXT record it shows in the domain's DNS, and select **Verify**.
+3. Enter the business's Microsoft **Tenant ID**. It is on the **Overview** page at <https://entra.microsoft.com>.
+4. Select **Approve in Microsoft** and accept with a Microsoft administrator account of that business.
+5. Turn on **Allow sign in with Microsoft** and select **Save**.
+
+Someone can sign in with Microsoft once they have a JAM Vault account on the verified domain and have accepted the
+invitation. The first time, their Microsoft account is tied to their JAM Vault account. If the business recreates
+someone's Microsoft account, that person logs in with their master password, opens the options next to the organisation's
+name in their vault, selects **Unlink SSO**, and signs in with Microsoft again. Never hand a leaver's JAM Vault account to a
+new person who gets the same address: remove the account and invite the new person.
+
+Verifying a domain also turns on the **Single organization** policy. Anyone in the business who belongs to another JAM Vault
+organisation, other than owners and admins, loses access to the business until they leave the other one.
+
 ## Looking after it
 
 | Task | How |
@@ -244,6 +299,7 @@ Tested on a temporary machine, with made-up data:
 
 Not tested yet:
 
+- Sign in with Microsoft against the real Microsoft. The automated tests use a stand-in
 - `build`, apart from the database image
 - `start` and `update` with every service running, and `install` with Let's Encrypt
 - uploading a licence through the web vault, sending email, and the web, phone and desktop apps

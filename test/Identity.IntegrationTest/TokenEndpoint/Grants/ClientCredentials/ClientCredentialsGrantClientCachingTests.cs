@@ -1,7 +1,7 @@
 ﻿using Bit.Core.Auth.IdentityServer;
 using Bit.Identity.IdentityServer;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.IntegrationTestCommon.Factories;
-using Duende.IdentityServer.Models;
 using Xunit;
 
 namespace Bit.Identity.IntegrationTest.TokenEndpoint.Grants.ClientCredentials;

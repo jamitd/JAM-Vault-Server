@@ -87,11 +87,8 @@ public class EnvironmentFileBuilder
             ["globalSettings__identityServer__certificatePassword"] = _context.Install?.IdentityCertPassword,
             ["globalSettings__internalIdentityKey"] = _context.Stub ? "RANDOM_IDENTITY_KEY" :
                 Helpers.SecureRandomString(64, alpha: true, numeric: true),
-            ["globalSettings__identityServer__licenseKey"] = string.Empty,
             ["globalSettings__licenseCertificatePath"] = "REPLACE",
             ["globalSettings__pushRelayBaseUri"] = "REPLACE",
-            ["globalSettings__oidcIdentityClientKey"] = _context.Stub ? "RANDOM_IDENTITY_KEY" :
-                Helpers.SecureRandomString(64, alpha: true, numeric: true),
             ["globalSettings__duo__aKey"] = _context.Stub ? "RANDOM_DUO_AKEY" :
                 Helpers.SecureRandomString(64, alpha: true, numeric: true),
             ["globalSettings__installation__id"] = _context.Install?.InstallationId.ToString(),

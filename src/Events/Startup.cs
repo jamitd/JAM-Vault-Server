@@ -1,12 +1,12 @@
 ﻿using System.Globalization;
 using Bit.Core.AdminConsole.AbilitiesCache;
+using Bit.Core.Auth.Identity;
 using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Context;
 using Bit.Core.Services;
 using Bit.Core.Settings;
 using Bit.Core.Utilities;
 using Bit.SharedWeb.Utilities;
-using Duende.IdentityModel;
 
 namespace Bit.Events;
 

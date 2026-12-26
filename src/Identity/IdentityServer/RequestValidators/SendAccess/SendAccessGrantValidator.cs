@@ -4,8 +4,7 @@ using Bit.Core.Tools.Models.Data;
 using Bit.Core.Tools.SendFeatures.Queries.Interfaces;
 using Bit.Core.Utilities;
 using Bit.Identity.IdentityServer.Enums;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Validation;
+using Bit.Identity.IdentityServer.Protocol;
 
 namespace Bit.Identity.IdentityServer.RequestValidators.SendAccess;
 

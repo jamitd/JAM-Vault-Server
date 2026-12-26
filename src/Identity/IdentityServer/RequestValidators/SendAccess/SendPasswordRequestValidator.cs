@@ -3,8 +3,7 @@ using Bit.Core.Auth.Identity;
 using Bit.Core.KeyManagement.Sends;
 using Bit.Core.Tools.Models.Data;
 using Bit.Identity.IdentityServer.Enums;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Validation;
+using Bit.Identity.IdentityServer.Protocol;
 
 namespace Bit.Identity.IdentityServer.RequestValidators.SendAccess;
 

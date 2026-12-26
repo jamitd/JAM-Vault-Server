@@ -3,10 +3,9 @@ using Bit.Core.Test.Auth.AutoFixture;
 using Bit.Identity.IdentityServer;
 using Bit.Identity.IdentityServer.ClientProviders;
 using Bit.Identity.IdentityServer.Enums;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.IntegrationTestCommon.Factories;
 using Bit.Test.Common.AutoFixture.Attributes;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Validation;
 using Xunit;
 
 #nullable enable

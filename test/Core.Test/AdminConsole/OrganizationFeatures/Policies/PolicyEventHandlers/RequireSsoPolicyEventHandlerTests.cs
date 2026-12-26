@@ -17,6 +17,25 @@ using Xunit;
 [SutProviderCustomize]
 public class RequireSsoPolicyEventHandlerTests
 {
+    [Theory]
+    [BitAutoData(true, true)]
+    [BitAutoData(true, false)]
+    [BitAutoData(false, false)]
+    public async Task ValidateAsync_EnablingPolicy_OnlyAllowedWhenSsoIsOn(
+        bool hasConfig,
+        bool ssoEnabled,
+        [PolicyUpdate(PolicyType.RequireSso, true)] PolicyUpdate policyUpdate,
+        SutProvider<RequireSsoPolicyEventHandler> sutProvider)
+    {
+        sutProvider.GetDependency<ISsoConfigRepository>()
+            .GetByOrganizationIdAsync(policyUpdate.OrganizationId)
+            .Returns(hasConfig ? new SsoConfig { Enabled = ssoEnabled } : null);
+
+        var result = await sutProvider.Sut.ValidateAsync(new SavePolicyModel(policyUpdate), null);
+
+        Assert.Equal(ssoEnabled, string.IsNullOrEmpty(result));
+    }
+
     [Theory, BitAutoData]
     public async Task ValidateAsync_DisablingPolicy_KeyConnectorEnabled_ValidationError(
         [PolicyUpdate(PolicyType.SingleOrg, false)] PolicyUpdate policyUpdate,

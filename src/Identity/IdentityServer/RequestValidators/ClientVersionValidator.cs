@@ -4,7 +4,7 @@ using Bit.Core.Enums;
 using Bit.Core.KeyManagement;
 using Bit.Core.Models.Api;
 using Bit.Core.Utilities;
-using Duende.IdentityServer.Validation;
+using Bit.Identity.IdentityServer.Protocol;
 
 namespace Bit.Identity.IdentityServer.RequestValidators;
 

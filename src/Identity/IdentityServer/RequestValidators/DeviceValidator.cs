@@ -13,8 +13,7 @@ using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Settings;
 using Bit.Identity.IdentityServer.Enums;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Validation;
+using Bit.Identity.IdentityServer.Protocol;
 using Microsoft.Extensions.Caching.Distributed;
 
 namespace Bit.Identity.IdentityServer.RequestValidators;
@@ -125,10 +124,10 @@ public class DeviceValidator(
     /// Checks the if the requesting deice requires new device verification otherwise saves the device to the database
     /// </summary>
     /// <param name="user">user attempting to authenticate</param>
-    /// <param name="ValidatedRequest">The Request is used to check for the NewDeviceOtp and for the raw device data</param>
+    /// <param name="ValidatedTokenRequest">The Request is used to check for the NewDeviceOtp and for the raw device data</param>
     /// <param name="deviceIdentifier">Identifier of the requesting device, which the OTP is scoped to</param>
     /// <returns>returns deviceValidationResultType</returns>
-    private async Task<DeviceValidationResultType> HandleNewDeviceVerificationAsync(User user, ValidatedRequest request,
+    private async Task<DeviceValidationResultType> HandleNewDeviceVerificationAsync(User user, ValidatedTokenRequest request,
         string deviceIdentifier)
     {
         // currently unreachable due to backward compatibility
@@ -226,7 +225,7 @@ public class DeviceValidator(
         return await _deviceRepository.GetByIdentifierAsync(device.Identifier, user.Id);
     }
 
-    public static Device GetDeviceFromRequest(ValidatedRequest request, string clientVersion)
+    public static Device GetDeviceFromRequest(ValidatedTokenRequest request, string clientVersion)
     {
         var deviceIdentifier = request.Raw["DeviceIdentifier"]?.ToString();
         var requestDeviceType = request.Raw["DeviceType"]?.ToString();
@@ -261,7 +260,7 @@ public class DeviceValidator(
     /// </summary>
     /// <param name="request"></param>
     /// <returns></returns>
-    public static bool RequestHasNewDeviceVerificationOtp(ValidatedRequest request)
+    public static bool RequestHasNewDeviceVerificationOtp(ValidatedTokenRequest request)
     {
         return !string.IsNullOrEmpty(request.Raw["NewDeviceOtp"]?.ToString());
     }
@@ -271,9 +270,9 @@ public class DeviceValidator(
     /// </summary>
     /// <param name="errorType">DeviceValidationResultType that is an error, success type is not used.</param>
     /// <returns>validation result used by grant and token validators, and the custom response for either Grant or Token response objects.</returns>
-    private static (Duende.IdentityServer.Validation.ValidationResult, Dictionary<string, object>) BuildDeviceErrorResult(DeviceValidationResultType errorType)
+    private static (Protocol.ValidationResult, Dictionary<string, object>) BuildDeviceErrorResult(DeviceValidationResultType errorType)
     {
-        var result = new Duende.IdentityServer.Validation.ValidationResult
+        var result = new Protocol.ValidationResult
         {
             IsError = true,
             Error = "device_error",

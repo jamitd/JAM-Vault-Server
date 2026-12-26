@@ -2,7 +2,7 @@
 using Bit.Core.Enums;
 using Bit.Core.Settings;
 using Bit.Identity.IdentityServer.Enums;
-using Duende.IdentityServer.Models;
+using Bit.Identity.IdentityServer.Protocol;
 
 namespace Bit.Identity.IdentityServer.StaticClients;
 
@@ -21,9 +21,6 @@ public static class SendClientBuilder
 
             // Send is a public anonymous client, so no secret is required (or really possible to use securely).
             RequireClientSecret = false,
-
-            // Allow web vault to use this client.
-            AllowedCorsOrigins = [globalSettings.BaseServiceUri.Vault],
 
             // Setup API scopes that the client can request in the scope property of the token request.
             AllowedScopes = [ApiScopes.ApiSendAccess],

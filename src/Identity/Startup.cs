@@ -3,19 +3,18 @@ using System.IdentityModel.Tokens.Jwt;
 using AspNetCoreRateLimit;
 using Bit.Core;
 using Bit.Core.Auth.IdentityServer;
-using Bit.Core.Auth.Models.Business.Tokenables;
 using Bit.Core.Billing.Extensions;
 using Bit.Core.Context;
 using Bit.Core.SecretsManager.Repositories;
 using Bit.Core.SecretsManager.Repositories.Noop;
 using Bit.Core.Settings;
 using Bit.Core.Utilities;
+using Bit.Identity.MicrosoftSso;
 using Bit.Identity.Utilities;
 using Bit.SharedWeb.Certificates;
 using Bit.SharedWeb.Swagger;
 using Bit.SharedWeb.Utilities;
 using Bit.Subscriptions.Organization;
-using Duende.IdentityServer.Services;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.OpenApi;
 
@@ -93,48 +92,9 @@ public class Startup
             .AddDistributedIdentityServices()
             .AddAuthentication()
             .AddCookie(AuthenticationSchemes.IdentityExternalCookie)
-            .AddOpenIdConnect(AuthenticationSchemes.IdentitySsoOidc, "Single Sign On", options =>
-            {
-                options.Authority = globalSettings.BaseServiceUri.InternalSso;
-                options.RequireHttpsMetadata = !Environment.IsDevelopment() &&
-                    globalSettings.BaseServiceUri.InternalIdentity.StartsWith("https");
-                options.ClientId = "oidc-identity";
-                options.ClientSecret = globalSettings.OidcIdentityClientKey;
-                options.ResponseMode = "form_post";
+            .AddMicrosoftSso(globalSettings);
 
-                options.SignInScheme = AuthenticationSchemes.IdentityExternalCookie;
-                options.ResponseType = "code";
-                options.SaveTokens = false;
-                options.GetClaimsFromUserInfoEndpoint = true;
-
-                // Some browsers (safari) won't allow Secure cookies to be set on a http connection
-                options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-                options.NonceCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-
-                options.Events = new Microsoft.AspNetCore.Authentication.OpenIdConnect.OpenIdConnectEvents
-                {
-                    OnRedirectToIdentityProvider = context =>
-                    {
-                        // Pass domain_hint onto the sso idp
-                        context.ProtocolMessage.DomainHint = context.Properties.Items["domain_hint"];
-                        context.ProtocolMessage.Parameters.Add("organizationId", context.Properties.Items["organizationId"]);
-                        if (context.Properties.Items.TryGetValue("user_identifier", out var userIdentifier))
-                        {
-                            context.ProtocolMessage.SessionState = userIdentifier;
-                        }
-
-                        if (context.Properties.Parameters.Count > 0 &&
-                            context.Properties.Parameters.TryGetValue(SsoTokenable.TokenIdentifier, out var tokenValue))
-                        {
-                            var token = tokenValue?.ToString() ?? "";
-                            context.ProtocolMessage.Parameters.Add(SsoTokenable.TokenIdentifier, token);
-                        }
-                        return Task.FromResult(0);
-                    }
-                };
-            });
-
-        // IdentityServer
+        // Sign-in service
         services.AddCustomIdentityServerServices(Environment, globalSettings);
 
         // Identity
@@ -150,12 +110,6 @@ public class Startup
         // TODO: Remove when OrganizationUser methods are moved out of OrganizationService, this noop dependency should
         // TODO: no longer be required - see PM-1880
         services.AddScoped<IServiceAccountRepository, NoopServiceAccountRepository>();
-
-        // HttpClients
-        services.AddHttpClient("InternalSso", client =>
-        {
-            client.BaseAddress = new Uri(globalSettings.BaseServiceUri.InternalSso);
-        });
     }
 
     public void Configure(
@@ -167,16 +121,6 @@ public class Startup
     {
         // Add general security headers
         app.UseMiddleware<SecurityHeadersMiddleware>();
-
-        if (!environment.IsDevelopment())
-        {
-            var uri = new Uri(globalSettings.BaseServiceUri.Identity);
-            app.Use(async (ctx, next) =>
-            {
-                ctx.RequestServices.GetRequiredService<IServerUrls>().Origin = $"{uri.Scheme}://{uri.Host}";
-                await next();
-            });
-        }
 
         if (globalSettings.SelfHosted)
         {
@@ -217,13 +161,13 @@ public class Startup
         // Add current context
         app.UseMiddleware<CurrentContextMiddleware>();
 
-        // Tag IdentityServer protocol requests with http.route for traces and metrics
+        // Tag sign-in requests with http.route for traces and metrics
         app.UseMiddleware<IdentityServerRouteDiagnosticsMiddleware>();
 
-        // Add IdentityServer to the request pipeline.
-        app.UseIdentityServer();
+        // The sign-in service answers its requests here
+        app.UseAuthentication();
 
-        // Requests IdentityServer passes on (e.g. disabled endpoints) are not tagged with its routes
+        // Requests the sign-in service passes on are not tagged with its routes
         app.Use(IdentityServerRouteDiagnosticsMiddleware.MarkUnhandled);
 
         // Gates endpoints carrying IFeatureMetadata; required in any app that

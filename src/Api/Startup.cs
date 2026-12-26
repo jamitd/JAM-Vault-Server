@@ -36,7 +36,6 @@ using Bit.SharedWeb.Health;
 using Bit.SharedWeb.Utilities;
 using Bit.Subscriptions.Organization;
 using Bit.Subscriptions.User;
-using Duende.IdentityModel;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.OpenApi;

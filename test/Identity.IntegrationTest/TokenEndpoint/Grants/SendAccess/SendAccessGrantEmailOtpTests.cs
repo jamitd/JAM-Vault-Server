@@ -11,7 +11,6 @@ using Bit.Identity.IdentityServer.RequestValidators.SendAccess;
 using Bit.Identity.IntegrationTest.Helpers;
 using Bit.IntegrationTestCommon.Factories;
 using Bit.Test.Common.Helpers;
-using Duende.IdentityModel;
 using Microsoft.Extensions.Caching.Distributed;
 using NSubstitute;
 using Xunit;

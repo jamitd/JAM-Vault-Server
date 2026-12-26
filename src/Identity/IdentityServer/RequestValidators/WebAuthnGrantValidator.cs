@@ -15,8 +15,7 @@ using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Settings;
 using Bit.Core.Tokens;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Validation;
+using Bit.Identity.IdentityServer.Protocol;
 using Fido2NetLib;
 using Microsoft.AspNetCore.Identity;
 
@@ -131,7 +130,7 @@ public class WebAuthnGrantValidator : BaseRequestValidator<ExtensionGrantValidat
         return Task.CompletedTask;
     }
 
-    protected override ClaimsPrincipal GetSubject(ExtensionGrantValidationContext context)
+    protected override ClaimsPrincipal? GetSubject(ExtensionGrantValidationContext context)
     {
         return context.Result.Subject;
     }

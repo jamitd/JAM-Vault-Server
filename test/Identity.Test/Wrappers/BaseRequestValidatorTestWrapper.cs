@@ -10,9 +10,8 @@ using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Settings;
 using Bit.Identity.IdentityServer;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.IdentityServer.RequestValidators;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Validation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 
@@ -122,7 +121,7 @@ IBaseRequestValidatorTestWrapper
         List<Claim> claims,
         Dictionary<string, object> customResponse)
     {
-        context.GrantResult = new GrantValidationResult(customResponse: customResponse);
+        context.GrantResult = new GrantValidationResult { IsError = false, CustomResponse = customResponse };
         return Task.CompletedTask;
     }
 

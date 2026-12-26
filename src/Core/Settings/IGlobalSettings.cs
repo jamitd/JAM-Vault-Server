@@ -27,6 +27,7 @@ public interface IGlobalSettings
     bool EnableEmailVerification { get; set; }
     bool EnableOpenInviteLinkEmailVerification { get; set; }
     bool EnableNewDeviceVerification { get; set; }
+    GlobalSettings.MicrosoftSsoSettings MicrosoftSso { get; set; }
     IInstallationSettings Installation { get; set; }
     IFileStorageSettings Attachment { get; set; }
     IConnectionStringSettings Storage { get; set; }

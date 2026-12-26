@@ -179,7 +179,7 @@ public static class SsoLoginTestHelpers
             Data = JsonSerializer.Serialize(ssoConfigurationData, JsonHelpers.CamelCase),
         });
 
-        var code = await factory.StoreSsoAuthorizationCodeAsync(user.Id, TestEmail, organization.Id, challenge);
+        var code = await factory.GetSsoAuthorizationCodeAsync(user.Id, TestEmail, organization.Id, challenge);
 
         return (factory, code);
     }

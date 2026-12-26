@@ -8,8 +8,7 @@ using Bit.Core.Enums;
 using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Utilities;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Services;
+using Bit.Identity.IdentityServer.Protocol;
 
 namespace Bit.Identity.IdentityServer;
 
@@ -46,7 +45,7 @@ public class ProfileService : IProfileService
         var existingClaims = context.Subject.Claims;
 
         // If the client is a Send client, we do not add any additional claims
-        if (context.Application?.Identifier == BitwardenClient.Send)
+        if (context.Client?.ClientId == BitwardenClient.Send)
         {
             // preserve all claims that were already on context.Subject
             // which includes the ones added by the SendAccessGrantValidator
@@ -100,7 +99,7 @@ public class ProfileService : IProfileService
     {
         // Send Tokens are not refreshed so when the token has expired the user must request a new one via
         // the authentication method assigned to the send.
-        if (context.Application?.Identifier == BitwardenClient.Send)
+        if (context.Client?.ClientId == BitwardenClient.Send)
         {
             context.IsActive = true;
             return;
