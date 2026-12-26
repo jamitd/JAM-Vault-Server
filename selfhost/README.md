@@ -153,7 +153,8 @@ JAM Vault accepts only licences signed with JAM's certificate. Do this on your *
    dotnet run --project util/LicenseSigner -- sign-organization --certificate C:\JAM-Licensing\licensing.pfx --installation-id PASTE-ID-HERE --name "JAM Pilot" --email you@jamitd.co.uk --seats 10 --days 90 --out C:\JAM-Licensing\jam-pilot.json
    ```
 
-2. In the web vault, sign in with the test account and select **New organisation**.
+2. In the web vault, sign in with the test account. Then open `https://vault.jamitd.co.uk/#/settings/add-plan` in the same
+   tab. This page is not in the menus, because only JAM needs it.
 3. Under **Licence file**, select **Choose File**, pick `jam-pilot.json`, then select **Submit**.
 
 Each licence works on one installation only and lasts up to 366 days. To renew, sign a new one, then open
