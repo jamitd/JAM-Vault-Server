@@ -47,15 +47,5 @@ internal enum MonolithService
     /// <summary>
     /// Push notifications over SignalR, <c>src/Notifications</c>.
     /// </summary>
-    Notifications,
-
-    /// <summary>
-    /// SCIM provisioning, <c>bitwarden_license/src/Scim</c>.
-    /// </summary>
-    Scim,
-
-    /// <summary>
-    /// SSO, <c>bitwarden_license/src/Sso</c>.
-    /// </summary>
-    Sso
+    Notifications
 }

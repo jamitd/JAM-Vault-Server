@@ -21,6 +21,14 @@
   </PropertyGroup>
 
   <PropertyGroup>
+    <!--
+        JAM Vault ships the AGPL code only. The commercially licensed projects have been removed from this fork, and
+        this constant keeps any "#if !OSS" block that arrives with an upstream merge out of the build.
+    -->
+    <DefineConstants>$(DefineConstants);OSS;</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <BitIncludeAuthentication>false</BitIncludeAuthentication>
   </PropertyGroup>
 

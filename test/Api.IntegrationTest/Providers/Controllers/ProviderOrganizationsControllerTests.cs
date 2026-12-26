@@ -153,24 +153,6 @@ public class ProviderOrganizationsControllerTests : IClassFixture<ApiApplication
     }
 
     [Fact]
-    public async Task Add_ValidRequest_ReturnsOk()
-    {
-        await _loginHelper.LoginAsync(_providerAdminEmail);
-
-        var providerOrganizationRepository = _factory.GetService<IProviderOrganizationRepository>();
-
-        var model = new ProviderOrganizationAddRequestModel { OrganizationId = _org.Id, Key = "key" };
-
-        var response = await _client.PostAsJsonAsync($"providers/{_provider.Id}/organizations/add", model);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-        var providerOrganization = await providerOrganizationRepository.GetByOrganizationId(_org.Id);
-        Assert.NotNull(providerOrganization);
-        Assert.Equal(_provider.Id, providerOrganization.ProviderId);
-    }
-
-    [Fact]
     public async Task Get_Unauthenticated_ReturnsUnauthorized()
     {
         var response = await _client.GetAsync($"providers/{_provider.Id}/organizations");

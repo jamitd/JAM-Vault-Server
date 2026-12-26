@@ -38,7 +38,6 @@ the services wait for the databases and secrets setup to finish before launching
 | `azurite-setup`                | Executable                | Runs `dev/setup_azurite.ps1` after Azurite is ready                                                                        |
 | `mailcatcher`                  | Container                 | SMTP :10250 · Web UI :1080                                                                                                 |
 | `redis`                        | Container                 | Redis with AOF persistence, port 6379                                                                                      |
-| `idp`                          | SimpleSAMLphp container   | SAML IdP for SSO testing (**explicit start** from the dashboard)                                                           |
 | `admin`                        | .NET project              | Admin portal                                                                                                               |
 | `api`                          | .NET project              | Main API (waits for Azurite)                                                                                               |
 | `billing`                      | .NET project              | Billing service                                                                                                            |
@@ -48,8 +47,6 @@ the services wait for the databases and secrets setup to finish before launching
 | `identity`                     | .NET project              | Identity / auth service                                                                                                    |
 | `key-connector`                | .NET project (optional)   | Key Connector (**explicit start**; only if the key-connector repo is present, see [Key Connector](#key-connector))         |
 | `notifications`                | .NET project              | Notifications service (waits for Azurite)                                                                                  |
-| `scim`                         | .NET project              | SCIM provisioning service                                                                                                  |
-| `sso`                          | .NET project              | SSO service                                                                                                                |
 | `seeder`                       | Custom resource           | Seeds the database from dashboard commands; idle until you run one (see [Seeding](#seeding))                               |
 | `seeder-api`                   | .NET project              | Seeds scenes over HTTP on :5047 (:5048 self-hosted); **explicit start** (see [Seeding](#seeding))                          |
 
@@ -107,7 +104,6 @@ AppHost password to set (see [Databases](#databases)).
 | `MailCatcher:SmtpPort`          | `10250`                            | Host SMTP port                                                                                         |
 | `MailCatcher:WebPort`           | `1080`                             | MailCatcher web UI port                                                                                |
 | `NgrokAuthToken`                | _(empty)_                          | ngrok auth token (used only when ngrok plugin is enabled)                                              |
-| `Parameters:sso-org-id`         | `yourOrgIdHere`                    | Org ID for SAML SSO testing; the IdP builds its SP entity ID and ACS URL from it                       |
 | `WebFrontend:Port`              | `8080`                             | Web frontend port (incremented by 1 in self-hosted mode)                                               |
 | `WebFrontend:Url`               | `https://bitwarden.test`           | Web frontend base URL; the resolved port is appended automatically                                     |
 | `KeyConnector:ProjectPath`      | `../../key-connector/src/KeyConnector/KeyConnector.csproj` | Key Connector project path; the resource is skipped if the file is missing |

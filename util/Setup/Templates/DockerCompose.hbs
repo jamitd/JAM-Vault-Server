@@ -87,23 +87,6 @@ services:
       - default
       - public
 
-  sso:
-    image: ghcr.io/bitwarden/sso:{{{CoreVersion}}}
-    container_name: bitwarden-sso
-    restart: always
-    volumes:
-      - ../identity:/etc/bitwarden/identity
-      - ../core:/etc/bitwarden/core
-      - ../ca-certificates:/etc/bitwarden/ca-certificates
-      - ../logs/sso:/etc/bitwarden/logs
-    env_file:
-      - global.env
-      - ../env/uid.env
-      - ../env/global.override.env
-    networks:
-      - default
-      - public
-
   admin:
     image: ghcr.io/bitwarden/admin:{{{CoreVersion}}}
     container_name: bitwarden-admin
@@ -209,24 +192,6 @@ services:
     env_file:
       - ../env/uid.env
       - ../env/key-connector.override.env
-    networks:
-      - default
-      - public
-{{/if}}
-{{#if EnableScim}}
-
-  scim:
-    image: ghcr.io/bitwarden/scim:{{{CoreVersion}}}
-    container_name: bitwarden-scim
-    restart: always
-    volumes:
-      - ../core:/etc/bitwarden/core
-      - ../ca-certificates:/etc/bitwarden/ca-certificates
-      - ../logs/scim:/etc/bitwarden/logs
-    env_file:
-      - global.env
-      - ../env/uid.env
-      - ../env/global.override.env
     networks:
       - default
       - public
