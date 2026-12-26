@@ -23,10 +23,8 @@ has the details.
 | A trusted computer | Your own PC, for signing licences. It is **not** the server. |
 | A second server | The same type, needed for a day or so to test a restore. |
 
-Two more things have to be settled before you start:
+One more thing has to be settled:
 
-- **The open-source-only change must be merged first.** Until it is, the generated settings still list Bitwarden's
-  commercial `sso` service. `start` never downloads images, so it stops with an error instead of fetching that one.
 - **The sign-in software must be replaced before going live.** Sign-in still runs on Duende IdentityServer, which needs a
   paid or approved licence for production use. JAM Vault is replacing it instead of licensing it. Until the replacement
   is merged, use this setup for private testing only, with made-up data, and do not open it to customers.
