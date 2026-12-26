@@ -13,8 +13,7 @@ using Bit.Core.KeyManagement.Queries.Interfaces;
 using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Settings;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Validation;
+using Bit.Identity.IdentityServer.Protocol;
 using Microsoft.AspNetCore.Identity;
 
 namespace Bit.Identity.IdentityServer.RequestValidators;

@@ -5,6 +5,7 @@ using Bit.Api.Auth.Models.Request.Accounts;
 using Bit.Api.Auth.Models.Request.WebAuthn;
 using Bit.Api.Auth.Models.Response.WebAuthn;
 using Bit.Api.IntegrationTest.Factories;
+using Bit.Core.Auth.Identity;
 using Bit.Core.Auth.Models.Api.Response.Accounts;
 using Bit.Core.Auth.Repositories;
 using Bit.Core.Enums;
@@ -12,7 +13,6 @@ using Bit.Core.Repositories;
 using Bit.Core.Utilities;
 using Bit.IntegrationTestCommon.Factories;
 using Bit.Test.Common.Fakes;
-using Duende.IdentityModel;
 using Fido2NetLib.Objects;
 using Xunit;
 

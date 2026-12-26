@@ -2,12 +2,10 @@
 using Bit.Core.Tools.Models.Data;
 using Bit.Core.Tools.SendFeatures.Queries.Interfaces;
 using Bit.Identity.IdentityServer.Enums;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.IdentityServer.RequestValidators.SendAccess;
 using Bit.Test.Common.AutoFixture;
 using Bit.Test.Common.AutoFixture.Attributes;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Extensions;
-using Duende.IdentityServer.Validation;
 using NSubstitute;
 using Xunit;
 
@@ -131,7 +129,7 @@ public class SendAccessGrantValidatorTests
         var subject = context.Result.Subject;
         Assert.NotNull(subject);
         Assert.Equal(sendId.ToString(), subject.GetSubjectId());
-        Assert.Equal(CustomGrantTypes.SendAccess, subject.GetAuthenticationMethod());
+        Assert.Equal(CustomGrantTypes.SendAccess, subject.FindFirst(JwtClaimTypes.AuthenticationMethod)?.Value);
         // get the claims from the subject
         var claims = subject.Claims.ToList();
         Assert.NotEmpty(claims);

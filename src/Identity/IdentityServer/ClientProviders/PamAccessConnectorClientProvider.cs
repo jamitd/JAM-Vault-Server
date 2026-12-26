@@ -1,9 +1,8 @@
 ﻿using Bit.Core.Auth.Identity;
 using Bit.Core.SecretsManager.Repositories;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Pam.Enums;
 using Bit.Pam.Repositories;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Models;
 
 namespace Bit.Identity.IdentityServer.ClientProviders;
 

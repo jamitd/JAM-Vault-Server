@@ -1,12 +1,12 @@
 ﻿using System.Net.Http.Headers;
 using System.Text.Json;
+using Bit.Core.Auth.Identity;
 using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Enums;
 using Bit.Core.Services;
 using Bit.Core.Utilities;
 using Bit.Identity.IdentityServer.Enums;
 using Bit.Identity.IdentityServer.RequestValidators.SendAccess;
-using Duende.IdentityModel;
 using NSubstitute;
 using Xunit;
 using static Bit.Api.IntegrationTest.Billing.ReversePremiumTrial.ReversePremiumTrialRequests;

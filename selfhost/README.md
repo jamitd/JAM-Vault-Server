@@ -2,8 +2,8 @@
 
 > [!CAUTION]
 > Use made-up passwords only. **No real customer passwords may go in until a security review has passed and a backup
-> has been restored successfully on a second server** (step 10). The server must also not go live until its sign-in software has been
-> replaced (see [What you need](#what-you-need)).
+> has been restored successfully on a second server** (step 10). The review must cover the sign-in service (see
+> [What you need](#what-you-need)).
 
 These steps work with any hosting company. The example address is `vault.jamitd.co.uk`.
 
@@ -25,9 +25,9 @@ has the details.
 
 One more thing has to be settled:
 
-- **The sign-in software must be replaced before going live.** Sign-in still runs on Duende IdentityServer, which needs a
-  paid or approved licence for production use. JAM Vault is replacing it instead of licensing it. Until the replacement
-  is merged, use this setup for private testing only, with made-up data, and do not open it to customers.
+- **An outside security review must come before going live.** JAM Vault has its own sign-in service, and nobody outside
+  has checked it yet. Until that review is done, use this setup for private testing only, with made-up data, and do not
+  open it to customers.
 
 ## Step 1: create the server and point the address at it
 

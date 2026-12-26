@@ -23,7 +23,7 @@ using Bit.Core.Models.Api.Response;
 using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Settings;
-using Duende.IdentityServer.Validation;
+using Bit.Identity.IdentityServer.Protocol;
 using Microsoft.AspNetCore.Identity;
 
 namespace Bit.Identity.IdentityServer.RequestValidators;
@@ -137,7 +137,7 @@ public abstract class BaseRequestValidator<T> where T : class
     /// Composer for validation schemes.
     /// </summary>
     /// <param name="context">The current request context.</param>
-    /// <param name="request"><see cref="Duende.IdentityServer.Validation.ValidatedTokenRequest" /></param>
+    /// <param name="request"><see cref="ValidatedTokenRequest" /></param>
     /// <param name="validatorContext"><see cref="Bit.Identity.IdentityServer.CustomValidatorRequestContext" /></param>
     /// <returns>A composed array of validation scheme delegates to evaluate in order.</returns>
     private Func<Task<bool>>[] DetermineValidationOrder(T context, ValidatedTokenRequest request,
@@ -290,7 +290,7 @@ public abstract class BaseRequestValidator<T> where T : class
     /// Validates the user's organization-enforced Single Sign-on (SSO) requirement.
     /// </summary>
     /// <param name="context">The current request context.</param>
-    /// <param name="request"><see cref="Duende.IdentityServer.Validation.ValidatedTokenRequest" /></param>
+    /// <param name="request"><see cref="ValidatedTokenRequest" /></param>
     /// <param name="validatorContext"><see cref="Bit.Identity.IdentityServer.CustomValidatorRequestContext" /></param>
     /// <returns>true if the scheme successfully passed validation, otherwise false.</returns>
     /// <seealso cref="DetermineValidationOrder" />
@@ -311,7 +311,7 @@ public abstract class BaseRequestValidator<T> where T : class
     /// Validates the user's Multi-Factor Authentication (2FA) scheme.
     /// </summary>
     /// <param name="context">The current request context.</param>
-    /// <param name="request"><see cref="Duende.IdentityServer.Validation.ValidatedTokenRequest" /></param>
+    /// <param name="request"><see cref="ValidatedTokenRequest" /></param>
     /// <param name="validatorContext"><see cref="Bit.Identity.IdentityServer.CustomValidatorRequestContext" /></param>
     /// <returns>true if the scheme successfully passed validation, otherwise false.</returns>
     private async Task<bool> ValidateTwoFactorAsync(T context, ValidatedTokenRequest request,
@@ -407,7 +407,7 @@ public abstract class BaseRequestValidator<T> where T : class
     /// Validates whether the user is logging in from a known device.
     /// </summary>
     /// <param name="context">The current request context.</param>
-    /// <param name="request"><see cref="Duende.IdentityServer.Validation.ValidatedTokenRequest" /></param>
+    /// <param name="request"><see cref="ValidatedTokenRequest" /></param>
     /// <param name="validatorContext"><see cref="Bit.Identity.IdentityServer.CustomValidatorRequestContext" /></param>
     /// <returns>true if the scheme successfully passed validation, otherwise false.</returns>
     private async Task<bool> ValidateNewDeviceAsync(T context, ValidatedTokenRequest request,
@@ -429,7 +429,7 @@ public abstract class BaseRequestValidator<T> where T : class
     /// for Legacy migration.
     /// </summary>
     /// <param name="context">The current request context.</param>
-    /// <param name="request"><see cref="Duende.IdentityServer.Validation.ValidatedTokenRequest" /></param>
+    /// <param name="request"><see cref="ValidatedTokenRequest" /></param>
     /// <param name="validatorContext"><see cref="Bit.Identity.IdentityServer.CustomValidatorRequestContext" /></param>
     /// <returns>true if the scheme successfully passed validation, otherwise false.</returns>
     private async Task<bool> ValidateLegacyMigrationAsync(T context, ValidatedTokenRequest request,

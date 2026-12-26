@@ -7,11 +7,10 @@ using Bit.Core.KeyManagement.Sends;
 using Bit.Core.Tools.Models.Data;
 using Bit.Core.Utilities;
 using Bit.Identity.IdentityServer.Enums;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.IdentityServer.RequestValidators.SendAccess;
 using Bit.Test.Common.AutoFixture;
 using Bit.Test.Common.AutoFixture.Attributes;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Validation;
 using NSubstitute;
 using Xunit;
 

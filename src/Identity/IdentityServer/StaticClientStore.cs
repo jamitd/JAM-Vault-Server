@@ -2,8 +2,8 @@
 using Bit.Core;
 using Bit.Core.Enums;
 using Bit.Core.Settings;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.IdentityServer.StaticClients;
-using Duende.IdentityServer.Models;
 
 namespace Bit.Identity.IdentityServer;
 
@@ -59,28 +59,22 @@ public class StaticClientStore
             BitwardenClient.Web or BitwardenClient.Browser => config with
             {
                 RedirectUris = [$"{vaultUri}/sso-connector.html"],
-                PostLogoutRedirectUris = [vaultUri],
-                AllowedCorsOrigins = [vaultUri],
             },
             BitwardenClient.Desktop => config with
             {
                 RedirectUris = ["jamvault://sso-callback", .. LocalhostPortUris()],
-                PostLogoutRedirectUris = ["jamvault://logged-out"],
             },
             BitwardenClient.DirectoryConnector => config with
             {
                 RedirectUris = [.. LocalhostPortUris(), "bwdc://sso-callback"],
-                PostLogoutRedirectUris = [.. LocalhostPortUris(), "bwdc://logged-out"],
             },
             BitwardenClient.Cli => config with
             {
                 RedirectUris = [.. LocalhostPortUris()],
-                PostLogoutRedirectUris = [.. LocalhostPortUris()],
             },
             BitwardenClient.Mobile => config with
             {
                 RedirectUris = [.. Constants.BitwardenMobileSsoCallbackUris],
-                PostLogoutRedirectUris = ["jamvault://logged-out"],
             },
             _ => config,
         };

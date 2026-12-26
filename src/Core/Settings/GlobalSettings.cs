@@ -582,11 +582,6 @@ public class GlobalSettings : IGlobalSettings
         public string RedisConnectionString { get; set; }
         public string CosmosConnectionString { get; set; }
         /// <summary>
-        /// JAM's own Duende IdentityServer license key. Supply it through configuration and never commit it.
-        /// Without a key, IdentityServer keeps working and logs a license warning.
-        /// </summary>
-        public string LicenseKey { get; set; }
-        /// <summary>
         /// Sliding lifetime of a refresh token in seconds.
         ///
         /// Each time the refresh token is used before the sliding window ends, its lifetime is extended by another SlidingRefreshTokenLifetimeSeconds.

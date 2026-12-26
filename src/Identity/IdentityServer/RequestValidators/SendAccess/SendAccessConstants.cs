@@ -1,5 +1,5 @@
 ﻿using Bit.Core.Auth.Identity.TokenProviders;
-using Duende.IdentityServer.Validation;
+using Bit.Identity.IdentityServer.Protocol;
 
 namespace Bit.Identity.IdentityServer.RequestValidators.SendAccess;
 

@@ -9,7 +9,7 @@ using static Bit.Identity.IntegrationTest.Helpers.TokenEndpointTestHelpers;
 namespace Bit.Identity.IntegrationTest.TokenEndpoint.DeviceLastActivity;
 
 /// <summary>
-/// End-to-end verification that real <c>/connect/token</c> requests, sent through Duende and
+/// End-to-end verification that real <c>/connect/token</c> requests, sent through the sign-in service and
 /// the Identity request validators, leave the device row with a persisted
 /// <c>LastActivityDate</c>.
 /// </summary>
@@ -25,7 +25,7 @@ public class DeviceLastActivityLoginPersistenceTests
 
         await localFactory.RegisterNewIdentityFactoryUserAsync(requestModel);
 
-        // Act — real password-grant POST through Duende, ROPC, BuildSuccessResultAsync.
+        // Act — real password-grant POST through the sign-in service, ROPC, BuildSuccessResultAsync.
         var response = await localFactory.ContextFromPasswordAsync(
             requestModel.Email, requestModel.MasterPasswordHash);
 

@@ -2,7 +2,7 @@
 using AutoFixture;
 using AutoFixture.Xunit2;
 using Bit.Identity.IdentityServer;
-using Duende.IdentityServer.Validation;
+using Bit.Identity.IdentityServer.Protocol;
 
 namespace Bit.Identity.Test.AutoFixture;
 
@@ -15,9 +15,7 @@ internal class ValidatedTokenRequestCustomization : ICustomization
     public void Customize(IFixture fixture)
     {
         fixture.Customize<ValidatedTokenRequest>(composer => composer
-            .With(o => o.RefreshToken, () => null)
-            .With(o => o.ClientClaims, [])
-            .With(o => o.Options, new Duende.IdentityServer.Configuration.IdentityServerOptions()));
+            .With(o => o.ClientClaims, []));
     }
 }
 

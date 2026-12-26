@@ -1,10 +1,10 @@
 ﻿using Bit.Core.AdminConsole.OrganizationFeatures.Policies;
+using Bit.Core.Auth.Identity;
 using Bit.Core.Entities;
 using Bit.Core.Models.Api;
 using Bit.Core.Repositories;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.IdentityServer.RequestValidationConstants;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Validation;
 
 namespace Bit.Identity.IdentityServer.RequestValidators;
 

@@ -138,7 +138,7 @@ internal static class TwoFactorEmailTestHelpers
         });
 
         var codeVerifier = new string('c', 50);
-        var authorizationCode = await factory.Identity.StoreSsoAuthorizationCodeAsync(
+        var authorizationCode = await factory.Identity.GetSsoAuthorizationCodeAsync(
             user.Id, email, organization.Id, codeVerifier);
 
         return new SsoLogin(authorizationCode, codeVerifier);

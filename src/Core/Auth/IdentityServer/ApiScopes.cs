@@ -1,5 +1,4 @@
-﻿using Duende.IdentityServer.Models;
-
+﻿
 namespace Bit.Core.Auth.IdentityServer;
 
 public static class ApiScopes
@@ -14,19 +13,9 @@ public static class ApiScopes
     public const string Internal = "internal";
     public const string ApiSendAccess = "api.send.access";
 
-    public static IEnumerable<ApiScope> GetApiScopes()
-    {
-        return new List<ApiScope>
-        {
-            new(Api, "API Access"),
-            new(ApiPush, "API Push Access"),
-            new(ApiLicensing, "API Licensing Access"),
-            new(ApiOrganization, "API Organization Access"),
-            new(ApiInstallation, "API Installation Access"),
-            new(Internal, "Internal Access"),
-            new(ApiSecrets, "Secrets Manager Access"),
-            new(ApiPamCredentialRotation, "AccessConnector Credential Rotation"),
-            new(ApiSendAccess, "API Send Access"),
-        };
-    }
+    public static readonly IReadOnlyList<string> All =
+    [
+        Api, ApiPush, ApiLicensing, ApiOrganization, ApiInstallation, Internal, ApiSecrets, ApiPamCredentialRotation,
+        ApiSendAccess,
+    ];
 }
