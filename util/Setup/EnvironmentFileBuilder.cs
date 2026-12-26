@@ -23,7 +23,9 @@ public class EnvironmentFileBuilder
             ["ASPNETCORE_ENVIRONMENT"] = "Production",
             ["globalSettings__selfHosted"] = "true",
             ["globalSettings__baseServiceUri__vault"] = "http://localhost",
-            ["globalSettings__pushRelayBaseUri"] = "https://push.bitwarden.com",
+            // Only the nginx container can reach the other containers, and it replaces X-Forwarded-For with the
+            // address it saw. Trusting Docker's private ranges lets the request limits tell callers apart.
+            ["globalSettings__knownNetworks"] = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16",
         };
         _mssqlValues = new Dictionary<string, string>
         {
@@ -47,11 +49,9 @@ public class EnvironmentFileBuilder
         LoadExistingValues(_mssqlOverrideValues, $"{_context.App.RootDirectory}/env/mssql.override.env");
         LoadExistingValues(_keyConnectorOverrideValues, $"{_context.App.RootDirectory}/env/key-connector.override.env");
 
-        if (_context.Config.PushNotifications &&
-            _globalOverrideValues.ContainsKey("globalSettings__pushRelayBaseUri") &&
-            _globalOverrideValues["globalSettings__pushRelayBaseUri"] == "REPLACE")
+        if (!_context.Config.PushNotifications)
         {
-            _globalOverrideValues.Remove("globalSettings__pushRelayBaseUri");
+            _globalOverrideValues["globalSettings__pushRelayBaseUri"] = "REPLACE";
         }
 
         if (_globalOverrideValues.TryGetValue("globalSettings__baseServiceUri__vault", out var vaultUri) && vaultUri != _context.Config.Url)
@@ -82,12 +82,14 @@ public class EnvironmentFileBuilder
         _globalOverrideValues = new Dictionary<string, string>
         {
             ["globalSettings__baseServiceUri__vault"] = _context.Config.Url,
-            ["globalSettings__baseServiceUri__cloudRegion"] = _context.Install?.CloudRegion.ToString(),
             ["globalSettings__sqlServer__connectionString"] = $"\"{dbConnectionString.Replace("\"", "\\\"")}\"",
             ["globalSettings__sqlServer__migrationExecutionTimeoutSeconds"] = string.Empty,
             ["globalSettings__identityServer__certificatePassword"] = _context.Install?.IdentityCertPassword,
             ["globalSettings__internalIdentityKey"] = _context.Stub ? "RANDOM_IDENTITY_KEY" :
                 Helpers.SecureRandomString(64, alpha: true, numeric: true),
+            ["globalSettings__identityServer__licenseKey"] = string.Empty,
+            ["globalSettings__licenseCertificatePath"] = "REPLACE",
+            ["globalSettings__pushRelayBaseUri"] = "REPLACE",
             ["globalSettings__oidcIdentityClientKey"] = _context.Stub ? "RANDOM_IDENTITY_KEY" :
                 Helpers.SecureRandomString(64, alpha: true, numeric: true),
             ["globalSettings__duo__aKey"] = _context.Stub ? "RANDOM_DUO_AKEY" :
@@ -106,11 +108,6 @@ public class EnvironmentFileBuilder
             ["globalSettings__hibpApiKey"] = "REPLACE",
             ["adminSettings__admins"] = string.Empty,
         };
-
-        if (!_context.Config.PushNotifications)
-        {
-            _globalOverrideValues.Add("globalSettings__pushRelayBaseUri", "REPLACE");
-        }
 
         _mssqlOverrideValues = new Dictionary<string, string>
         {
@@ -171,6 +168,14 @@ public class EnvironmentFileBuilder
 
     private void Build()
     {
+        // The setting is only written once the certificate is in place, because the server refuses to start
+        // when it is told to use a certificate that is missing.
+        if (File.Exists($"{_context.App.RootDirectory}/core/licensing.cer") &&
+            _globalOverrideValues["globalSettings__licenseCertificatePath"] == "REPLACE")
+        {
+            _globalOverrideValues["globalSettings__licenseCertificatePath"] = "/etc/bitwarden/core/licensing.cer";
+        }
+
         var template = Helpers.ReadTemplate("EnvironmentFile");
 
         Helpers.WriteLine(_context, "Building docker environment files.");

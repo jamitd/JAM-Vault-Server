@@ -42,6 +42,10 @@ public class GlobalSettings : IGlobalSettings
         set => _mailTemplateDirectory = value;
     }
     public string LicenseCertificatePassword { get; set; }
+    /// <summary>
+    /// The certificate for organization and premium licenses. A self-hosted server only checks licenses, so give it
+    /// the public certificate (.cer). A server that signs licenses needs the .pfx and its password.
+    /// </summary>
     public string LicenseCertificatePath { get; set; }
     public virtual string PushRelayBaseUri { get; set; }
     public virtual string InternalIdentityKey { get; set; }
@@ -577,7 +581,11 @@ public class GlobalSettings : IGlobalSettings
         public RetiredCertificateSettings[] ValidationCertificates { get; set; } = [];
         public string RedisConnectionString { get; set; }
         public string CosmosConnectionString { get; set; }
-        public string LicenseKey { get; set; } = "eyJhbGciOiJQUzI1NiIsImtpZCI6IklkZW50aXR5U2VydmVyTGljZW5zZUtleS83Y2VhZGJiNzgxMzA0NjllODgwNjg5MTAyNTQxNGYxNiIsInR5cCI6ImxpY2Vuc2Urand0In0.eyJpc3MiOiJodHRwczovL2R1ZW5kZXNvZnR3YXJlLmNvbSIsImF1ZCI6IklkZW50aXR5U2VydmVyIiwiaWF0IjoxNzY1MDY1NjAwLCJleHAiOjE3OTY1MTUyMDAsImNvbXBhbnlfbmFtZSI6IkJpdHdhcmRlbiBJbmMuIiwiY29udGFjdF9pbmZvIjoiY29udGFjdEBkdWVuZGVzb2Z0d2FyZS5jb20iLCJlZGl0aW9uIjoiU3RhcnRlciIsImlkIjoiOTUxNSIsImZlYXR1cmUiOlsiaXN2IiwidW5saW1pdGVkX2NsaWVudHMiXSwiY2xpZW50X2xpbWl0IjowfQ.rWUsq-XBKNwPG7BRKG-vShXHuyHLHJCh0sEWdWT4Rkz4ArIPOAepEp9wNya-hxFKkBTFlPaQ5IKk4wDTvkQkuq1qaI_v6kSCdaP9fvXp0rmh4KcFEffVLB-wAOK2S2Cld5DzdyCoskUUfwNQP7xuLsz2Ydxe_whSRIdv8bsMbvTC3Kl8PYZPZ4MxqW8rSZ_mEuCpSe5-Q40sB7aiu_7YmWLJaKrfBTIqYH-XuzQj36Aemoei0efcntej-gvxovy-5SiSEsGuRZj41rjEZYOuj5KgHihJViO1VDHK6CNtlu2Ks8bkv6G2hO-TkF16Y28ywEG_beLEf_s5dzhbDBDbvA";
+        /// <summary>
+        /// JAM's own Duende IdentityServer license key. Supply it through configuration and never commit it.
+        /// Without a key, IdentityServer keeps working and logs a license warning.
+        /// </summary>
+        public string LicenseKey { get; set; }
         /// <summary>
         /// Sliding lifetime of a refresh token in seconds.
         ///
@@ -958,12 +966,12 @@ public class GlobalSettings : IGlobalSettings
         public string Key { get; set; }
         public string IdentityUri
         {
-            get => string.IsNullOrWhiteSpace(_identityUri) ? "https://identity.bitwarden.com" : _identityUri;
+            get => string.IsNullOrWhiteSpace(_identityUri) ? "https://vault.jamitd.co.uk/identity/" : _identityUri;
             set => _identityUri = value;
         }
         public string ApiUri
         {
-            get => string.IsNullOrWhiteSpace(_apiUri) ? "https://api.bitwarden.com" : _apiUri;
+            get => string.IsNullOrWhiteSpace(_apiUri) ? "https://vault.jamitd.co.uk/api/" : _apiUri;
             set => _apiUri = value;
         }
 

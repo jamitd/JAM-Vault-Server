@@ -53,4 +53,48 @@ public class RateLimitTests : IClassFixture<IdentityApplicationFactory>
             }), context => context.SetIp("1.1.1.2"));
         }
     }
+
+    [Fact]
+    public async Task TokenEndpoint_SelfHosted_BlocksCallerThatChangesClientIpHeader()
+    {
+        const int TokenRequestsPerMinuteAllowed = 10;
+
+        using var factory = new IdentityApplicationFactory();
+        factory.UpdateConfiguration("globalSettings:selfHosted", "true");
+        factory.UpdateConfiguration("globalSettings:installation:id", Guid.NewGuid().ToString());
+        factory.UpdateConfiguration("globalSettings:installation:key", "installation-key");
+        InitializeSharedFactory(factory);
+
+        var statusCodes = new List<int>();
+        for (var i = 0; i < TokenRequestsPerMinuteAllowed + 1; i++)
+        {
+            statusCodes.Add(await RequestTokenAsync("1.1.1.3", $"9.9.9.{i}"));
+        }
+
+        Assert.Equal(StatusCodes.Status429TooManyRequests, statusCodes.Last());
+        Assert.NotEqual(StatusCodes.Status429TooManyRequests, statusCodes.First());
+        Assert.NotEqual(StatusCodes.Status429TooManyRequests, await RequestTokenAsync("1.1.1.4", "9.9.9.1"));
+
+        async Task<int> RequestTokenAsync(string ip, string clientIpHeader)
+        {
+            var context = await factory.Server.PostAsync("/connect/token",
+                new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    { "scope", "api offline_access" },
+                    { "client_id", "web" },
+                    { "deviceType", DeviceTypeAsString(DeviceType.FirefoxBrowser) },
+                    { "deviceIdentifier", IdentityApplicationFactory.DefaultDeviceIdentifier },
+                    { "deviceName", "firefox" },
+                    { "grant_type", "password" },
+                    { "username", "test+selfhostedratelimiting@email.com" },
+                    { "password", "master_password_hash" },
+                }),
+                context =>
+                {
+                    context.SetIp(ip);
+                    context.Request.Headers["X-Connecting-IP"] = clientIpHeader;
+                });
+            return context.Response.StatusCode;
+        }
+    }
 }
