@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using System.Security.Cryptography;
 using Bit.Core.Auth.Identity;
 using Bit.Identity.IdentityServer.Protocol;

@@ -3,7 +3,6 @@ using System.Text.Json;
 using Bit.Core.Auth.Enums;
 using Bit.Core.Auth.Models.Data;
 using Bit.Core.Enums;
-using Bit.Identity.IdentityServer;
 using Bit.Identity.IdentityServer.SignIn;
 using Bit.Identity.IntegrationTest.Helpers;
 using Bit.IntegrationTestCommon;

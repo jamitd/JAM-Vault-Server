@@ -1,4 +1,4 @@
-using Bit.Identity.IdentityServer.Protocol;
+﻿using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.IdentityServer.SignIn;
 using Xunit;
 

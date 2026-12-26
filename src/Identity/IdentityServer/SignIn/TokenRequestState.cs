@@ -1,4 +1,4 @@
-using System.Collections.Specialized;
+﻿using System.Collections.Specialized;
 using System.Security.Claims;
 using Bit.Core.Auth.Models.Data;
 using Bit.Identity.IdentityServer.Protocol;

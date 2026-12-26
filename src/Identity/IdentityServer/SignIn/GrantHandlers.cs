@@ -1,5 +1,4 @@
-using System.Security.Claims;
-using Bit.Core.Auth.Identity;
+﻿using Bit.Core.Auth.Identity;
 using Bit.Identity.IdentityServer.Protocol;
 using OpenIddict.Abstractions;
 using OpenIddict.Server;

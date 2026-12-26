@@ -1,4 +1,4 @@
-using Bit.Core.Settings;
+﻿using Bit.Core.Settings;
 using Bit.SharedWeb.Certificates;
 using OpenIddict.Server;
 using static OpenIddict.Abstractions.OpenIddictConstants;

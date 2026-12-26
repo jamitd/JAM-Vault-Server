@@ -1,4 +1,4 @@
-using System.Collections.Specialized;
+﻿using System.Collections.Specialized;
 using Bit.Core.Auth.Identity;
 using Bit.Identity.IdentityServer.Protocol;
 using Microsoft.AspNetCore.WebUtilities;

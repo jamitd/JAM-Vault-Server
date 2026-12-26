@@ -1,4 +1,4 @@
-namespace Bit.Identity.IdentityServer.SignIn;
+﻿namespace Bit.Identity.IdentityServer.SignIn;
 
 internal static class IssuerFormat
 {

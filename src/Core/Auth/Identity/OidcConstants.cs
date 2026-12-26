@@ -1,4 +1,4 @@
-namespace Bit.Core.Auth.Identity;
+﻿namespace Bit.Core.Auth.Identity;
 
 /// <summary>
 /// Names and values that OAuth 2.0 (RFC 6749), PKCE (RFC 7636) and OpenID Connect define and the sign-in service uses.

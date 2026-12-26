@@ -1,4 +1,4 @@
-using Bit.Core.Auth.Identity;
+﻿using Bit.Core.Auth.Identity;
 using Bit.Identity.IdentityServer.Protocol;
 
 namespace Bit.Identity.IdentityServer.SignIn;

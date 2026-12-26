@@ -1,4 +1,4 @@
-namespace Bit.Core.Auth.Identity;
+﻿namespace Bit.Core.Auth.Identity;
 
 /// <summary>
 /// Claim types registered for JSON Web Tokens and OpenID Connect that the access tokens use.

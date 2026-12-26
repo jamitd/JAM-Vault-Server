@@ -1,4 +1,4 @@
-using Bit.Identity.IdentityServer.SignIn;
+﻿using Bit.Identity.IdentityServer.SignIn;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;

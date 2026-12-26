@@ -1,11 +1,10 @@
-using System.Text;
+﻿using System.Text;
 using Bit.Core.Settings;
 using Bit.SharedWeb.Certificates;
 using Bit.SharedWeb.Utilities;
 using Bit.Test.Common.Helpers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
 using NSubstitute;
 
 #nullable enable

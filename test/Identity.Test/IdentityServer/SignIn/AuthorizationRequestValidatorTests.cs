@@ -1,4 +1,4 @@
-using System.Collections.Specialized;
+﻿using System.Collections.Specialized;
 using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.IdentityServer.SignIn;
 using Microsoft.AspNetCore.Http;

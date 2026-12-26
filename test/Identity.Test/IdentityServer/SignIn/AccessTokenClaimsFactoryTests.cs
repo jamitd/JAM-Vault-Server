@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.IdentityServer.SignIn;
 using NSubstitute;

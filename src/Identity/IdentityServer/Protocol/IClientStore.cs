@@ -1,4 +1,4 @@
-namespace Bit.Identity.IdentityServer.Protocol;
+﻿namespace Bit.Identity.IdentityServer.Protocol;
 
 public interface IClientStore
 {

@@ -1,4 +1,4 @@
-namespace Bit.Identity.IdentityServer.SignIn;
+﻿namespace Bit.Identity.IdentityServer.SignIn;
 
 /// <summary>
 /// The paths that the sign-in service answers itself, instead of a controller.

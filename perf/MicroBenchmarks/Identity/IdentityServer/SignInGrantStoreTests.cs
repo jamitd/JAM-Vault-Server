@@ -1,4 +1,4 @@
-using BenchmarkDotNet.Attributes;
+﻿using BenchmarkDotNet.Attributes;
 using Bit.Identity.IdentityServer.SignIn;
 using Bit.Infrastructure.Dapper.Auth.Repositories;
 using Microsoft.AspNetCore.DataProtection;

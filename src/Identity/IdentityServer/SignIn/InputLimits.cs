@@ -1,4 +1,4 @@
-namespace Bit.Identity.IdentityServer.SignIn;
+﻿namespace Bit.Identity.IdentityServer.SignIn;
 
 /// <summary>
 /// The longest values that the sign-in endpoints accept. Anything longer is refused before it is looked up or hashed.
