@@ -17,11 +17,47 @@ public record PartnerStaleRevision()
 public record PartnerSeatsExceeded(int SeatsUsed)
     : PartnerError("seats_exceeded", $"This business is using {SeatsUsed} seats, so it needs at least that many.");
 
+public record PartnerStudentSeatsExceeded(int SeatsUsed)
+    : PartnerError("student_seats_exceeded",
+        $"This business has {SeatsUsed} students, which is as many as it may have or more than this request allows.");
+
+public record PartnerLastOwner()
+    : PartnerError("last_owner", "This is the only owner. Name another owner first.");
+
+public record PartnerEmailInUse()
+    : PartnerError("email_in_use", "Another person at this business has this work email.");
+
+public record PartnerAlreadyDeleted()
+    : PartnerError("already_deleted", "The work vault has been deleted. Send startAgain to give the person a new one.");
+
+public record PartnerCannotReopen() : PartnerInvalidRequest(
+    "The work vault could not be turned back on. An owner or admin can see why on the members page.");
+
+public record PartnerUnknownSharedVault()
+    : PartnerError("unknown_shared_vault", "A shared vault is not on the list for this business, or not for students.");
+
 public record PartnerPublicEmailDomain()
     : PartnerInvalidRequest("Anyone can get an email address on this domain, so it cannot belong to one business.");
 
 public record PartnerDomainNotWaiting()
     : PartnerInvalidRequest("This domain is no longer waiting to be confirmed.");
+
+public record PartnerTwoStepNeeded() : PartnerError("two_step_needed",
+    "Turn on two-step login with an authenticator app, a passkey or a YubiKey first. Codes sent by email do not count.");
+
+public record PartnerWrongCode() : PartnerError("wrong_code", "The two-step code is not right.");
+
+public record PartnerTooManyWrongCodes()
+    : PartnerError("too_many_wrong_codes", "There have been too many wrong codes. Try again in 15 minutes.");
+
+public record PartnerRequestChanged()
+    : PartnerError("request_changed", "This request has changed or is no longer waiting.");
+
+public record PartnerRequestAboutYou()
+    : PartnerError("request_about_you", "Another owner has to answer this, because it is about you.");
+
+public record PartnerLinkExpired()
+    : PartnerError("link_expired", "This link has expired or has already been used, or the change was replaced.");
 
 public record PartnerDomainHasAccounts()
     : PartnerError("domain_has_accounts", "Accounts still use one of the domains that this request leaves out.");

@@ -9,6 +9,8 @@ using Bit.Core.Context;
 using Bit.Core.Entities;
 using Bit.Core.Exceptions;
 using Bit.Core.Models.Data.Organizations;
+using Bit.Core.Partner.Entities;
+using Bit.Core.Partner.Repositories;
 using Bit.Core.Repositories;
 using Bit.Test.Common.AutoFixture;
 using Bit.Test.Common.AutoFixture.Attributes;
@@ -361,6 +363,24 @@ public class OrganizationDomainControllerTests
         var requestAction = async () => await sutProvider.Sut.RemoveDomain(organizationDomain.OrganizationId, organizationDomain.Id);
 
         await Assert.ThrowsAsync<NotFoundException>(requestAction);
+    }
+
+    [Theory, BitAutoData]
+    public async Task PostAndRemoveDomain_WhenThePortalManagesTheBusiness_AreRefused(
+        OrganizationDomain organizationDomain, OrganizationDomainRequestModel model, PartnerBusiness business,
+        SutProvider<OrganizationDomainController> sutProvider)
+    {
+        var organizationId = organizationDomain.OrganizationId;
+        sutProvider.GetDependency<ICurrentContext>().ManageSso(organizationId).Returns(true);
+        sutProvider.GetDependency<IOrganizationRepository>().GetByIdAsync(organizationId).Returns(new Organization());
+        sutProvider.GetDependency<IPartnerBusinessRepository>().GetByOrganizationIdAsync(organizationId).Returns(business);
+
+        await Assert.ThrowsAsync<BadRequestException>(() => sutProvider.Sut.Post(organizationId, model));
+        await Assert.ThrowsAsync<BadRequestException>(
+            () => sutProvider.Sut.RemoveDomain(organizationId, organizationDomain.Id));
+
+        await sutProvider.GetDependency<ICreateOrganizationDomainCommand>().DidNotReceiveWithAnyArgs().CreateAsync(default);
+        await sutProvider.GetDependency<IDeleteOrganizationDomainCommand>().DidNotReceiveWithAnyArgs().DeleteAsync(default);
     }
 
     [Theory, BitAutoData]

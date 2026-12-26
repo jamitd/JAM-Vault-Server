@@ -6,6 +6,7 @@ using Bit.Core.AdminConsole.OrganizationFeatures.OrganizationDomains.Interfaces;
 using Bit.Core.Context;
 using Bit.Core.Entities;
 using Bit.Core.Exceptions;
+using Bit.Core.Partner.Repositories;
 using Bit.Core.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -24,6 +25,7 @@ public class OrganizationDomainController : Controller
     private readonly ICurrentContext _currentContext;
     private readonly IOrganizationRepository _organizationRepository;
     private readonly IOrganizationDomainRepository _organizationDomainRepository;
+    private readonly IPartnerBusinessRepository _partnerBusinessRepository;
 
     public OrganizationDomainController(
         ICreateOrganizationDomainCommand createOrganizationDomainCommand,
@@ -33,7 +35,8 @@ public class OrganizationDomainController : Controller
         IGetOrganizationDomainByOrganizationIdQuery getOrganizationDomainByOrganizationIdQuery,
         ICurrentContext currentContext,
         IOrganizationRepository organizationRepository,
-        IOrganizationDomainRepository organizationDomainRepository)
+        IOrganizationDomainRepository organizationDomainRepository,
+        IPartnerBusinessRepository partnerBusinessRepository)
     {
         _createOrganizationDomainCommand = createOrganizationDomainCommand;
         _verifyOrganizationDomainCommand = verifyOrganizationDomainCommand;
@@ -43,6 +46,7 @@ public class OrganizationDomainController : Controller
         _currentContext = currentContext;
         _organizationRepository = organizationRepository;
         _organizationDomainRepository = organizationDomainRepository;
+        _partnerBusinessRepository = partnerBusinessRepository;
     }
 
     [HttpGet("{orgId}/domain")]
@@ -116,6 +120,7 @@ public class OrganizationDomainController : Controller
         [FromBody] OrganizationDomainRequestModel model)
     {
         await ValidateOrganizationAccessAsync(orgId);
+        await ValidateDomainsCanChangeAsync(orgId);
 
         var organizationDomain = new OrganizationDomain
         {
@@ -148,6 +153,7 @@ public class OrganizationDomainController : Controller
     public async Task RemoveDomain(Guid orgId, Guid id)
     {
         await ValidateOrganizationAccessAsync(orgId);
+        await ValidateDomainsCanChangeAsync(orgId);
 
         var domain = await _organizationDomainRepository.GetDomainByIdOrganizationIdAsync(id, orgId);
         if (domain is null)
@@ -169,6 +175,18 @@ public class OrganizationDomainController : Controller
 
         return new VerifiedOrganizationDomainSsoDetailsResponseModel(
             ssoResults.Select(ssoResult => new VerifiedOrganizationDomainSsoDetailResponseModel(ssoResult)));
+    }
+
+    /// <summary>
+    /// The customer portal keeps the list of domains for the businesses it manages, and an owner approves new ones.
+    /// </summary>
+    private async Task ValidateDomainsCanChangeAsync(Guid organizationId)
+    {
+        if (await _partnerBusinessRepository.GetByOrganizationIdAsync(organizationId) is not null)
+        {
+            throw new BadRequestException(
+                "JAM IT & Design manages your domains. Ask them to add or remove one in the customer portal.");
+        }
     }
 
     private async Task ValidateOrganizationAccessAsync(Guid orgIdGuid)

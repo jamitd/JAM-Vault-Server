@@ -179,9 +179,13 @@ public class PartnerBusinessesControllerTests : IClassFixture<PartnerTestFactory
     [Fact]
     public async Task WithoutThePartnerScope_IsRefused()
     {
-        Assert.Equal(HttpStatusCode.Unauthorized, (await _factory.CreatePartnerClient(null).GetAsync(Url)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden,
-            (await _factory.CreatePartnerClient(ApiScopes.Api).GetAsync(Url)).StatusCode);
+        var withoutToken = await _factory.CreatePartnerClient(null).GetAsync(Url);
+        Assert.Equal(HttpStatusCode.Unauthorized, withoutToken.StatusCode);
+        Assert.Equal("unauthorised", await ReadErrorCodeAsync(withoutToken));
+
+        var withAUsersToken = await _factory.CreatePartnerClient(ApiScopes.Api).GetAsync(Url);
+        Assert.Equal(HttpStatusCode.Forbidden, withAUsersToken.StatusCode);
+        Assert.Equal("forbidden", await ReadErrorCodeAsync(withAUsersToken));
     }
 
     [Fact]

@@ -40,6 +40,11 @@ internal class DynamicClientStore : IClientStore
             {
                 return Task.FromResult<Client?>(client);
             }
+
+            if (clientId == PartnerClientProvider.ClientId)
+            {
+                return _serviceProvider.GetRequiredKeyedService<IClientProvider>(clientId).GetAsync(clientId);
+            }
         }
         else
         {

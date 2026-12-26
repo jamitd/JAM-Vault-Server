@@ -96,6 +96,12 @@ public class PartnerBusiness : ITableObject<Guid>
         PendingNotified = false;
     }
 
+    public void SetStatus(PartnerBusinessStatus status, DateTime now)
+    {
+        ClosedDate = status == PartnerBusinessStatus.Closed ? ClosedDate ?? now : null;
+        Status = status;
+    }
+
     public void ClearPending() => SetPending(false, [], default);
 
     public static bool IsOnDomain(string email, string domain) =>

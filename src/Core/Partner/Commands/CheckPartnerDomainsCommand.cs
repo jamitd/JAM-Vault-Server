@@ -14,6 +14,7 @@ public class CheckPartnerDomainsCommand(
     IDnsResolverService dnsResolverService,
     IVerifyOrganizationDomainCommand verifyOrganizationDomainCommand,
     IInvitePartnerFirstOwnerCommand inviteFirstOwnerCommand,
+    PartnerBusinessLock partnerBusinessLock,
     ILogger<CheckPartnerDomainsCommand> logger) : ICheckPartnerDomainsCommand
 {
     public async Task CheckAllAsync()
@@ -51,7 +52,10 @@ public class CheckPartnerDomainsCommand(
             }
         }
 
-        await inviteFirstOwnerCommand.InviteIfReadyAsync(business);
+        // The record may have changed while the DNS records were looked up.
+        using var _ = await partnerBusinessLock.AcquireAsync(business.ExternalId);
+        await inviteFirstOwnerCommand.InviteIfReadyAsync(
+            (await partnerBusinessRepository.GetByExternalIdAsync(business.ExternalId))!);
     }
 
     private async Task<bool> HasRecordAsync(OrganizationDomain domain)

@@ -20,6 +20,7 @@ namespace Bit.Api.IntegrationTest.Partner;
 public class PartnerTestFactory : ApiApplicationFactory
 {
     public const string ScopeHeader = "X-Test-Scope";
+    public const string UserHeader = "X-Test-User";
     private const string _scheme = "PartnerTest";
 
     public IDnsResolverService Dns { get; } = Substitute.For<IDnsResolverService>();
@@ -29,6 +30,7 @@ public class PartnerTestFactory : ApiApplicationFactory
     {
         UpdateConfiguration("globalSettings:partner:enabled", "true");
         UpdateConfiguration("globalSettings:partner:allowedIpAddresses", $"9.9.9.9, {FactoryConstants.WhitelistedIp}");
+        UpdateConfiguration("globalSettings:partner:eventsUrl", "https://portal.example/events");
 
         var delivery = Substitute.For<IMailDeliveryService>();
         delivery.SendEmailAsync(Arg.Do<MailMessage>(Mail.Add)).Returns(Task.CompletedTask);
@@ -59,6 +61,14 @@ public class PartnerTestFactory : ApiApplicationFactory
         return client;
     }
 
+    /// <summary>A client that is signed in to JAM Vault as an ordinary user.</summary>
+    public HttpClient CreateUserClient(Guid userId)
+    {
+        var client = CreatePartnerClient(ApiScopes.Api);
+        client.DefaultRequestHeaders.Add(UserHeader, userId.ToString());
+        return client;
+    }
+
     private sealed class ScopeHeaderHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
         : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
@@ -71,6 +81,12 @@ public class PartnerTestFactory : ApiApplicationFactory
             }
 
             var identity = new ClaimsIdentity([new Claim(JwtClaimTypes.Scope, scope.ToString())], _scheme);
+            if (Request.Headers.TryGetValue(UserHeader, out var userId))
+            {
+                identity.AddClaim(new Claim(JwtClaimTypes.Subject, userId.ToString()));
+                identity.AddClaim(new Claim(JwtClaimTypes.AuthenticationMethod, "Application"));
+            }
+
             return Task.FromResult(AuthenticateResult.Success(
                 new AuthenticationTicket(new ClaimsPrincipal(identity), _scheme)));
         }

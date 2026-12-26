@@ -1,0 +1,46 @@
+<mjml>
+  <mj-head>
+    <mj-include path="../../components/head.mjml" />
+    <mj-include path="../AdminConsole/components/admin-console-head.mjml" />
+  </mj-head>
+
+  <mj-body>
+    <!-- Blue Header Section -->
+    <mj-wrapper css-class="border-fix" padding="20px 20px 10px 20px">
+      <mj-bw-ac-hero
+        title="{{Title}}"
+        img-src="https://assets.jamitd.co.uk/email/v1/spot-enterprise-gear.png"
+      />
+    </mj-wrapper>
+
+    <!-- Main Content -->
+    <mj-wrapper padding="5px 20px 8px 20px">
+      <mj-section background-color="#fff" padding="10px 10px 16px 10px">
+        <mj-column>
+          <mj-text
+            font-size="16px"
+            line-height="24px"
+            padding="15px 15px 0px 15px"
+          >
+            {{#each Paragraphs}}
+            <p style="margin: 0 0 16px 0">{{this}}</p>
+            {{/each}}
+            {{#if ButtonUrl}}
+            <p style="margin: 0 0 16px 0">
+              <a href="{{ButtonUrl}}" class="link"><b>{{ButtonText}}</b></a>
+            </p>
+            {{/if}}
+          </mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+
+    <!-- Learn More Section -->
+    <mj-wrapper padding="8px 20px 10px 20px">
+      <mj-bw-ac-learn-more-footer />
+    </mj-wrapper>
+
+    <!-- Footer -->
+    <mj-include path="../../components/footer.mjml" />
+  </mj-body>
+</mjml>

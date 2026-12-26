@@ -279,6 +279,37 @@ new person who gets the same address: remove the account and invite the new pers
 Verifying a domain also turns on the **Single organization** policy. Anyone in the business who belongs to another JAM Vault
 organisation, other than owners and admins, loses access to the business until they leave the other one.
 
+## Connect the customer portal (optional)
+
+Lets JAM's customer portal add businesses and their staff. Leave it off until the security review is done. The portal's
+developers give you the values marked "from the portal".
+
+1. On your own computer or the server, create the secret that events are signed with: run
+   `echo "whsec_$(openssl rand -base64 32)"`. Give it to the portal's developers through a password manager, never by email.
+2. Run `nano /opt/jam-vault/bwdata/env/global.override.env` and add:
+
+   ```text
+   globalSettings__partner__enabled=true
+   globalSettings__partner__allowedIpAddresses=the-portal-server-address
+   globalSettings__partner__publicKeys=the-public-key-from-the-portal
+   globalSettings__partner__eventsUrl=https://the-events-address-from-the-portal
+   globalSettings__partner__eventsSecret=the-secret-from-step-1
+   ```
+
+3. Press **Ctrl+O**, **Enter** and **Ctrl+X**, then run `./jam-vault.sh start`.
+
+The portal makes its key pair with the two commands below. It keeps `portal-key.pem` to itself. The second command prints
+the public key on one line, and that line is all JAM needs.
+
+```bash
+openssl ecparam -name prime256v1 -genkey -noout -out portal-key.pem
+openssl ec -in portal-key.pem -pubout -outform DER | openssl base64 -A
+```
+
+To change the key, put the new one after the old one with a comma between them, run `./jam-vault.sh start`, wait until the
+portal uses the new key, then take the old one out and run it again. To cut the portal off at once, set
+`globalSettings__partner__enabled=false` and run `./jam-vault.sh start`.
+
 ## Looking after it
 
 | Task | How |

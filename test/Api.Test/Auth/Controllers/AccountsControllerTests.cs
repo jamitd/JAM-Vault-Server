@@ -23,6 +23,7 @@ using Bit.Core.KeyManagement.Kdf;
 using Bit.Core.KeyManagement.Models.Api.Request;
 using Bit.Core.KeyManagement.Models.Data;
 using Bit.Core.KeyManagement.Queries.Interfaces;
+using Bit.Core.Partner.Commands;
 using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Test.Common.AutoFixture.Attributes;
@@ -107,6 +108,7 @@ public class AccountsControllerTests : IDisposable
             _userRepository,
             _rotateUserApiKeyCommand,
             _selfServiceChangeEmailCommand,
+            Substitute.For<IChangePartnerWorkEmailCommand>(),
             _userVerificationOtpCommand,
             _currentContext,
             Substitute.For<ILogger<AccountsController>>()
