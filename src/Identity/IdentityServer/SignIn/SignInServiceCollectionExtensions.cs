@@ -1,4 +1,5 @@
-﻿using Bit.Core.Auth.Identity;
+﻿using System.Security.Cryptography;
+using Bit.Core.Auth.Identity;
 using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Auth.Repositories;
 using Bit.Core.Settings;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Server;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
@@ -16,6 +18,8 @@ namespace Bit.Identity.IdentityServer.SignIn;
 
 public static class SignInServiceCollectionExtensions
 {
+    private const int UnusedEncryptionKeyLengthInBytes = 32;
+
     private static readonly TimeSpan _authorizationCodeLifetime = TimeSpan.FromMinutes(5);
 
     /// <summary>
@@ -77,7 +81,8 @@ public static class SignInServiceCollectionExtensions
             // The API reads access tokens itself, so they are signed but not encrypted. Grants never leave this server
             // and are encrypted with Data Protection. The key below is only there because OpenIddict insists on one.
             options.DisableAccessTokenEncryption();
-            options.AddEphemeralEncryptionKey();
+            options.AddEncryptionKey(
+                new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(UnusedEncryptionKeyLengthInBytes)));
             options.UseDataProtection().PreferDefaultAccessTokenFormat();
 
             // A proxy in front of this service handles TLS.
