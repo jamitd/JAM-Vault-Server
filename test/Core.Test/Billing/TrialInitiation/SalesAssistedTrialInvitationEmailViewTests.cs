@@ -72,10 +72,10 @@ public class SalesAssistedTrialInvitationEmailViewTests
     }
 
     [Theory]
-    [InlineData(ProductTierType.Families, "https://assets.bitwarden.com/email/v1/spot-family-homes.png")]
-    [InlineData(ProductTierType.Free, "https://assets.bitwarden.com/email/v1/account-fill.png")]
-    [InlineData(ProductTierType.Teams, "https://assets.bitwarden.com/email/v1/spot-enterprise.png")]
-    [InlineData(ProductTierType.Enterprise, "https://assets.bitwarden.com/email/v1/spot-enterprise.png")]
+    [InlineData(ProductTierType.Families, "https://assets.jamitd.co.uk/email/v1/spot-family-homes.png")]
+    [InlineData(ProductTierType.Free, "https://assets.jamitd.co.uk/email/v1/account-fill.png")]
+    [InlineData(ProductTierType.Teams, "https://assets.jamitd.co.uk/email/v1/spot-enterprise.png")]
+    [InlineData(ProductTierType.Enterprise, "https://assets.jamitd.co.uk/email/v1/spot-enterprise.png")]
     public void SpotImageUrl_ReturnsTierBucketedImage(ProductTierType productTier, string expectedUrl)
     {
         var view = CreateView(productTier);
@@ -84,8 +84,8 @@ public class SalesAssistedTrialInvitationEmailViewTests
     }
 
     [Theory]
-    [InlineData(ProductTierType.Free, "You're invited to try Bitwarden")]
-    [InlineData(ProductTierType.Enterprise, "You're invited to start a <b>7-day<br/>free trial</b> of Bitwarden Enterprise")]
+    [InlineData(ProductTierType.Free, "You're invited to try JAM Vault")]
+    [InlineData(ProductTierType.Enterprise, "You're invited to start a <b>7-day<br/>free trial</b> of JAM Vault Enterprise")]
     public void HeroTitle_OmitsTrialLengthForFreeTier(ProductTierType productTier, string expected)
     {
         var view = CreateView(productTier);

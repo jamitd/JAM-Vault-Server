@@ -218,7 +218,7 @@ public class TeamsIntegrationController(
             : JsonSerializer.Deserialize<TeamsIntegration>(integration.Configuration);
         if (teamsIntegration is not { ChannelId: { } teamId, ServiceUrl: { } serviceUrl })
         {
-            throw new BadRequestException("The Bitwarden app has not been added to a team yet.");
+            throw new BadRequestException("The JAM Vault app has not been added to a team yet.");
         }
 
         var channels = await teamsService.GetStandardChannelsAsync(serviceUrl, teamId)

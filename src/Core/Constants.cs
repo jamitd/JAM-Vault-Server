@@ -40,14 +40,10 @@ public static class Constants
     public const string PamPartialCipherMinimumVersion = "2026.11.1";
 
     /// <summary>
-    /// Domain suffixes for Bitwarden cloud-hosted environments.
+    /// Domain suffixes for JAM Vault hosted environments.
     /// </summary>
     public static readonly string[] BitwardenCloudDomains =
     [
-        // bitwarden.pw is the QA environment domain; not a user-facing cloud region so it
-        // has no CloudRegionConfig entry, but must remain in the allowlist for HTTPS redirect
-        // validation to pass in QA deployments.
-        "bitwarden.pw",
         ..CloudRegionConfig.All.Select(c => c.Domain),
     ];
 
@@ -56,9 +52,7 @@ public static class Constants
     /// </summary>
     public static readonly string[] BitwardenMobileSsoCallbackUris =
     [
-        "bitwarden://sso-callback",
-        // bitwarden.pw is the QA environment domain; retained for QA SSO callback validation.
-        "https://bitwarden.pw/sso-callback",
+        "jamvault://sso-callback",
         ..CloudRegionConfig.All.Select(c => c.SsoCallbackUri),
     ];
 

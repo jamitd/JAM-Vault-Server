@@ -11,7 +11,7 @@ public enum DuoDeeplinkScheme : byte
     Https = 0,
 
     /// <summary>
-    /// Custom bitwarden:// scheme used for self-hosted environments.
+    /// Custom jamvault:// scheme used for self-hosted environments.
     /// </summary>
     Bitwarden = 1,
 }

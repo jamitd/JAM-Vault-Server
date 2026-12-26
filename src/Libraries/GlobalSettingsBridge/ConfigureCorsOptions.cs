@@ -27,7 +27,7 @@ internal sealed class ConfigureCorsOptions : IConfigureOptions<CorsOptions>
                     origin == vaultUri ||
                     origin == "file://" ||
                     origin == "bw-desktop-file://bundle" ||
-                    (!selfHosted && origin == "https://bitwarden.com"))
+                    (!selfHosted && origin == "https://jamitd.co.uk"))
                 .AllowAnyMethod()
                 .AllowAnyHeader()
                 .AllowCredentials());
