@@ -57,7 +57,9 @@ export globalSettings__identityServer__certificateLocation="$DATA/identity/ident
 export globalSettings__knownProxies=127.0.0.1
 export globalSettings__pushRelayBaseUri=REPLACE
 export globalSettings__mail__replyToEmail=no-reply@localhost
-export globalSettings__mail__smtp__host=REPLACE
+export globalSettings__mail__smtp__host=127.0.0.1
+export globalSettings__mail__smtp__port=1025
+export adminSettings__admins=admin@example.com
 unset ASPNETCORE_HTTP_PORTS
 
 run() {
@@ -77,6 +79,10 @@ wait_for() {
     echo "A service did not start. The messages above say why." >&2
     exit 1
 }
+
+# The test inbox. It keeps emails until the container is replaced, and never sends them on.
+MP_WEBROOT=/inbox MP_UI_BIND_ADDR=127.0.0.1:5007 MP_SMTP_BIND_ADDR=127.0.0.1:1025 MP_DISABLE_VERSION_CHECK=true \
+    mailpit --quiet &
 
 echo "Preparing the database"
 run Admin 5006 &

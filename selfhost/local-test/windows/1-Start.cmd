@@ -55,6 +55,10 @@ goto wait
 :ready
 echo.
 echo JAM Vault is ready at %ADDRESS%
+echo.
+echo Admin page: %ADDRESS%/admin   Sign in as admin@example.com
+echo Test inbox: %ADDRESS%/inbox   Every email arrives here, with the Admin sign-in link
+echo.
 echo Your browser will warn about the certificate. That is expected for this test:
 echo select "Advanced", then "Continue to localhost (unsafe)".
 start "" %ADDRESS%

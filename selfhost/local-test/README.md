@@ -35,6 +35,18 @@ domain, email account or bought certificate.
 5. If a welcome message appears, select **Skip**.
 6. Select **Add**, then **Login**. Fill in a made-up item and select **Save**.
 
+## Open the Admin page
+
+The Admin page has no password. It emails a sign-in link, and in this test every email goes to an inbox on the laptop.
+The black window from **1-Start** shows both addresses. They are the JAM Vault address with `/admin` or `/inbox` added,
+such as <https://localhost:8787/admin> and <https://localhost:8787/inbox>.
+
+1. Open the `/admin` address. Type `admin@example.com` and select the button that emails the link.
+2. Open the `/inbox` address in a new tab. Select the email called **[Admin] Continue Logging In**.
+3. Select **Log In Now** in the email. The Admin page opens in a new tab.
+
+Emails about new devices and password hints also arrive in the test inbox. Nothing is sent to real addresses.
+
 ## Stop it, start it again, or remove it
 
 | To do this | Double-click |
@@ -43,12 +55,11 @@ domain, email account or bought certificate.
 | Start it again | **1-Start** |
 | Delete it with all its test data | **3-Delete-everything**, then press **Y** |
 
-To move to a newer download, run **3-Delete-everything** in the old folder first.
+To move to a newer download, extract it and double-click **1-Start** in the new folder. The test accounts are kept.
 
 ## What does not work here
 
-- Email, so there are no verification messages or password hints.
-- The Admin page, because it signs you in by email.
+- Real email. Everything goes to the test inbox, and new accounts are not asked to confirm their address.
 - Organisations and premium features, because they need a licence signed for this installation.
 - Phones and other computers, because the address only works on the laptop itself.
 
