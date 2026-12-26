@@ -33,6 +33,7 @@ public class PartnerBusinessesController(
     [HttpPut("{businessId}")]
     [ProducesResponseType<PartnerBusinessResponseModel>(StatusCodes.Status200OK)]
     [ProducesResponseType<PartnerBusinessResponseModel>(StatusCodes.Status201Created)]
+    [ProducesResponseType<PartnerBusinessResponseModel>(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> PutAsync(string businessId, [FromBody] PartnerBusinessRequestModel model)
     {
         if (!PartnerId.IsValid(businessId))
@@ -49,7 +50,12 @@ public class PartnerBusinessesController(
         return result.Match(
             error => PartnerApiAttribute.CreateResult(HttpContext, error),
             saved => StatusCode(
-                saved.Created ? StatusCodes.Status201Created : StatusCodes.Status200OK,
+                saved switch
+                {
+                    { Created: true } => StatusCodes.Status201Created,
+                    _ when saved.Details.Business.HasPending() => StatusCodes.Status202Accepted,
+                    _ => StatusCodes.Status200OK,
+                },
                 new PartnerBusinessResponseModel(saved.Details)));
     }
 }

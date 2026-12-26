@@ -11,6 +11,7 @@ using Bit.Core.Billing.Organizations.Queries;
 using Bit.Core.Entities;
 using Bit.Core.Enums;
 using Bit.Core.Models.Data;
+using Bit.Core.Partner.Queries;
 using Bit.Core.Repositories;
 using Bit.Core.Utilities;
 using static Bit.Core.AdminConsole.Utilities.v2.Validation.ValidationResultHelpers;
@@ -26,7 +27,8 @@ public class UpdateOrganizationUserValidator(
     IOrganizationDomainRepository organizationDomainRepository,
     IUserRepository userRepository,
     IOrganizationUserRepository organizationUserRepository,
-    IValidatePrivilegedControlsSeatReservationQuery validatePrivilegedControlsSeatReservationQuery)
+    IValidatePrivilegedControlsSeatReservationQuery validatePrivilegedControlsSeatReservationQuery,
+    IPartnerStudentsQuery partnerStudentsQuery)
     : IUpdateOrganizationUserValidator
 {
     public async Task<ValidationResult<UpdateOrganizationUserRequest>> ValidateAsync(
@@ -84,6 +86,13 @@ public class UpdateOrganizationUserValidator(
         if (roleChangeError is not null)
         {
             return Invalid(request, roleChangeError);
+        }
+
+        if (request.NewType != OrganizationUserType.User &&
+            (await partnerStudentsQuery.GetOrganizationUserIdsAsync(organizationUser.OrganizationId))
+            .Contains(organizationUser.Id))
+        {
+            return Invalid(request, new StudentMustBeUser());
         }
 
         // Ensure the organization's plan supports custom permissions.

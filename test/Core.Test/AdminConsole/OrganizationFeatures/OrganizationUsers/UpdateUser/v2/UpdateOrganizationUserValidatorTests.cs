@@ -11,6 +11,7 @@ using Bit.Core.Billing.Organizations.Queries;
 using Bit.Core.Entities;
 using Bit.Core.Enums;
 using Bit.Core.Models.Data;
+using Bit.Core.Partner.Queries;
 using Bit.Core.Repositories;
 using Bit.Core.Test.AutoFixture.OrganizationUserFixtures;
 using Bit.Test.Common.AutoFixture;
@@ -152,6 +153,22 @@ public class UpdateOrganizationUserValidatorTests
 
         Assert.True(result.IsError);
         Assert.IsType<GroupNotFound>(result.AsError);
+    }
+
+    [Theory]
+    [BitAutoData]
+    public async Task ValidateAsync_WhenRaisingTheRoleOfAStudent_ReturnsStudentMustBeUser(
+        SutProvider<UpdateOrganizationUserValidator> sutProvider,
+        [OrganizationUser(OrganizationUserStatusType.Confirmed, OrganizationUserType.User)] OrganizationUser orgUser)
+    {
+        sutProvider.GetDependency<IPartnerStudentsQuery>()
+            .GetOrganizationUserIdsAsync(orgUser.OrganizationId).Returns(new HashSet<Guid> { orgUser.Id });
+
+        var result = await sutProvider.Sut.ValidateAsync(
+            CreateRequest(sutProvider, orgUser, OrganizationUserType.Admin));
+
+        Assert.True(result.IsError);
+        Assert.IsType<StudentMustBeUser>(result.AsError);
     }
 
     [Theory]

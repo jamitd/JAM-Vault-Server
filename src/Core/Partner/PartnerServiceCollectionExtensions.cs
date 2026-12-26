@@ -1,8 +1,13 @@
 ﻿using Bit.Core.Partner.Commands;
+using Bit.Core.Partner.Models;
 using Bit.Core.Partner.Queries;
+using Bit.Core.Partner.Services;
+using Bit.Core.Tokens;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace Bit.Core.Partner;
 
@@ -14,12 +19,34 @@ public static class PartnerServiceCollectionExtensions
     public static IServiceCollection AddPartnerServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<PartnerSettings>(configuration.GetSection("globalSettings:partner"));
+        services.TryAddSingleton<PartnerBusinessLock>();
+        services.TryAddSingleton<IDataProtectorTokenFactory<PartnerEmailChangeTokenable>>(provider =>
+            new DataProtectorTokenFactory<PartnerEmailChangeTokenable>(
+                PartnerEmailChangeTokenable.ClearTextPrefix,
+                PartnerEmailChangeTokenable.DataProtectorPurpose,
+                provider.GetDataProtectionProvider(),
+                provider.GetRequiredService<ILogger<DataProtectorTokenFactory<PartnerEmailChangeTokenable>>>()));
+        services.TryAddScoped<IPartnerMailService, PartnerMailService>();
+        services.TryAddScoped<IPartnerContextQuery, PartnerContextQuery>();
+        services.TryAddScoped<IPartnerMemberQuery, PartnerMemberQuery>();
+        services.TryAddScoped<IApplyPartnerMemberCommand, ApplyPartnerMemberCommand>();
+        services.TryAddScoped<ISavePartnerMemberCommand, SavePartnerMemberCommand>();
         services.TryAddScoped<IPartnerBusinessDetailsQuery, PartnerBusinessDetailsQuery>();
         services.TryAddScoped<IInvitePartnerFirstOwnerCommand, InvitePartnerFirstOwnerCommand>();
         services.TryAddScoped<ICheckPartnerDomainsCommand, CheckPartnerDomainsCommand>();
         services.TryAddScoped<IPartnerWaitingDomainsQuery, PartnerWaitingDomainsQuery>();
         services.TryAddScoped<IConfirmPartnerDomainCommand, ConfirmPartnerDomainCommand>();
+        services.TryAddScoped<IApplyPartnerBusinessCommand, ApplyPartnerBusinessCommand>();
         services.TryAddScoped<ISavePartnerBusinessCommand, SavePartnerBusinessCommand>();
+        services.TryAddScoped<IPartnerApprovalCode, PartnerApprovalCode>();
+        services.TryAddScoped<IPartnerRequestsQuery, PartnerRequestsQuery>();
+        services.TryAddScoped<IAnswerPartnerRequestsCommand, AnswerPartnerRequestsCommand>();
+        services.TryAddScoped<IShowPartnerSharedVaultCommand, ShowPartnerSharedVaultCommand>();
+        services.TryAddScoped<IChangePartnerWorkEmailCommand, ChangePartnerWorkEmailCommand>();
+        services.TryAddScoped<ISyncPartnerBusinessesCommand, SyncPartnerBusinessesCommand>();
+        services.TryAddScoped<IDeliverPartnerEventsCommand, DeliverPartnerEventsCommand>();
+        services.AddHttpClient(DeliverPartnerEventsCommand.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         return services;
     }
 }

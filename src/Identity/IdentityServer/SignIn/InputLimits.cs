@@ -7,6 +7,7 @@ internal static class InputLimits
 {
     public const int ClientId = 100;
     public const int ClientSecret = 100;
+    public const int ClientAssertion = 4_000;
     public const int GrantType = 100;
     public const int Scope = 300;
     public const int UserName = 256;

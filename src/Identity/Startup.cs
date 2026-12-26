@@ -5,6 +5,7 @@ using Bit.Core;
 using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Billing.Extensions;
 using Bit.Core.Context;
+using Bit.Core.Partner;
 using Bit.Core.SecretsManager.Repositories;
 using Bit.Core.SecretsManager.Repositories.Noop;
 using Bit.Core.Settings;
@@ -39,6 +40,7 @@ public class Startup
 
         // Settings
         var globalSettings = services.AddGlobalSettingsServices(Configuration, Environment);
+        services.Configure<PartnerSettings>(Configuration.GetSection("globalSettings:partner"));
         services.Configure<IpRateLimitOptions>(Configuration.GetSection("IpRateLimitOptions"));
         services.Configure<IpRateLimitPolicies>(Configuration.GetSection("IpRateLimitPolicies"));
 

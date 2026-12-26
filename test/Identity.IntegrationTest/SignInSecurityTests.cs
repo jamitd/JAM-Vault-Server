@@ -1,10 +1,9 @@
-﻿using System.Collections.Concurrent;
-using System.Text.Json;
+﻿using System.Text.Json;
 using Bit.Identity.IdentityServer.SignIn;
+using Bit.Identity.IntegrationTest.Helpers;
 using Bit.IntegrationTestCommon;
 using Bit.IntegrationTestCommon.Factories;
 using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Xunit;
@@ -202,32 +201,7 @@ public class SignInSecurityTests
     private static IdentityApplicationFactory CreateLoggingFactory(RecordingLoggerProvider recorder)
     {
         var factory = new IdentityApplicationFactory();
-        factory.ConfigureServices(services =>
-        {
-            services.RemoveAll<ILoggerFactory>();
-            services.RemoveAll<ILoggerProvider>();
-            services.AddSingleton<ILoggerFactory, LoggerFactory>();
-            services.AddSingleton<ILoggerProvider>(recorder);
-            services.Configure<LoggerFilterOptions>(options =>
-            {
-                options.Rules.Clear();
-                options.MinLevel = LogLevel.Trace;
-            });
-        });
+        recorder.Record(factory);
         return factory;
-    }
-
-    private sealed class RecordingLoggerProvider : ILoggerProvider, ILogger
-    {
-        public ConcurrentQueue<string> Messages { get; } = [];
-
-        public ILogger CreateLogger(string categoryName) => this;
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-        public bool IsEnabled(LogLevel logLevel) => true;
-
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
-            Func<TState, Exception?, string> formatter) => Messages.Enqueue($"{formatter(state, exception)} {exception}");
-
-        public void Dispose() { }
     }
 }
