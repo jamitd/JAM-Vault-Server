@@ -2,8 +2,8 @@
 using Bit.Core.Enums;
 using Bit.Core.Settings;
 using Bit.Identity.IdentityServer;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.Utilities;
-using Duende.IdentityServer.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -141,11 +141,7 @@ public class StaticClientStoreTests
         var client = Build(NewSettings()).Clients[clientId];
 
         Assert.Equal(clientId, client.ClientId);
-        Assert.Equal(TokenUsage.ReUse, client.RefreshTokenUsage);
-        Assert.True(client.UpdateAccessTokenClaimsOnRefresh);
         Assert.True(client.AllowOfflineAccess);
-        Assert.False(client.RequireConsent);
-        Assert.True(client.RequirePkce);
         Assert.False(client.RequireClientSecret);
         Assert.Equal(new[] { "api" }, client.AllowedScopes);
         Assert.Contains("password", client.AllowedGrantTypes);
@@ -156,13 +152,11 @@ public class StaticClientStoreTests
     [Theory]
     [InlineData(BitwardenClient.Web)]
     [InlineData(BitwardenClient.Browser)]
-    public void WebAndBrowser_RedirectAndCorsUris_UseVaultUri(string clientId)
+    public void WebAndBrowser_RedirectUris_UseVaultUri(string clientId)
     {
         var client = Build(NewSettings()).Clients[clientId];
 
         Assert.Equal(new[] { $"{TestVaultUri}/sso-connector.html" }, client.RedirectUris);
-        Assert.Equal(new[] { TestVaultUri }, client.PostLogoutRedirectUris);
-        Assert.Equal(new[] { TestVaultUri }, client.AllowedCorsOrigins);
     }
 
     [Fact]
@@ -175,8 +169,6 @@ public class StaticClientStoreTests
         {
             Assert.Contains($"http://localhost:{port}", client.RedirectUris);
         }
-        Assert.Equal(new[] { "bitwarden://logged-out" }, client.PostLogoutRedirectUris);
-        Assert.Empty(client.AllowedCorsOrigins);
     }
 
     [Fact]
@@ -187,22 +179,17 @@ public class StaticClientStoreTests
         foreach (var port in Enumerable.Range(8065, 6))
         {
             Assert.Contains($"http://localhost:{port}", client.RedirectUris);
-            Assert.Contains($"http://localhost:{port}", client.PostLogoutRedirectUris);
         }
         Assert.Contains("bwdc://sso-callback", client.RedirectUris);
-        Assert.Contains("bwdc://logged-out", client.PostLogoutRedirectUris);
-        Assert.Empty(client.AllowedCorsOrigins);
     }
 
     [Fact]
-    public void Cli_RedirectAndPostLogoutUris_AreLocalhostPortsOnly()
+    public void Cli_RedirectUris_AreLocalhostPortsOnly()
     {
         var client = Build(NewSettings()).Clients[BitwardenClient.Cli];
 
         var expected = Enumerable.Range(8065, 6).Select(p => $"http://localhost:{p}").ToArray();
         Assert.Equal(expected, client.RedirectUris);
-        Assert.Equal(expected, client.PostLogoutRedirectUris);
-        Assert.Empty(client.AllowedCorsOrigins);
     }
 
     [Fact]
@@ -211,8 +198,6 @@ public class StaticClientStoreTests
         var client = Build(NewSettings()).Clients[BitwardenClient.Mobile];
 
         Assert.Equal(Constants.BitwardenMobileSsoCallbackUris, client.RedirectUris);
-        Assert.Equal(new[] { "bitwarden://logged-out" }, client.PostLogoutRedirectUris);
-        Assert.Empty(client.AllowedCorsOrigins);
     }
 
     [Fact]

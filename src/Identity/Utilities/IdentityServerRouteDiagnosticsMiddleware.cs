@@ -1,16 +1,16 @@
-﻿using Microsoft.AspNetCore.Http.Features;
-using IdentityServerEndpoint = Duende.IdentityServer.Hosting.Endpoint;
+﻿using Bit.Identity.IdentityServer.SignIn;
+using Microsoft.AspNetCore.Http.Features;
 
 namespace Bit.Identity.Utilities;
 
 /// <summary>
-/// Tags requests handled by IdentityServer protocol endpoints with the <c>http.route</c> attribute.
+/// Tags requests handled by the endpoints of the sign-in service with the <c>http.route</c> attribute.
 /// </summary>
 /// <remarks>
-/// IdentityServer handles protocol requests in middleware instead of through ASP.NET Core endpoint routing, so
+/// The sign-in service handles its requests in middleware instead of through ASP.NET Core endpoint routing, so
 /// neither the request activity nor the <c>http.server.request.duration</c> metric get a route. Tracing backends
 /// that build span names from <c>http.request.method</c> and <c>http.route</c> then collapse every protocol request
-/// into just its method (e.g. <c>POST</c>). Must be registered immediately before <c>UseIdentityServer()</c> with
+/// into just its method (e.g. <c>POST</c>). Must be registered immediately before <c>UseAuthentication()</c> with
 /// <see cref="MarkUnhandled"/> registered immediately after it.
 /// </remarks>
 public sealed class IdentityServerRouteDiagnosticsMiddleware
@@ -19,34 +19,32 @@ public sealed class IdentityServerRouteDiagnosticsMiddleware
     private static readonly object _unhandledKey = new();
 
     private readonly RequestDelegate _next;
-    private readonly IdentityServerEndpoint[] _endpoints;
 
-    public IdentityServerRouteDiagnosticsMiddleware(RequestDelegate next, IEnumerable<IdentityServerEndpoint> endpoints)
+    public IdentityServerRouteDiagnosticsMiddleware(RequestDelegate next)
     {
         _next = next;
-        _endpoints = endpoints.ToArray();
     }
 
     public async Task Invoke(HttpContext context)
     {
-        var endpoint = Array.Find(_endpoints, e => e.IsMatch(context));
+        var route = SignInEndpoints.All.FirstOrDefault(path => context.Request.Path == path).Value;
 
         await _next(context);
 
-        // IdentityServer passes requests for disabled endpoints down the pipeline; those aren't its routes.
-        if (endpoint is null || context.Items.ContainsKey(_unhandledKey))
+        // The sign-in service passes requests it does not handle down the pipeline; those aren't its routes.
+        if (string.IsNullOrEmpty(route) || context.Items.ContainsKey(_unhandledKey))
         {
             return;
         }
 
         // Use the registered path rather than the request path to keep the attribute low cardinality.
-        var route = endpoint.Path.Value;
         context.Features.Get<IHttpActivityFeature>()?.Activity.SetTag(HttpRouteTag, route);
         context.Features.Get<IHttpMetricsTagsFeature>()?.Tags.Add(new(HttpRouteTag, route));
     }
 
     /// <summary>
-    /// Marks a request as not handled by IdentityServer. Must be registered immediately after <c>UseIdentityServer()</c>.
+    /// Marks a request as not handled by the sign-in service. Must be registered immediately after
+    /// <c>UseAuthentication()</c>.
     /// </summary>
     public static Task MarkUnhandled(HttpContext context, RequestDelegate next)
     {

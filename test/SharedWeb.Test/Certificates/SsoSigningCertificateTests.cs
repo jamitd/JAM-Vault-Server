@@ -3,7 +3,6 @@ using Bit.Core.Settings;
 using Bit.SharedWeb.Certificates;
 using Bit.SharedWeb.Utilities;
 using Bit.Test.Common.Helpers;
-using Duende.IdentityServer.Stores;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -216,7 +215,7 @@ public class SsoSigningCertificateTests : IClassFixture<IdentityServerCertificat
     }
 
     [Fact]
-    public async Task AddSsoSigningCertificate_ActiveSource_SsoSigns_SsoSlotsArePublished()
+    public void AddSsoSigningCertificate_ActiveSource_SsoSigns_SsoSlotsArePublished()
     {
         using var identity = TestCertificates.Create("CN=Bitwarden Test Identity");
         using var identityStaged = TestCertificates.Create("CN=Bitwarden Test Identity Staged");
@@ -231,20 +230,20 @@ public class SsoSigningCertificateTests : IClassFixture<IdentityServerCertificat
 
         using var provider = BuildProvider("Production", globalSettings);
 
-        var credential = await provider.GetRequiredService<ISigningCredentialStore>().GetSigningCredentialsAsync(CancellationToken.None);
+        var credential = provider.GetRequiredService<SigningKeySet>().Active;
         Assert.Equal(KeyId(sso), credential.Kid);
         Assert.Equivalent(new[] { KeyId(sso), KeyId(ssoStaged), KeyId(ssoRetired) },
-            await GetPublishedKeyIdsAsync(provider), strict: true);
+            GetPublishedKeyIds(provider), strict: true);
     }
 
     [Fact]
-    public async Task AddSsoSigningCertificate_DevelopmentWithNoCertificate_RegistersADeveloperKey()
+    public void AddSsoSigningCertificate_DevelopmentWithNoCertificate_RegistersADeveloperKey()
     {
         var globalSettings = NoCertificateSettings();
 
         using var provider = BuildProvider("Development", globalSettings);
 
-        var credential = await provider.GetRequiredService<ISigningCredentialStore>().GetSigningCredentialsAsync(CancellationToken.None);
+        var credential = provider.GetRequiredService<SigningKeySet>().Active;
         Assert.NotNull(credential);
         Assert.DoesNotContain("RS256", credential.Kid);
     }
@@ -267,13 +266,13 @@ public class SsoSigningCertificateTests : IClassFixture<IdentityServerCertificat
     {
         using var sso = TestCertificates.Create("CN=Bitwarden Test SSO");
         using var publicOnly = X509CertificateLoader.LoadCertificate(sso.RawData);
-        var builder = new ServiceCollection().AddIdentityServer();
+        var services = new ServiceCollection();
 
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            builder.AddSsoSigningCertificate(Environment("Production"), NoCertificateSettings(),
+            services.AddSsoSigningCertificate(Environment("Production"), NoCertificateSettings(),
                 new SigningCertificateSet(publicOnly, [], [], IsFallback: false)));
 
-        Assert.Equal("X509 certificate does not have a private key.", exception.Message);
+        Assert.Equal("The active signing certificate does not have a private RSA key.", exception.Message);
     }
 
     [Theory]
@@ -326,21 +325,14 @@ public class SsoSigningCertificateTests : IClassFixture<IdentityServerCertificat
 
     private static string KeyId(X509Certificate2 certificate) => certificate.Thumbprint + "RS256";
 
-    private static async Task<List<string>> GetPublishedKeyIdsAsync(ServiceProvider provider)
-    {
-        var keyIds = new List<string>();
-        foreach (var store in provider.GetServices<IValidationKeysStore>())
-        {
-            keyIds.AddRange((await store.GetValidationKeysAsync(CancellationToken.None)).Select(key => key.Key.KeyId));
-        }
-        return keyIds;
-    }
+    private static List<string> GetPublishedKeyIds(ServiceProvider provider) =>
+        [.. provider.GetRequiredService<SigningKeySet>().Published.Select(key => key.KeyId)];
 
     private static ServiceProvider BuildProvider(string environmentName, GlobalSettings globalSettings)
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddIdentityServer().AddSsoSigningCertificate(Environment(environmentName), globalSettings,
+        services.AddSsoSigningCertificate(Environment(environmentName), globalSettings,
             GetCertificates(environmentName, globalSettings));
         return services.BuildServiceProvider();
     }

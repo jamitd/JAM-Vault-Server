@@ -10,8 +10,8 @@ using Bit.Core.Enums;
 using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Identity.IdentityServer;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Test.Common.AutoFixture.Attributes;
-using Duende.IdentityServer.Models;
 using NSubstitute;
 using Xunit;
 using AuthFixtures = Bit.Identity.Test.AutoFixture;
@@ -58,7 +58,7 @@ public class ProfileServiceTests
         [AuthFixtures.ProfileDataRequestContext]
         ProfileDataRequestContext context)
     {
-        context.Application = new Client { ClientId = BitwardenClient.Send };
+        context.Client = new Client { ClientId = BitwardenClient.Send };
         var existingClaims = new[]
         {
             new Claim(Claims.SendAccessClaims.SendId, Guid.NewGuid().ToString()), new Claim("send_access", "test")
@@ -85,7 +85,7 @@ public class ProfileServiceTests
         [AuthFixtures.ProfileDataRequestContext]
         ProfileDataRequestContext context)
     {
-        context.Application = new Client { ClientId = BitwardenClient.Send };
+        context.Client = new Client { ClientId = BitwardenClient.Send };
 
         await _sut.GetProfileDataAsync(context, CancellationToken.None);
 
@@ -101,7 +101,7 @@ public class ProfileServiceTests
     public async Task IsActiveAsync_SendClient_ReturnsTrue(
         [AuthFixtures.IsActiveContext] IsActiveContext context)
     {
-        context.Application = new Client { ClientId = BitwardenClient.Send };
+        context.Client = new Client { ClientId = BitwardenClient.Send };
         context.IsActive = false;
 
         await _sut.IsActiveAsync(context, CancellationToken.None);
@@ -117,7 +117,7 @@ public class ProfileServiceTests
     public async Task IsActiveAsync_SendClient_DoesNotCallUserService(
         [AuthFixtures.IsActiveContext] IsActiveContext context)
     {
-        context.Application = new Client { ClientId = BitwardenClient.Send };
+        context.Client = new Client { ClientId = BitwardenClient.Send };
 
         await _sut.IsActiveAsync(context, CancellationToken.None);
 
@@ -145,7 +145,7 @@ public class ProfileServiceTests
         [AuthFixtures.ProfileDataRequestContext]
         ProfileDataRequestContext context)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         var existingClaims = new[]
         {
             new Claim("sub", Guid.NewGuid().ToString()), new Claim("email", "test@example.com"),
@@ -182,7 +182,7 @@ public class ProfileServiceTests
         ProfileDataRequestContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         user.Id = Guid.Parse(context.Subject.FindFirst("sub")!.Value);
         var orgMemberships = new List<CurrentContextOrganization>
         {
@@ -229,7 +229,7 @@ public class ProfileServiceTests
         ProfileDataRequestContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         user.Id = Guid.Parse(context.Subject.FindFirst("sub").Value);
 
         _userService.GetUserByPrincipalAsync(context.Subject).Returns(user);
@@ -268,7 +268,7 @@ public class ProfileServiceTests
         ProfileDataRequestContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         user.Id = Guid.Parse(context.Subject.FindFirst("sub").Value);
 
         var existingClaims = new[]
@@ -311,7 +311,7 @@ public class ProfileServiceTests
         ProfileDataRequestContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         user.Id = Guid.Parse(context.Subject.FindFirst("sub").Value);
         user.Email = "new@example.com";
 
@@ -364,7 +364,7 @@ public class ProfileServiceTests
         ProfileDataRequestContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         user.Id = Guid.Parse(context.Subject.FindFirst("sub").Value);
 
         var orgId1 = Guid.NewGuid();
@@ -408,7 +408,7 @@ public class ProfileServiceTests
         ProfileDataRequestContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         user.Id = Guid.Parse(context.Subject.FindFirst("sub").Value);
 
         var providerId = Guid.NewGuid();
@@ -448,7 +448,7 @@ public class ProfileServiceTests
         ProfileDataRequestContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         user.Id = Guid.Parse(context.Subject.FindFirst("sub").Value);
 
         var existingClaims = new[]
@@ -492,7 +492,7 @@ public class ProfileServiceTests
         ProfileDataRequestContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         user.Id = Guid.Parse(context.Subject.FindFirst("sub").Value);
 
         var providerId = Guid.NewGuid();
@@ -541,7 +541,7 @@ public class ProfileServiceTests
         [AuthFixtures.IsActiveContext] IsActiveContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         var securityStamp = "matching-security-stamp";
         user.SecurityStamp = securityStamp;
 
@@ -577,7 +577,7 @@ public class ProfileServiceTests
         [AuthFixtures.IsActiveContext] IsActiveContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         user.SecurityStamp = "current-security-stamp";
 
         context.Subject = new ClaimsPrincipal(new ClaimsIdentity([
@@ -609,7 +609,7 @@ public class ProfileServiceTests
         [AuthFixtures.IsActiveContext] IsActiveContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         user.SecurityStamp = "current-stamp";
 
         context.Subject = new ClaimsPrincipal(new ClaimsIdentity([
@@ -641,7 +641,7 @@ public class ProfileServiceTests
         [AuthFixtures.IsActiveContext] IsActiveContext context,
         User user)
     {
-        context.Application = new Client { ClientId = client };
+        context.Client = new Client { ClientId = client };
         context.Subject = new ClaimsPrincipal(new ClaimsIdentity([
             new Claim("sub", user.Id.ToString()),
             new Claim("email", user.Email)

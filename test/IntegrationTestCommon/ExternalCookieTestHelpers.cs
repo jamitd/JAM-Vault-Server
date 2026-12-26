@@ -3,12 +3,12 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Bit.Core.Auth.Identity;
+using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Enums;
 using Bit.Core.Settings;
 using Bit.IntegrationTestCommon.Factories;
 using Bit.Test.Common.Helpers;
-using Duende.IdentityModel;
-using Duende.IdentityServer;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -92,11 +92,11 @@ public static class ExternalCookieTestHelpers
             httpContext => httpContext.Request.Headers.Cookie = $"{cookieName}={cookieValue}");
 
     /// <summary>
-    /// True when <paramref name="response"/> sets Identity's IdentityServer login session cookie.
+    /// True when <paramref name="response"/> sets Identity's login cookie.
     /// </summary>
-    public static bool SetsIdentityServerSessionCookie(this IdentityApplicationFactory factory, HttpContext response)
+    public static bool SetsLoginCookie(this IdentityApplicationFactory factory, HttpContext response)
     {
-        var sessionCookieName = GetCookieName(factory.Services, IdentityServerConstants.DefaultCookieAuthenticationScheme);
+        var sessionCookieName = GetCookieName(factory.Services, AuthenticationSchemes.IdentityLoginCookie);
         return SetCookieHeaderValue.ParseList(response.Response.Headers.SetCookie.ToArray()!)
             .Any(c => c.Name == sessionCookieName && !string.IsNullOrEmpty(c.Value.ToString()));
     }
@@ -115,7 +115,7 @@ public static class ExternalCookieTestHelpers
                 .Select(c => $"{c.Name}={c.Value}"));
 
         var redirectUri = $"{factory.Services.GetRequiredService<GlobalSettings>().BaseServiceUri.Vault}/sso-connector.html";
-        var codeVerifier = CryptoRandom.CreateUniqueId(32);
+        var codeVerifier = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
         var codeChallenge = WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(codeVerifier)));
 
         var authorize = await factory.Server.GetAsync("/connect/authorize", httpContext =>

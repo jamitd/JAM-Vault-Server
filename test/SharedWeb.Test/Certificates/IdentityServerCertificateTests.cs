@@ -8,7 +8,6 @@ using Bit.SharedWeb.Utilities;
 using Bit.Test.Common.Helpers;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
-using Duende.IdentityServer.Stores;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -144,7 +143,7 @@ public class IdentityServerCertificateTests : IClassFixture<IdentityServerCertif
     }
 
     [Fact]
-    public async Task AddIdentityServerCertificate_WithCertificate_RegistersItAsTheSigningKey()
+    public void AddIdentityServerCertificate_WithCertificate_RegistersItAsTheSigningKey()
     {
         using var certificate = TestCertificates.Create();
         var globalSettings = new GlobalSettings
@@ -160,13 +159,13 @@ public class IdentityServerCertificateTests : IClassFixture<IdentityServerCertif
 
         using var provider = BuildProvider("Production", globalSettings);
 
-        var credential = await provider.GetRequiredService<ISigningCredentialStore>().GetSigningCredentialsAsync(CancellationToken.None);
+        var credential = provider.GetRequiredService<SigningKeySet>().Active;
 
         Assert.Equal(certificate.Thumbprint + "RS256", credential.Kid);
     }
 
     [Fact]
-    public async Task AddIdentityServerCertificate_DevelopmentWithCertificate_RegistersItAsTheSigningKey()
+    public void AddIdentityServerCertificate_DevelopmentWithCertificate_RegistersItAsTheSigningKey()
     {
         using var certificate = TestCertificates.Create();
         var globalSettings = NoCertificateSettings();
@@ -176,26 +175,26 @@ public class IdentityServerCertificateTests : IClassFixture<IdentityServerCertif
 
         using var provider = BuildProvider("Development", globalSettings);
 
-        var credential = await provider.GetRequiredService<ISigningCredentialStore>().GetSigningCredentialsAsync(CancellationToken.None);
+        var credential = provider.GetRequiredService<SigningKeySet>().Active;
 
         Assert.Equal(certificate.Thumbprint + "RS256", credential.Kid);
     }
 
     [Fact]
-    public async Task AddIdentityServerCertificate_DevelopmentWithNoCertificate_RegistersADeveloperKey()
+    public void AddIdentityServerCertificate_DevelopmentWithNoCertificate_RegistersADeveloperKey()
     {
         var globalSettings = NoCertificateSettings();
 
         using var provider = BuildProvider("Development", globalSettings);
 
-        var credential = await provider.GetRequiredService<ISigningCredentialStore>().GetSigningCredentialsAsync(CancellationToken.None);
+        var credential = provider.GetRequiredService<SigningKeySet>().Active;
 
         Assert.NotNull(credential);
         Assert.False(string.IsNullOrEmpty(credential.Kid));
     }
 
     [Fact]
-    public async Task AddIdentityServerCertificate_DevelopmentWithDirectory_PersistsTheSigningKey()
+    public void AddIdentityServerCertificate_DevelopmentWithDirectory_PersistsTheSigningKey()
     {
         var directory = CreateTempDirectory();
         try
@@ -205,7 +204,7 @@ public class IdentityServerCertificateTests : IClassFixture<IdentityServerCertif
 
             using var provider = BuildProvider("Development", globalSettings);
 
-            var credential = await provider.GetRequiredService<ISigningCredentialStore>().GetSigningCredentialsAsync(CancellationToken.None);
+            var credential = provider.GetRequiredService<SigningKeySet>().Active;
 
             Assert.NotNull(credential);
             Assert.True(File.Exists(Path.Combine(directory, "signingkey.jwk")));
@@ -267,7 +266,7 @@ public class IdentityServerCertificateTests : IClassFixture<IdentityServerCertif
     }
 
     [Fact]
-    public async Task AddIdentityServerCertificate_StagedAndRetired_ArePublished_ActiveSigns()
+    public void AddIdentityServerCertificate_StagedAndRetired_ArePublished_ActiveSigns()
     {
         using var active = TestCertificates.Create("CN=Bitwarden Test Active");
         using var staged = TestCertificates.Create("CN=Bitwarden Test Staged");
@@ -278,14 +277,14 @@ public class IdentityServerCertificateTests : IClassFixture<IdentityServerCertif
 
         using var provider = BuildProvider("Production", globalSettings);
 
-        var credential = await provider.GetRequiredService<ISigningCredentialStore>().GetSigningCredentialsAsync(CancellationToken.None);
+        var credential = provider.GetRequiredService<SigningKeySet>().Active;
         Assert.Equal(KeyId(active), credential.Kid);
         Assert.Equivalent(new[] { KeyId(active), KeyId(staged), KeyId(retired) },
-            await GetPublishedKeyIdsAsync(provider), strict: true);
+            GetPublishedKeyIds(provider), strict: true);
     }
 
     [Fact]
-    public async Task AddIdentityServerCertificate_DuplicateThumbprints_PublishedOnce()
+    public void AddIdentityServerCertificate_DuplicateThumbprints_PublishedOnce()
     {
         using var active = TestCertificates.Create("CN=Bitwarden Test Active");
         using var staged = TestCertificates.Create("CN=Bitwarden Test Staged");
@@ -295,12 +294,12 @@ public class IdentityServerCertificateTests : IClassFixture<IdentityServerCertif
 
         using var provider = BuildProvider("Production", globalSettings);
 
-        Assert.Equivalent(new[] { KeyId(active), KeyId(staged) }, await GetPublishedKeyIdsAsync(provider),
+        Assert.Equivalent(new[] { KeyId(active), KeyId(staged) }, GetPublishedKeyIds(provider),
             strict: true);
     }
 
     [Fact]
-    public async Task AddIdentityServerCertificate_StagedKeyId_EqualsKeyIdAfterPromotion()
+    public void AddIdentityServerCertificate_StagedKeyId_EqualsKeyIdAfterPromotion()
     {
         using var current = TestCertificates.Create("CN=Bitwarden Test Current");
         using var next = TestCertificates.Create("CN=Bitwarden Test Next");
@@ -312,9 +311,9 @@ public class IdentityServerCertificateTests : IClassFixture<IdentityServerCertif
         using var stagedProvider = BuildProvider("Production", stagedSettings);
         using var promotedProvider = BuildProvider("Production", promotedSettings);
 
-        var stagedKeyIds = await GetPublishedKeyIdsAsync(stagedProvider);
+        var stagedKeyIds = GetPublishedKeyIds(stagedProvider);
         var promotedCredential =
-            await promotedProvider.GetRequiredService<ISigningCredentialStore>().GetSigningCredentialsAsync(CancellationToken.None);
+            promotedProvider.GetRequiredService<SigningKeySet>().Active;
         Assert.Contains(promotedCredential.Kid, stagedKeyIds);
         Assert.NotEqual(KeyId(current), promotedCredential.Kid);
     }
@@ -376,15 +375,8 @@ public class IdentityServerCertificateTests : IClassFixture<IdentityServerCertif
 
     private static string KeyId(X509Certificate2 certificate) => certificate.Thumbprint + "RS256";
 
-    private static async Task<List<string>> GetPublishedKeyIdsAsync(ServiceProvider provider)
-    {
-        var keyIds = new List<string>();
-        foreach (var store in provider.GetServices<IValidationKeysStore>())
-        {
-            keyIds.AddRange((await store.GetValidationKeysAsync(CancellationToken.None)).Select(key => key.Key.KeyId));
-        }
-        return keyIds;
-    }
+    private static List<string> GetPublishedKeyIds(ServiceProvider provider) =>
+        [.. provider.GetRequiredService<SigningKeySet>().Published.Select(key => key.KeyId)];
 
     private static GlobalSettings NoCertificateSettings()
     {
@@ -410,7 +402,7 @@ public class IdentityServerCertificateTests : IClassFixture<IdentityServerCertif
 
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddIdentityServer().AddIdentityServerCertificate(environment, globalSettings);
+        services.AddIdentityServerCertificate(environment, globalSettings);
         return services.BuildServiceProvider();
     }
 

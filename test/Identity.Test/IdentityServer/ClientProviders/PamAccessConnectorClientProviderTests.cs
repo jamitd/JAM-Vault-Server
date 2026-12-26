@@ -3,12 +3,11 @@ using Bit.Core.Auth.IdentityServer;
 using Bit.Core.SecretsManager.Entities;
 using Bit.Core.SecretsManager.Repositories;
 using Bit.Identity.IdentityServer.ClientProviders;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Pam.Entities;
 using Bit.Pam.Enums;
 using Bit.Pam.Models;
 using Bit.Pam.Repositories;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Models;
 using NSubstitute;
 using Xunit;
 

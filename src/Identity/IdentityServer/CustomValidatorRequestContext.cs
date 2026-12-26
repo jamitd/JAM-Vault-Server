@@ -3,7 +3,7 @@
 
 using Bit.Core.Auth.Entities;
 using Bit.Core.Entities;
-using Duende.IdentityServer.Validation;
+using Bit.Identity.IdentityServer.Protocol;
 
 namespace Bit.Identity.IdentityServer;
 

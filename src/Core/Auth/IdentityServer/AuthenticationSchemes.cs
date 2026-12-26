@@ -3,6 +3,11 @@
 public static class AuthenticationSchemes
 {
     /// <summary>
+    /// Cookie scheme that holds who signed in to the Identity app, until the client has its authorization code.
+    /// </summary>
+    public const string IdentityLoginCookie = "idsrv";
+
+    /// <summary>
     /// Cookie scheme that holds the Identity app's external login ticket.
     /// </summary>
     public const string IdentityExternalCookie = "bw.identity.external";

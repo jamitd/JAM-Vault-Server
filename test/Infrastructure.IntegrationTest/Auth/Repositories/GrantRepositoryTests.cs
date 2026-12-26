@@ -81,8 +81,7 @@ public class GrantRepositoryTests
 
     /// <summary>
     /// Saving a grant whose key already exists must update the stored row. This is the
-    /// refresh-token slide: IdentityServer stores refresh tokens with
-    /// <c>RefreshTokenUsage = ReUse</c>, so every refresh re-saves the grant under the same key
+    /// refresh-token slide: a refresh token is used again and again, so every refresh re-saves the grant under the same key
     /// with a reset creation time and a new expiration. A repository that drops that update
     /// freezes the row at issuance and forces clients into a full re-authentication once the
     /// original window lapses, no matter how active they are.
@@ -158,7 +157,7 @@ public class GrantRepositoryTests
     /// <summary>
     /// A null filter argument means "do not filter on this field", matching the Grant_Read
     /// stored procedure's <c>@param IS NULL OR column = @param</c> wildcard pattern and the
-    /// partial filters Duende's <c>PersistedGrantFilter</c> produces. The previous EF predicate
+    /// partial filters callers may pass. The previous EF predicate
     /// translated nulls to "the column must be NULL", which matched nothing for Bitwarden data
     /// (SubjectId/ClientId/Type are always populated) — this covers the null-client and
     /// null-session wildcards in a single arrange/act/assert so a regression on either fails loudly.

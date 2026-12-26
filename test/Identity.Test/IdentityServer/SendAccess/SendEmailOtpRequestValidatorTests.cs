@@ -3,11 +3,10 @@ using Bit.Core.Auth.Identity;
 using Bit.Core.Auth.Identity.TokenProviders;
 using Bit.Core.Services;
 using Bit.Core.Tools.Models.Data;
+using Bit.Identity.IdentityServer.Protocol;
 using Bit.Identity.IdentityServer.RequestValidators.SendAccess;
 using Bit.Test.Common.AutoFixture;
 using Bit.Test.Common.AutoFixture.Attributes;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Validation;
 using NSubstitute;
 using Xunit;
 

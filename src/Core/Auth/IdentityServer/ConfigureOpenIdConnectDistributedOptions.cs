@@ -1,7 +1,6 @@
 ﻿// FIXME: Update this file to be null safe and then delete the line below
 #nullable disable
 
-using Duende.IdentityServer.Configuration;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Caching.Distributed;
@@ -12,7 +11,7 @@ namespace Bit.Core.Auth.IdentityServer;
 
 public class ConfigureOpenIdConnectDistributedOptions : IPostConfigureOptions<CookieAuthenticationOptions>
 {
-    private readonly IdentityServerOptions _idsrv;
+    private readonly ExternalLoginCookieOptions _externalLoginCookie;
     private readonly IDistributedCache _distributedCache;
     private readonly IDataProtectionProvider _dataProtectionProvider;
 
@@ -20,9 +19,9 @@ public class ConfigureOpenIdConnectDistributedOptions : IPostConfigureOptions<Co
         [FromKeyedServices("persistent")]
         IDistributedCache distributedCache,
         IDataProtectionProvider dataProtectionProvider,
-        IdentityServerOptions idsrv)
+        IOptions<ExternalLoginCookieOptions> externalLoginCookie)
     {
-        _idsrv = idsrv;
+        _externalLoginCookie = externalLoginCookie.Value;
         _distributedCache = distributedCache;
         _dataProtectionProvider = dataProtectionProvider;
     }
@@ -40,7 +39,7 @@ public class ConfigureOpenIdConnectDistributedOptions : IPostConfigureOptions<Co
 
         options.Cookie.Name = name;
         options.Cookie.IsEssential = true;
-        options.Cookie.SameSite = _idsrv.Authentication.CookieSameSiteMode;
+        options.Cookie.SameSite = _externalLoginCookie.SameSite;
         options.TicketDataFormat = new DistributedCacheTicketDataFormatter(_distributedCache, _dataProtectionProvider, name);
         options.SessionStore = new DistributedCacheTicketStore(_distributedCache);
     }
