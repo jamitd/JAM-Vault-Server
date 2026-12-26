@@ -108,4 +108,9 @@ public static class Policies
     /// </example>
     /// </remarks>
     public const string AccessConnector = "AccessConnector";
+
+    /// <summary>
+    /// Policy to restrict access to the API endpoints for JAM's customer portal.
+    /// </summary>
+    public const string Partner = "Partner";
 }

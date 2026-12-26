@@ -3,6 +3,7 @@ using Bit.Core.Billing.AccountPlans.Entities;
 using Bit.Core.Billing.AccountPlans.Enums;
 using Bit.Core.Billing.AccountPlans.Models;
 using Bit.Core.Models.Data.Organizations.OrganizationUsers;
+using Bit.Core.Partner.Queries;
 using Bit.Core.Platform.AdminActivity;
 
 namespace Bit.Admin.Customers;
@@ -83,6 +84,9 @@ public class CustomerDetailsModel
     public int? Seats { get; init; }
     public IReadOnlyList<OrganizationUserUserDetails> Members { get; init; } = [];
     public IReadOnlyList<AdminActivity> History { get; init; } = [];
+
+    /// <summary>The customer portal keeps this business up to date, so nothing can be changed here.</summary>
+    public bool ManagedByPortal { get; init; }
     public required bool CanEdit { get; init; }
     public required DateTime Now { get; init; }
 
@@ -105,6 +109,7 @@ public record OverviewModel(
     CustomerCounts Counts,
     IReadOnlyList<Customer> EndingSoon,
     IReadOnlyList<Customer> Invited,
+    IReadOnlyList<PartnerWaitingDomain> WaitingDomains,
     IReadOnlyList<ActivityLineModel> Recent,
     bool CanSeeActivity,
     DateTime Now);

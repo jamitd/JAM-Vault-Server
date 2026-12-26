@@ -7,6 +7,7 @@ using Bit.Admin.Services;
 using Bit.Admin.Utilities;
 using Bit.Core.Billing.Extensions;
 using Bit.Core.Context;
+using Bit.Core.Partner;
 using Bit.Core.Settings;
 using Bit.Core.Utilities;
 using Bit.SharedWeb.Utilities;
@@ -101,6 +102,7 @@ public class Startup
         services.AddScoped<IActivityReader, ActivityReader>();
         services.AddDistributedCache(globalSettings);
         services.AddBillingOperations(Configuration);
+        services.AddPartnerServices(Configuration);
         services.AddPrivilegedControlsSeatAutoscaling();
         services.AddHttpClient();
         services.AddHttpClient(HomeController.ExternalHttpClientName).AddSsrfProtection();

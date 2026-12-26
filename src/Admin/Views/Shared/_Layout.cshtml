@@ -12,6 +12,7 @@
 @{
     var isSignedIn = TwoStepPolicy.IsSatisfiedBy(User);
     var canViewCustomers = AccessControlService.UserHasPermission(Permission.Customer_View);
+    var canConfirmPartnerDomains = AccessControlService.UserHasPermission(Permission.Tools_ConfirmPartnerDomains);
     var canViewActivity = AccessControlService.UserHasPermission(Permission.AdminActivity_View);
     var canChargeBraintree = AccessControlService.UserHasPermission(Permission.Tools_ChargeBrainTreeCustomer);
     var canCreateTransaction = AccessControlService.UserHasPermission(Permission.Tools_CreateEditTransaction);
@@ -57,6 +58,12 @@
                     {
                         <li active-controller="Customers,Users,Organizations">
                             <a asp-controller="Customers" asp-action="Index"><i class="fa fa-users"></i>Customers</a>
+                        </li>
+                    }
+                    @if (canConfirmPartnerDomains)
+                    {
+                        <li active-controller="PartnerDomains">
+                            <a asp-controller="PartnerDomains" asp-action="Index"><i class="fa fa-globe"></i>Customer domains</a>
                         </li>
                     }
                     @if (canViewActivity)

@@ -9,6 +9,7 @@ using Bit.Admin.Models;
 using Bit.Admin.Services;
 using Bit.Core.Billing.AccountPlans.Models;
 using Bit.Core.Billing.AccountPlans.Repositories;
+using Bit.Core.Partner.Queries;
 using Bit.Core.Settings;
 using Bitwarden.Server.Sdk.Environment;
 using Microsoft.AspNetCore.Authorization;
@@ -31,6 +32,7 @@ public class HomeController : Controller
     private readonly IBitwardenEnvironment _bitwardenEnvironment;
     private readonly ICustomerRepository _customerRepository;
     private readonly IActivityReader _activityReader;
+    private readonly IPartnerWaitingDomainsQuery _waitingDomainsQuery;
     private readonly IAccessControlService _accessControlService;
     private readonly TimeProvider _timeProvider;
 
@@ -42,6 +44,7 @@ public class HomeController : Controller
         IBitwardenEnvironment bitwardenEnvironment,
         ICustomerRepository customerRepository,
         IActivityReader activityReader,
+        IPartnerWaitingDomainsQuery waitingDomainsQuery,
         IAccessControlService accessControlService,
         TimeProvider timeProvider)
     {
@@ -52,6 +55,7 @@ public class HomeController : Controller
         _bitwardenEnvironment = bitwardenEnvironment;
         _customerRepository = customerRepository;
         _activityReader = activityReader;
+        _waitingDomainsQuery = waitingDomainsQuery;
         _accessControlService = accessControlService;
         _timeProvider = timeProvider;
     }
@@ -65,6 +69,9 @@ public class HomeController : Controller
             await _customerRepository.GetCountsAsync(now),
             await SearchAsync(CustomerFilter.EndingSoon, now),
             await SearchAsync(CustomerFilter.Invited, now),
+            _accessControlService.UserHasPermission(Permission.Tools_ConfirmPartnerDomains)
+                ? await _waitingDomainsQuery.GetAsync(null)
+                : [],
             canSeeActivity ? await _activityReader.ReadAsync(0, OverviewListLength) : [],
             canSeeActivity,
             now));

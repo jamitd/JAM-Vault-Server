@@ -209,6 +209,43 @@ public class CustomerPagesTests(AdminApplicationFactory factory) : IClassFixture
     }
 
     [Fact]
+    public async Task PortalBusiness_CanOnlyBeLookedAt()
+    {
+        var client = await factory.SignInAdminAsync();
+        var business = await factory.CreateBusinessWaitingForDomainAsync("Candle Maker", "candle.example");
+        var id = business.OrganizationId;
+        var page = $"/customers/organization/{id}";
+        await Get<IAccountPlanRepository>().CreateAsync(new AccountPlan
+        {
+            OrganizationId = id,
+            Type = AccountPlanType.Business,
+            ValidUntil = DateTime.UtcNow.AddYears(1),
+        });
+
+        Assert.Contains("candle.example is theirs", await GetPageAsync(client, "/"));
+        var html = await GetPageAsync(client, page);
+        Assert.Contains("managed in the customer portal", html);
+        Assert.DoesNotContain($"action=\"{page}", html);
+        Assert.DoesNotContain("Delete this account", await GetPageAsync(client, $"/organizations/view/{id}"));
+
+        string[] actions =
+        [
+            .. new[] { "plan", "discount", "remove-discount", "free-time", "suspend", "resume", "resend", "cancel",
+                "move-to-individual" }.Select(a => $"{page}/{a}"),
+            $"/organizations/delete/{id}", $"/organizations/deleteinitiation/{id}",
+            $"/organizations/resendownerinvite/{id}",
+        ];
+        foreach (var action in actions)
+        {
+            var response = await AdminApplicationFactory.PostFormAsync(client, "/customers/add", action, []);
+            Assert.Contains("Change this business in the customer portal.", await ReadAsync(response));
+        }
+
+        Assert.NotNull(await Get<IOrganizationRepository>().GetByIdAsync(id));
+        Assert.Empty(await Get<IAdminActivityRepository>().GetManyAsync(id, 0, 10));
+    }
+
+    [Fact]
     public async Task ListOverviewActivityAndSystem_Open()
     {
         var client = await factory.SignInAdminAsync();

@@ -51,4 +51,5 @@ public enum Permission
     Tools_ManageTaxRates,
     Tools_CreateEditTransaction,
     Tools_ManagePlanMigrationCohorts,
+    Tools_ConfirmPartnerDomains,
 }

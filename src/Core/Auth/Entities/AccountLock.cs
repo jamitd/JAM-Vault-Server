@@ -8,7 +8,7 @@ namespace Bit.Core.Auth.Entities;
 /// </summary>
 public class AccountLock : ITableObject<Guid>
 {
-    public const int DaysUntilDeletion = 30;
+    public const int DaysUntilDeletion = 90;
 
     public Guid Id { get; set; }
     public Guid UserId { get; set; }

@@ -1,12 +1,18 @@
 ﻿using System.Text.RegularExpressions;
 using System.Web;
 using Bit.Admin.Jobs;
+using Bit.Core.AdminConsole.Enums;
 using Bit.Core.AdminConsole.Enums.Provider;
+using Bit.Core.AdminConsole.Repositories;
 using Bit.Core.Billing.Enums;
 using Bit.Core.Billing.Pricing;
 using Bit.Core.Billing.Pricing.NoPaymentProcessor;
 using Bit.Core.Billing.Services;
+using Bit.Core.Enums;
+using Bit.Core.Partner.Entities;
+using Bit.Core.Partner.Repositories;
 using Bit.Core.Platform.Mail.Mailer;
+using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Utilities;
 using Bit.Infrastructure.EntityFramework.Repositories;
@@ -100,6 +106,8 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
     public HttpClient CreateClient() => _factory.CreateClient();
 
     public IServiceProvider Services => _factory.Services;
+
+    public HttpClient CreateClient(WebApplicationFactoryClientOptions options) => _factory.CreateClient(options);
 
     /// <summary>
     /// Signs in to the Admin portal with both steps and returns a client whose
@@ -218,7 +226,57 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
         return (provider.Id, organization.Id);
     }
 
-    private static string ExtractAntiforgeryToken(string html)
+    /// <summary>
+    /// Stores a business from the customer portal whose first owner waits for its domain to be confirmed.
+    /// </summary>
+    public async Task<PartnerBusiness> CreateBusinessWaitingForDomainAsync(string name, string domainName)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var organization = await scope.ServiceProvider.GetRequiredService<IOrganizationRepository>().CreateAsync(
+            new Bit.Core.AdminConsole.Entities.Organization
+            {
+                Name = name,
+                BillingEmail = $"owner@{domainName}",
+                Plan = "Enterprise (Annually)",
+                PlanType = PlanType.EnterpriseAnnually,
+                Status = OrganizationStatusType.Pending,
+                UsePolicies = true,
+                UseOrganizationDomains = true,
+            });
+        await scope.ServiceProvider.GetRequiredService<IOrganizationDomainRepository>().CreateAsync(
+            new Bit.Core.Entities.OrganizationDomain
+            {
+                OrganizationId = organization.Id,
+                DomainName = domainName,
+                Txt = "jv=test",
+            });
+        return await scope.ServiceProvider.GetRequiredService<IPartnerBusinessRepository>().CreateAsync(
+            new PartnerBusiness
+            {
+                ExternalId = $"biz_{Guid.NewGuid():N}",
+                OrganizationId = organization.Id,
+                Revision = 1,
+                Name = name,
+                FirstOwnerEmail = $"owner@{domainName}",
+            });
+    }
+
+    /// <returns>
+    /// Whether the domain is trusted, whether the policy that comes with it is on, and who at JAM confirmed it.
+    /// </returns>
+    public async Task<(bool Trusted, bool SingleOrganization, IReadOnlyList<string> ConfirmedBy)> GetDomainStateAsync(PartnerBusiness business)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var domains = await scope.ServiceProvider.GetRequiredService<IOrganizationDomainRepository>()
+            .GetDomainsByOrganizationIdAsync(business.OrganizationId);
+        var confirmations = await scope.ServiceProvider.GetRequiredService<IPartnerDomainConfirmationRepository>()
+            .GetManyByPartnerBusinessIdAsync(business.Id);
+        var policy = await scope.ServiceProvider.GetRequiredService<IPolicyRepository>()
+            .GetByOrganizationIdTypeAsync(business.OrganizationId, PolicyType.SingleOrg);
+        return (domains.Single().VerifiedDate.HasValue, policy?.Enabled == true, [.. confirmations.Select(c => c.ConfirmedBy)]);
+    }
+
+    public static string ExtractAntiforgeryToken(string html)
     {
         var match = Regex.Match(
             html,
