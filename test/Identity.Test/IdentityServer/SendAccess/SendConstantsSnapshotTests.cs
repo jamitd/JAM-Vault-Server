@@ -65,6 +65,6 @@ public class SendConstantsSnapshotTests
     public void OtpEmail_Constants_HaveCorrectValues()
     {
         // Assert
-        Assert.Equal("Your Bitwarden Send verification code is {0}", SendAccessConstants.OtpEmail.Subject);
+        Assert.Equal("Your JAM Vault Send verification code is {0}", SendAccessConstants.OtpEmail.Subject);
     }
 }

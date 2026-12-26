@@ -18,13 +18,13 @@
             line-height="24px"
             padding="10px 15px 15px 15px"
           >
-            Your Bitwarden Families subscription renews in 15 days. The price is
+            Your JAM Vault Families subscription renews in 15 days. The price is
             updating to {{ MonthlyRenewalPrice }}/month, billed annually.
           </mj-text>
           <mj-text font-size="16px" line-height="24px" padding="10px 15px">
             Questions? Contact
-            <a href="mailto:support@bitwarden.com" class="link"
-              >support@bitwarden.com</a
+            <a href="mailto:support@jamitd.co.uk" class="link"
+              >support@jamitd.co.uk</a
             >
           </mj-text>
         </mj-column>

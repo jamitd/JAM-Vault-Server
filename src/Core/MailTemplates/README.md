@@ -6,7 +6,7 @@ We use MJML to generate the HTML that our mail services use to send emails to us
 # File Types
 
 ## `*.html.hbs`
-These are the compiled HTML email templates that serve as the foundation for all HTML emails sent by the Bitwarden platform. They are generated from MJML source files and enhanced with Handlebars templating capabilities.
+These are the compiled HTML email templates that serve as the foundation for all HTML emails sent by the JAM Vault platform. They are generated from MJML source files and enhanced with Handlebars templating capabilities.
 
 ### Generation Process
 - **Source**: Built from `*.mjml` files in the `./mjml` directory.
@@ -79,37 +79,4 @@ This is a templating language we use to increase efficiency when creating email 
 
 # Managing email assets
 
-We host assets that are included in emails at `assets.bitwarden.com`, at the `/email/v1` path. This corresponds to a static file storage container that is managed by our SRE team.  For example: https://assets.bitwarden.com/email/v1/mail-github.png. This is the URL for all assets for emails sent from any environment.
-
-## Adding an asset
-
-The process for adding an asset uses the typical git workflow for submitting a pull request. You can use the steps below to add, remove, or edit assets being hosted in the repo.
-
-Clone the assets repo:
-```bash
-git clone git@github.com:bitwarden/assets.git
-```
-
-Create a new branch to make and stage the changes you need:
-```bash
-git checkout -b name-of-your-branch
-```
-
-Add and commit your changes:
-```bash
-git add path/to/your-asset.png
-git commit -m "commit message"
-```
-
-Push the changes to remote repo:
-```bash
-git push origin <branch>
-```
-
-Open a PR for review.
-
-Once the changes have been approved, you can merge the PR, which will build and deploy the `assets.bitwarden.com` Github Pages site. 
-
-> [!NOTE]
->
-> The changes following the merge may take some time to propagate.
+Images used in emails are stored in this repository, in [`assets/email/v1`](../../../assets/email/v1), and are published at `https://assets.jamitd.co.uk/email/v1/`. This is the URL for all assets for emails sent from any environment. See the [assets README](../../../assets/README.md).

@@ -13,7 +13,7 @@ public class Saml2Rsa15DeprecationMailView : BaseMailView
     // ReSharper disable once MemberCanBeMadeStatic.Global
 #pragma warning disable CA1822
     // Handlebars needs it to be an instance variable to work properly.
-    public string HelpPageUrl => "https://bitwarden.com/help/RSAES-PKCS1/";
+    public string HelpPageUrl => "https://jamitd.co.uk/help/RSAES-PKCS1/";
 #pragma warning restore CA1822
 }
 

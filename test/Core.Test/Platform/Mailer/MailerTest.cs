@@ -66,7 +66,7 @@ public class MailerTest
         await mailer.SendEmail(mail);
 
         Assert.NotNull(sentMessage);
-        Assert.Equal("Your Bitwarden subscription price is changing", sentMessage.Subject);
+        Assert.Equal("Your JAM Vault subscription price is changing", sentMessage.Subject);
         // Both templates resolve as embedded resources and the {{#each DiscountLines}} block renders.
         foreach (var body in new[] { sentMessage.HtmlContent, sentMessage.TextContent })
         {

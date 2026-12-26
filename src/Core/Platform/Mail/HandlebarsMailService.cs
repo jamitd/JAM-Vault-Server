@@ -195,7 +195,7 @@ public class HandlebarsMailService : IMailService
 
     public async Task SendTwoFactorEmailAsync(string email, string accountEmail, string token, string deviceIp, string deviceType, TwoFactorEmailPurpose purpose)
     {
-        var message = CreateDefaultMessage("Your Bitwarden Verification Code", email);
+        var message = CreateDefaultMessage("Your JAM Vault Verification Code", email);
         var requestDateTime = DateTime.UtcNow;
         var model = new TwoFactorEmailTokenViewModel
         {
@@ -391,10 +391,10 @@ public class HandlebarsMailService : IMailService
 
             var subject = model! switch
             {
-                { IsFreeOrg: true, OrgUserHasExistingUser: true } => "You have been invited to a Bitwarden vault",
-                { IsFreeOrg: true, OrgUserHasExistingUser: false } => "You have been invited to Bitwarden Password Manager",
-                { IsFreeOrg: false, OrgUserHasExistingUser: true } => $"{model.OrganizationName} invited you to their Bitwarden vault",
-                { IsFreeOrg: false, OrgUserHasExistingUser: false } => $"{model.OrganizationName} set up a Bitwarden account for you"
+                { IsFreeOrg: true, OrgUserHasExistingUser: true } => "You have been invited to a JAM Vault",
+                { IsFreeOrg: true, OrgUserHasExistingUser: false } => "You have been invited to JAM Vault Password Manager",
+                { IsFreeOrg: false, OrgUserHasExistingUser: true } => $"{model.OrganizationName} invited you to their JAM Vault",
+                { IsFreeOrg: false, OrgUserHasExistingUser: false } => $"{model.OrganizationName} set up a JAM Vault account for you"
             };
 
             var message = CreateDefaultMessage(subject, email);
@@ -445,7 +445,7 @@ public class HandlebarsMailService : IMailService
 
             var (subject, templateName) = reminderNumber switch
             {
-                1 => ($"Reminder: You're invited to join {orgInvitesInfo.OrganizationName} on Bitwarden",
+                1 => ($"Reminder: You're invited to join {orgInvitesInfo.OrganizationName} on JAM Vault",
                     "AdminConsole.OrganizationInvite.OrganizationInviteReminder1View"),
                 2 => ($"Don't miss out: Your {orgInvitesInfo.OrganizationName} invite is still waiting",
                     "AdminConsole.OrganizationInvite.OrganizationInviteReminder2View"),
@@ -519,7 +519,7 @@ public class HandlebarsMailService : IMailService
     [Obsolete("Use SendIndividualUserWelcomeEmailAsync instead")]
     public async Task SendWelcomeEmailAsync(User user)
     {
-        var message = CreateDefaultMessage("Welcome to Bitwarden!", user.Email);
+        var message = CreateDefaultMessage("Welcome to JAM Vault!", user.Email);
         var model = new BaseMailModel
         {
             WebVaultUrl = _globalSettings.BaseServiceUri.VaultWithHash,
@@ -533,7 +533,7 @@ public class HandlebarsMailService : IMailService
     // TODO: Move to IMailer implementation: PM-27852
     public async Task SendIndividualUserWelcomeEmailAsync(User user)
     {
-        var message = CreateDefaultMessage("Welcome to Bitwarden!", user.Email);
+        var message = CreateDefaultMessage("Welcome to JAM Vault!", user.Email);
         var model = new BaseMailModel
         {
             WebVaultUrl = _globalSettings.BaseServiceUri.VaultWithHash,
@@ -547,7 +547,7 @@ public class HandlebarsMailService : IMailService
     // TODO: Move to IMailer implementation: PM-27852
     public async Task SendOrganizationUserWelcomeEmailAsync(User user, string organizationName)
     {
-        var message = CreateDefaultMessage("Welcome to Bitwarden!", user.Email);
+        var message = CreateDefaultMessage("Welcome to JAM Vault!", user.Email);
         var model = new OrganizationWelcomeEmailViewModel
         {
             OrganizationName = CoreHelpers.SanitizeForEmail(organizationName),
@@ -562,7 +562,7 @@ public class HandlebarsMailService : IMailService
     // TODO: Move to IMailer implementation: PM-27852
     public async Task SendFreeOrgOrFamilyOrgUserWelcomeEmailAsync(User user, string familyOrganizationName)
     {
-        var message = CreateDefaultMessage("Welcome to Bitwarden!", user.Email);
+        var message = CreateDefaultMessage("Welcome to JAM Vault!", user.Email);
         var model = new OrganizationWelcomeEmailViewModel
         {
             OrganizationName = CoreHelpers.SanitizeForEmail(familyOrganizationName),
@@ -576,7 +576,7 @@ public class HandlebarsMailService : IMailService
 
     public async Task SendTrialInitiationEmailAsync(string userEmail)
     {
-        var message = CreateDefaultMessage("Welcome to Bitwarden; 3 steps to get started!", userEmail);
+        var message = CreateDefaultMessage("Welcome to JAM Vault; 3 steps to get started!", userEmail);
         var model = new BaseMailModel
         {
             WebVaultUrl = _globalSettings.BaseServiceUri.VaultWithHashAndSecretManagerProduct,
@@ -666,7 +666,7 @@ public class HandlebarsMailService : IMailService
         bool hasPaymentMethod = true,
         string? paymentMethodDescription = null)
     {
-        var message = CreateDefaultMessage("Your upcoming Bitwarden invoice", emails);
+        var message = CreateDefaultMessage("Your upcoming JAM Vault invoice", emails);
         var model = new InvoiceUpcomingViewModel
         {
             WebVaultUrl = _globalSettings.BaseServiceUri.VaultWithHash,
@@ -747,11 +747,11 @@ public class HandlebarsMailService : IMailService
         return;
 
         MailQueueMessage CreateMessage(string emailAddress, Organization org, string domainName) =>
-            new(CreateDefaultMessage($"Important update to your Bitwarden account", emailAddress),
+            new(CreateDefaultMessage($"Important update to your JAM Vault account", emailAddress),
                 "AdminConsole.DomainClaimedByOrganization",
                 new ClaimedDomainUserNotificationViewModel
                 {
-                    TitleFirst = $"Important update to your<br>Bitwarden account",
+                    TitleFirst = $"Important update to your<br>JAM Vault account",
                     OrganizationName = CoreHelpers.SanitizeForEmail(org.DisplayName()),
                     DomainName = domainName,
                     EmailDomain = emailAddress.Split('@').LastOrDefault() ?? "",
@@ -843,9 +843,9 @@ public class HandlebarsMailService : IMailService
     private static (string Subject, string TemplateName, string ButtonText) GetUpdatedInviteTemplateInfo(
         PlanType planType, bool userHasExistingUser, string organizationName)
     {
-        const string newUserSubject = "set up a Bitwarden account for you";
+        const string newUserSubject = "set up a JAM Vault account for you";
         const string newUserButton = "Finish account setup";
-        const string existingUserSubject = "invited you to their Bitwarden vault";
+        const string existingUserSubject = "invited you to their JAM Vault";
         const string existingUserButton = "Accept invitation";
 
         if (IsEnterpriseOrTeamsPlan(planType))
@@ -871,8 +871,8 @@ public class HandlebarsMailService : IMailService
         }
 
         return (userHasExistingUser
-                ? "You have been invited to a Bitwarden vault"
-                : "You have been invited to Bitwarden Password Manager",
+                ? "You have been invited to a JAM Vault"
+                : "You have been invited to JAM Vault Password Manager",
             "AdminConsole.OrganizationInvite.OrganizationInviteFreeView",
             existingUserButton);
     }
@@ -1531,7 +1531,7 @@ public class HandlebarsMailService : IMailService
 
     public async Task SendOTPEmailAsync(string email, string token)
     {
-        var message = CreateDefaultMessage("Your Bitwarden Verification Code", email);
+        var message = CreateDefaultMessage("Your JAM Vault Verification Code", email);
         var model = new UserVerificationEmailTokenViewModel
         {
             Token = token,

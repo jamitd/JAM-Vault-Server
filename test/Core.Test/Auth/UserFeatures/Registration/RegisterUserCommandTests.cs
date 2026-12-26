@@ -536,7 +536,7 @@ public class RegisterUserCommandTests
         // Act & Assert
         var exception = await Assert.ThrowsAsync<BadRequestException>(() =>
             sutProvider.Sut.RegisterUserViaOrganizationInviteToken(user, registerFinishData, orgInviteToken, orgUserId));
-        Assert.Equal("This email address is claimed by an organization using Bitwarden.", exception.Message);
+        Assert.Equal("This email address is claimed by an organization using JAM Vault.", exception.Message);
     }
 
     [Theory]
@@ -1373,7 +1373,7 @@ public class RegisterUserCommandTests
         // Act & Assert
         var exception = await Assert.ThrowsAsync<BadRequestException>(() =>
             sutProvider.Sut.RegisterUserViaEmailVerificationTokenAndOpenOrgInvite(user, registerFinishData, emailVerificationToken, openOrgInvite));
-        Assert.Equal("This email address is claimed by an organization using Bitwarden.", exception.Message);
+        Assert.Equal("This email address is claimed by an organization using JAM Vault.", exception.Message);
 
         await sutProvider.GetDependency<IPolicyQuery>()
             .DidNotReceiveWithAnyArgs()
@@ -2128,7 +2128,7 @@ public class RegisterUserCommandTests
         // Act & Assert
         var exception = await Assert.ThrowsAsync<BadRequestException>(() =>
             sutProvider.Sut.RegisterUserViaSalesAssistedToken(user, registerFinishData, salesAssistedToken));
-        Assert.Equal("This email address is claimed by an organization using Bitwarden.", exception.Message);
+        Assert.Equal("This email address is claimed by an organization using JAM Vault.", exception.Message);
 
         await sutProvider.GetDependency<ICreateUserCommand>()
             .DidNotReceive()
@@ -2154,7 +2154,7 @@ public class RegisterUserCommandTests
         // Act & Assert
         var exception = await Assert.ThrowsAsync<BadRequestException>(() =>
             sutProvider.Sut.RegisterUser(user));
-        Assert.Equal("This email address is claimed by an organization using Bitwarden.", exception.Message);
+        Assert.Equal("This email address is claimed by an organization using JAM Vault.", exception.Message);
 
         // Verify user creation was never attempted
         await sutProvider.GetDependency<ICreateUserCommand>()
@@ -2255,7 +2255,7 @@ public class RegisterUserCommandTests
         // Act & Assert
         var exception = await Assert.ThrowsAsync<BadRequestException>(() =>
             sutProvider.Sut.RegisterUserViaEmailVerificationToken(user, registerFinishData, emailVerificationToken));
-        Assert.Equal("This email address is claimed by an organization using Bitwarden.", exception.Message);
+        Assert.Equal("This email address is claimed by an organization using JAM Vault.", exception.Message);
     }
 
     [Theory]
@@ -2278,7 +2278,7 @@ public class RegisterUserCommandTests
         // Act & Assert
         var exception = await Assert.ThrowsAsync<BadRequestException>(() =>
             sutProvider.Sut.RegisterUserViaOrganizationSponsoredFreeFamilyPlanInviteToken(user, registerFinishData, orgSponsoredFreeFamilyPlanInviteToken));
-        Assert.Equal("This email address is claimed by an organization using Bitwarden.", exception.Message);
+        Assert.Equal("This email address is claimed by an organization using JAM Vault.", exception.Message);
     }
 
     [Theory]
@@ -2307,7 +2307,7 @@ public class RegisterUserCommandTests
         // Act & Assert
         var exception = await Assert.ThrowsAsync<BadRequestException>(() =>
             sutProvider.Sut.RegisterUserViaAcceptEmergencyAccessInviteToken(user, registerFinishData, acceptEmergencyAccessInviteToken, acceptEmergencyAccessId));
-        Assert.Equal("This email address is claimed by an organization using Bitwarden.", exception.Message);
+        Assert.Equal("This email address is claimed by an organization using JAM Vault.", exception.Message);
     }
 
     [Theory]
@@ -2351,7 +2351,7 @@ public class RegisterUserCommandTests
         // Act & Assert
         var exception = await Assert.ThrowsAsync<BadRequestException>(() =>
             sutProvider.Sut.RegisterUserViaProviderInviteToken(user, registerFinishData, base64EncodedProviderInvToken, providerUserId));
-        Assert.Equal("This email address is claimed by an organization using Bitwarden.", exception.Message);
+        Assert.Equal("This email address is claimed by an organization using JAM Vault.", exception.Message);
     }
 
     // -----------------------------------------------------------------------------------------------
@@ -2575,7 +2575,7 @@ public class RegisterUserCommandTests
         // Act & Assert
         var exception = await Assert.ThrowsAsync<BadRequestException>(() =>
             sutProvider.Sut.RegisterSSOAutoProvisionedUserAsync(user, organization));
-        Assert.Equal("This email address is claimed by an organization using Bitwarden.", exception.Message);
+        Assert.Equal("This email address is claimed by an organization using JAM Vault.", exception.Message);
     }
 
     [Theory, BitAutoData]

@@ -53,7 +53,7 @@ public class Saml2Rsa15DeprecationMailTests
         {
             Assert.Contains(_deprecationDate, content);
             Assert.Contains("RSAES-PKCS1 v1.5", content);
-            Assert.Contains("https://bitwarden.com/help/RSAES-PKCS1/", content);
+            Assert.Contains("https://jamitd.co.uk/help/RSAES-PKCS1/", content);
             Assert.DoesNotContain("{{", content);
         }
 

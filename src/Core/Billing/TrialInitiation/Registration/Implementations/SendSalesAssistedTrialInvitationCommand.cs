@@ -60,7 +60,7 @@ public class SendSalesAssistedTrialInvitationCommand(
         var existingUser = await userRepository.GetByEmailAsync(email);
         if (existingUser != null)
         {
-            throw new BadRequestException("A Bitwarden account already exists with this email address.");
+            throw new BadRequestException("A JAM Vault account already exists with this email address.");
         }
 
         var tokenable = tokenableFactory.CreateToken(email, name);

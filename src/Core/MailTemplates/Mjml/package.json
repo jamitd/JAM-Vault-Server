@@ -1,19 +1,19 @@
 {
   "name": "@bitwarden/mjml-emails",
   "version": "1.0.0",
-  "description": "Email templates for Bitwarden",
+  "description": "Email templates for JAM Vault",
   "private": true,
   "type": "commonjs",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bitwarden/server.git"
+    "url": "git+https://github.com/jamitd/JAM-Vault-Server.git"
   },
-  "author": "Bitwarden Inc. <hello@bitwarden.com> (https://bitwarden.com)",
+  "author": "JAM IT & Design (https://jamitd.co.uk)",
   "license": "SEE LICENSE IN LICENSE.txt",
   "bugs": {
-    "url": "https://github.com/bitwarden/server/issues"
+    "url": "https://github.com/jamitd/JAM-Vault-Server/issues"
   },
-  "homepage": "https://bitwarden.com",
+  "homepage": "https://jamitd.co.uk",
   "scripts": {
     "build": "node ./build.js",
     "build:hbs": "node ./build.js --hbs",

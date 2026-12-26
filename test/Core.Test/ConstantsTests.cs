@@ -4,21 +4,20 @@ namespace Bit.Core.Test;
 
 public class ConstantsTests
 {
-    [Theory]
-    [InlineData("bitwarden.com")]
-    [InlineData("bitwarden.eu")]
-    [InlineData("bitwarden-gov.com")]
-    public void BitwardenCloudDomains_ContainsAllProductionDomains(string domain)
+    [Fact]
+    public void BitwardenCloudDomains_OnlyContainsJamDomain()
     {
-        Assert.Contains(domain, Constants.BitwardenCloudDomains);
+        Assert.Equal(new[] { "jamitd.co.uk" }, Constants.BitwardenCloudDomains);
     }
 
-    [Theory]
-    [InlineData("https://bitwarden.com/sso-callback")]
-    [InlineData("https://bitwarden.eu/sso-callback")]
-    [InlineData("https://bitwarden-gov.com/sso-callback")]
-    public void BitwardenMobileSsoCallbackUris_ContainsAllRegionCallbacks(string uri)
+    /// <summary>
+    /// Sign-in codes are sent to these addresses, so none may belong to anyone but JAM IT &amp; Design.
+    /// </summary>
+    [Fact]
+    public void BitwardenMobileSsoCallbackUris_OnlyContainsJamCallbacks()
     {
-        Assert.Contains(uri, Constants.BitwardenMobileSsoCallbackUris);
+        Assert.Equal(
+            new[] { "jamvault://sso-callback", "https://vault.jamitd.co.uk/sso-callback" },
+            Constants.BitwardenMobileSsoCallbackUris);
     }
 }

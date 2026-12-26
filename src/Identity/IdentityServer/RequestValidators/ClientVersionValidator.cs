@@ -26,7 +26,7 @@ public class ClientVersionValidator(
     ICurrentContext currentContext)
     : IClientVersionValidator
 {
-    private const string _upgradeMessage = "Please update your app to continue using Bitwarden";
+    private const string _upgradeMessage = "Please update your app to continue using JAM Vault";
     private const string _noUserMessage = "No user found while trying to validate client version";
     private const string _versionHeaderMissing = "No client version header found, required to prevent encryption errors. Please confirm your client is supplying the header: \"Bitwarden-Client-Version\"";
 

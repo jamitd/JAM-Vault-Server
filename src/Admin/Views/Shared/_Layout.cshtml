@@ -37,15 +37,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex,nofollow" />
-    <title>@ViewData["Title"] - Bitwarden Admin Portal</title>
+    <title>@ViewData["Title"] - JAM Vault Admin Portal</title>
 
+    <link rel="icon" href="~/favicon.ico" asp-append-version="true" />
     <link rel="stylesheet" href="~/assets/site.css" asp-append-version="true" />
 </head>
 <body>
-    <nav class="navbar navbar-expand-md navbar-dark bg-dark mb-4">
+    <nav class="navbar navbar-expand-md navbar-dark bg-plum mb-4">
         <div class="container">
             <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                <i class="fa fa-lg fa-fw fa-shield"></i> Admin
+                <img src="~/images/logo-landscape-white-line.png" asp-append-version="true" alt="JAM IT &amp; Design"
+                     width="120" height="66" />
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse"
                     aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
@@ -147,7 +149,7 @@
                     @if (GlobalSettings.SelfHosted)
                     {
                         <li class="nav-item">
-                            <a class="nav-link" href="https://help.bitwarden.com/hosting/" target="_blank"
+                            <a class="nav-link" href="https://jamitd.co.uk/help/hosting/" target="_blank"
                                 rel="noreferrer">Docs</a>
                         </li>
                     }
@@ -172,7 +174,9 @@
 
     <footer class="container mb-4">
         <hr />
-        &copy; @DateTime.Now.Year, Bitwarden Inc.
+        &copy; @DateTime.Now.Year, JAM IT &amp; Design.
+        JAM Vault is open source software under the
+        <a href="https://github.com/jamitd/JAM-Vault-Server" target="_blank" rel="noreferrer">GNU AGPL v3.0: get the source code</a>.
     </footer>
 
     <script src="~/assets/site.js" asp-append-version="true"></script>
