@@ -8,7 +8,7 @@ using Bit.HttpExtensions;
 namespace Bit.Api.Tools.Models.Response;
 
 /// <summary>
-/// A response issued to a Bitwarden client in response to access operations.
+/// A response issued to a JAM Vault client in response to access operations.
 /// </summary>
 public class SendAccessResponseModel : ResponseModel
 {

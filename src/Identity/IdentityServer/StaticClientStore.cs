@@ -64,8 +64,8 @@ public class StaticClientStore
             },
             BitwardenClient.Desktop => config with
             {
-                RedirectUris = ["bitwarden://sso-callback", .. LocalhostPortUris()],
-                PostLogoutRedirectUris = ["bitwarden://logged-out"],
+                RedirectUris = ["jamvault://sso-callback", .. LocalhostPortUris()],
+                PostLogoutRedirectUris = ["jamvault://logged-out"],
             },
             BitwardenClient.DirectoryConnector => config with
             {
@@ -80,7 +80,7 @@ public class StaticClientStore
             BitwardenClient.Mobile => config with
             {
                 RedirectUris = [.. Constants.BitwardenMobileSsoCallbackUris],
-                PostLogoutRedirectUris = ["bitwarden://logged-out"],
+                PostLogoutRedirectUris = ["jamvault://logged-out"],
             },
             _ => config,
         };

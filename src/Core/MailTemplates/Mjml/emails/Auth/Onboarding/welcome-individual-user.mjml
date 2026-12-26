@@ -7,8 +7,8 @@
     <!-- Blue Header Section -->
     <mj-wrapper css-class="border-fix" padding="20px 20px 10px 20px">
       <mj-bw-hero
-        img-src="https://assets.bitwarden.com/email/v1/account-fill.png"
-        title="Welcome to Bitwarden!"
+        img-src="https://assets.jamitd.co.uk/email/v1/account-fill.png"
+        title="Welcome to JAM Vault!"
         sub-title="Let’s get you set up to autofill."
       />
     </mj-wrapper>
@@ -18,30 +18,30 @@
       <mj-section background-color="#fff" padding="15px 10px 10px 10px">
         <mj-column>
           <mj-text font-size="16px" line-height="24px" padding="10px 15px">
-            Follow these simple steps to get up and running with Bitwarden
+            Follow these simple steps to get up and running with JAM Vault
             Password Manager:
           </mj-text>
         </mj-column>
       </mj-section>
       <mj-bw-icon-row
-        icon-src="https://assets.bitwarden.com/email/v1/icon-browser-extension.png"
+        icon-src="https://assets.jamitd.co.uk/email/v1/icon-browser-extension.png"
         icon-alt="Browser Extension Icon"
         head-url-text="Get the browser extension"
-        head-url="https://bitwarden.com/download/"
-        text="With the Bitwarden extension, you can fill passwords with one click."
+        head-url="https://jamitd.co.uk/download/"
+        text="With the JAM Vault extension, you can fill passwords with one click."
       />
       <mj-bw-icon-row
-        icon-src="https://assets.bitwarden.com/email/v1/icon-install.png"
+        icon-src="https://assets.jamitd.co.uk/email/v1/icon-install.png"
         icon-alt="Install Icon"
         head-url-text="Add passwords to your vault"
-        head-url="https://bitwarden.com/help/import-data/"
-        text="Quickly transfer existing passwords to Bitwarden using the importer."
+        head-url="https://jamitd.co.uk/help/import-data/"
+        text="Quickly transfer existing passwords to JAM Vault using the importer."
       />
       <mj-bw-icon-row
-        icon-src="https://assets.bitwarden.com/email/v1/icon-devices.png"
+        icon-src="https://assets.jamitd.co.uk/email/v1/icon-devices.png"
         icon-alt="Devices Icon"
-        head-url-text="Download Bitwarden on all devices"
-        head-url="https://bitwarden.com/download/"
+        head-url-text="Download JAM Vault on all devices"
+        head-url="https://jamitd.co.uk/download/"
         text="Take your passwords with you anywhere."
       />
       <mj-section background-color="#fff" padding="0 20px 20px 20px">

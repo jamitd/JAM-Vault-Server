@@ -21,7 +21,7 @@ public class OrganizationUserInvitedViewModel : BaseTitleContactUsMailModel
         ExpiringToken expiringToken,
         GlobalSettings globalSettings)
     {
-        const string freeOrgTitle = "A Bitwarden member invited you to an organization. " +
+        const string freeOrgTitle = "A JAM Vault member invited you to an organization. " +
                                     "Join now to start securing your passwords!";
 
         var userHasExistingUser = orgInvitesInfo.OrgUserHasExistingUserDict[orgUser.Id];
@@ -33,7 +33,7 @@ public class OrganizationUserInvitedViewModel : BaseTitleContactUsMailModel
                 orgInvitesInfo.IsFreeOrg
                     ? string.Empty
                     : CoreHelpers.SanitizeForEmail(orgInvitesInfo.OrganizationName),
-            TitleThird = orgInvitesInfo.IsFreeOrg ? string.Empty : " on Bitwarden and start securing your passwords!",
+            TitleThird = orgInvitesInfo.IsFreeOrg ? string.Empty : " on JAM Vault and start securing your passwords!",
             OrganizationName = CoreHelpers.SanitizeForEmail(orgInvitesInfo.OrganizationName),
             Email = WebUtility.UrlEncode(orgUser.Email),
             OrganizationId = orgUser.OrganizationId.ToString(),

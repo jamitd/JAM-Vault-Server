@@ -25,19 +25,19 @@ class MjBwLearnMoreFooter extends BodyComponent {
   render() {
     return this.renderMJML(
       `
-      <mj-section border-radius="0px 0px 4px 4px" background-color="#F3F6F9">
+      <mj-section border-radius="0px 0px 4px 4px" background-color="#F6F1F5">
         <mj-column width="70%">
           <mj-text line-height="24px">
             <p style="font-size: 18px; line-height: 28px; font-weight: 500; margin-top: 0px;">
-              Learn more about Bitwarden
+              Learn more about JAM Vault
             </p>
             Find user guides, product documentation, and videos on the
-            <a href="https://bitwarden.com/help/" class="link"> Bitwarden Help Center</a>.
+            <a href="https://jamitd.co.uk/help/" class="link"> JAM Vault Help Center</a>.
           </mj-text>
         </mj-column>
         <mj-column width="30%">
           <mj-image
-            src="https://assets.bitwarden.com/email/v1/spot-community.png"
+            src="https://assets.jamitd.co.uk/email/v1/spot-community.png"
             css-class="mj-bw-learn-more-footer-responsive-img"
             width="94px"
           />

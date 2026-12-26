@@ -57,7 +57,7 @@ Create a class that inherits from `BaseMail<TView>`:
 ```csharp
 public class WelcomeEmail : BaseMail<WelcomeEmailView>
 {
-    public override string Subject => "Welcome to Bitwarden";
+    public override string Subject => "Welcome to JAM Vault";
 }
 ```
 
@@ -72,11 +72,11 @@ Create two template files as embedded resources next to your ViewModel.
 
 ```handlebars
 <h1>Welcome, {{ UserName }}!</h1>
-<p>Thank you for joining Bitwarden.</p>
+<p>Thank you for joining JAM Vault.</p>
 <p>
     <a href="{{ ActivationUrl }}">Activate your account</a>
 </p>
-<p><small>&copy; {{ CurrentYear }} Bitwarden Inc.</small></p>
+<p><small>&copy; {{ CurrentYear }} JAM IT & Design</small></p>
 ```
 
 **WelcomeEmailView.text.hbs** (plain text version):
@@ -84,11 +84,11 @@ Create two template files as embedded resources next to your ViewModel.
 ```handlebars
 Welcome, {{ UserName }}!
 
-Thank you for joining Bitwarden.
+Thank you for joining JAM Vault.
 
 Activate your account: {{ ActivationUrl }}
 
-� {{ CurrentYear }} Bitwarden Inc.
+� {{ CurrentYear }} JAM IT & Design
 ```
 
 **Important**: Template files must be configured as embedded resources in your `.csproj`:
@@ -192,7 +192,7 @@ All ViewModels inherit from `BaseMailView`, which provides:
 
 ```handlebars
 
-<footer>&copy; {{ CurrentYear }} Bitwarden Inc.</footer>
+<footer>&copy; {{ CurrentYear }} JAM IT & Design</footer>
 ```
 
 ### Template Naming Convention

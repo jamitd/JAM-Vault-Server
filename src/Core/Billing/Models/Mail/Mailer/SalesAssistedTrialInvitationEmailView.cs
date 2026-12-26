@@ -40,24 +40,24 @@ public class SalesAssistedTrialInvitationEmailView : BaseMailView
     public required int ExpiryDays { get; set; }
 
     public string HeroTitle => ProductTier == ProductTierType.Free
-    ? "You're invited to try Bitwarden"
+    ? "You're invited to try JAM Vault"
     : $"You're invited to start a <b>{TrialLength}-day<br/>free trial</b> of {ProductName}";
 
     public string ProductName => ProductTier switch
     {
-        ProductTierType.Free => "Bitwarden",
-        ProductTierType.Families => "Bitwarden Families",
-        ProductTierType.Teams => "Bitwarden Teams",
-        ProductTierType.Enterprise => "Bitwarden Enterprise",
+        ProductTierType.Free => "JAM Vault",
+        ProductTierType.Families => "JAM Vault Families",
+        ProductTierType.Teams => "JAM Vault Teams",
+        ProductTierType.Enterprise => "JAM Vault Enterprise",
         _ => throw new InvalidOperationException($"Unexpected ProductTierType: {ProductTier}")
     };
 
     public string SpotImageUrl => ProductTier switch
     {
-        ProductTierType.Free => "https://assets.bitwarden.com/email/v1/account-fill.png",
-        ProductTierType.Families => "https://assets.bitwarden.com/email/v1/spot-family-homes.png",
-        ProductTierType.Teams => "https://assets.bitwarden.com/email/v1/spot-enterprise.png",
-        ProductTierType.Enterprise => "https://assets.bitwarden.com/email/v1/spot-enterprise.png",
+        ProductTierType.Free => "https://assets.jamitd.co.uk/email/v1/account-fill.png",
+        ProductTierType.Families => "https://assets.jamitd.co.uk/email/v1/spot-family-homes.png",
+        ProductTierType.Teams => "https://assets.jamitd.co.uk/email/v1/spot-enterprise.png",
+        ProductTierType.Enterprise => "https://assets.jamitd.co.uk/email/v1/spot-enterprise.png",
         _ => throw new InvalidOperationException($"Unexpected ProductTierType: {ProductTier}")
     };
 
@@ -124,5 +124,5 @@ public class SalesAssistedTrialInvitationEmailView : BaseMailView
 
 public class SalesAssistedTrialInvitationEmail : BaseMail<SalesAssistedTrialInvitationEmailView>
 {
-    public override string Subject { get; set; } = "You're invited to try Bitwarden";
+    public override string Subject { get; set; } = "You're invited to try JAM Vault";
 }

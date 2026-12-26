@@ -20,7 +20,7 @@ public class SsoCookieVendorController(IGlobalSettings globalSettings, ILogger<S
     private const int _maxUriLength = 8192;
 
     /// <summary>
-    /// Reads SSO cookie (shards supported) and redirects to the bitwarden://
+    /// Reads SSO cookie (shards supported) and redirects to the jamvault://
     /// URI with cookie value(s).
     /// </summary>
     /// <returns>
@@ -79,7 +79,7 @@ public class SsoCookieVendorController(IGlobalSettings globalSettings, ILogger<S
             <html lang="en">
             <head><meta charset="utf-8"><title>Error</title></head>
             <body>
-                <p>Error code {statusCode}. Please return to the Bitwarden app and try again.</p>
+                <p>Error code {statusCode}. Please return to the JAM Vault app and try again.</p>
             </body>
             </html>
             """
@@ -134,6 +134,6 @@ public class SsoCookieVendorController(IGlobalSettings globalSettings, ILogger<S
         // event a user agent decides the URI is too long.
         queryParams.Add("d=1");
 
-        return $"bitwarden://sso-cookie-vendor?{string.Join("&", queryParams)}";
+        return $"jamvault://sso-cookie-vendor?{string.Join("&", queryParams)}";
     }
 }

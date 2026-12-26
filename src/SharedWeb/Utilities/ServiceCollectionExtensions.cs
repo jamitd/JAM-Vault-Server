@@ -779,7 +779,7 @@ public static class ServiceCollectionExtensions
         services.AddFido2(options =>
         {
             options.ServerDomain = new Uri(globalSettings.BaseServiceUri.Vault).Host;
-            options.ServerName = "Bitwarden";
+            options.ServerName = "JAM Vault";
             options.TimestampDriftTolerance = 300000;
 
             if (globalSettings.Fido2?.Origins?.Any() == true)

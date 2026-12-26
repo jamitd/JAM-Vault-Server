@@ -12,7 +12,7 @@ using static System.StringSplitOptions;
 namespace Bit.Api.Tools.Models.Request;
 
 /// <summary>
-/// A send request issued by a Bitwarden client
+/// A send request issued by a JAM Vault client
 /// </summary>
 public class SendRequestModel
 {
@@ -342,7 +342,7 @@ public class SendRequestModel
 }
 
 /// <summary>
-/// A send request issued by a Bitwarden client
+/// A send request issued by a JAM Vault client
 /// </summary>
 public class SendWithIdRequestModel : SendRequestModel
 {

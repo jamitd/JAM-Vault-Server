@@ -38,8 +38,8 @@ public class TrialInitiationVerifyEmail : RegisterVerifyEmail
 
     public string VerifyYourEmailTextCopy =>
         TrialLength > 0
-            ? "Verify your email address using the link below and start your free trial of Bitwarden."
-            : $"Verify your email address using the link below and start your {ProductTier.GetDisplayName()} Bitwarden plan.";
+            ? "Verify your email address using the link below and start your free trial of JAM Vault."
+            : $"Verify your email address using the link below and start your {ProductTier.GetDisplayName()} JAM Vault plan.";
 
     public ProductTierType ProductTier { get; set; }
 

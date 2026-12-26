@@ -79,7 +79,7 @@ public class ClientVersionLoginGateTests : IClassFixture<IdentityApplicationFact
         var errorBody = await Bit.Test.Common.Helpers.AssertHelper.AssertResponseTypeIs<JsonDocument>(context);
         var error = Bit.Test.Common.Helpers.AssertHelper.AssertJsonProperty(errorBody.RootElement, "ErrorModel", JsonValueKind.Object);
         var message = Bit.Test.Common.Helpers.AssertHelper.AssertJsonProperty(error, "Message", JsonValueKind.String).GetString();
-        Assert.Equal("Please update your app to continue using Bitwarden", message);
+        Assert.Equal("Please update your app to continue using JAM Vault", message);
     }
 
     [Theory, BitAutoData, RegisterFinishRequestModelCustomize]

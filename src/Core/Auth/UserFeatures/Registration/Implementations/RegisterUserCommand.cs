@@ -544,7 +544,7 @@ public class RegisterUserCommand : IRegisterUserCommand
                 "User registration blocked by domain claim policy. Domain: {Domain}, ExcludedOrgId: {ExcludedOrgId}",
                 emailDomain,
                 excludeOrganizationId);
-            throw new BadRequestException("This email address is claimed by an organization using Bitwarden.");
+            throw new BadRequestException("This email address is claimed by an organization using JAM Vault.");
         }
     }
 

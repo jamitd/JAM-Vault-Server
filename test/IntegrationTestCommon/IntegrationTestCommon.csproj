@@ -12,6 +12,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Core.Test\Billing\Mocks\**\*.cs"
+             Exclude="..\Core.Test\Billing\Mocks\**\*Tests.cs"
+             LinkBase="Billing\Mocks" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Identity\Identity.csproj" />
     <ProjectReference Include="..\..\util\Migrator\Migrator.csproj" />
     <ProjectReference Include="..\..\util\Seeder\Seeder.csproj" />

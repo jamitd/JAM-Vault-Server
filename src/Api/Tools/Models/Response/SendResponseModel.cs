@@ -8,7 +8,7 @@ using Bit.Core.Utilities;
 namespace Bit.Api.Tools.Models.Response;
 
 /// <summary>
-/// A response issued to a Bitwarden client in response to ownership operations.
+/// A response issued to a JAM Vault client in response to ownership operations.
 /// </summary>
 /// <seealso cref="SendAccessResponseModel" />
 public class SendResponseModel : HttpExtensions.ResponseModel

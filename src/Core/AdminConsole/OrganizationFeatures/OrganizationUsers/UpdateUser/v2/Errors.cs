@@ -32,7 +32,7 @@ public record EmailAlreadyInUseByAnotherMemberError()
 public record EmailTakenOutsideOrganizationError()
     : EmailValidationError("Email is already in use outside organization.", "email_taken_outside_organization");
 public record EmailClaimedByAnotherOrganizationError()
-    : EmailValidationError("This email domain is claimed by an organization using Bitwarden.", "email_claimed_by_another_organization");
+    : EmailValidationError("This email domain is claimed by an organization using JAM Vault.", "email_claimed_by_another_organization");
 public record EmailChangeFailedError(string Message)
     : EmailValidationError(Message, "email_change_failed");
 

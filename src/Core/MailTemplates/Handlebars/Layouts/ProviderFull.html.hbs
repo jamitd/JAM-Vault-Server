@@ -3,17 +3,17 @@
 <head>
     <meta name="viewport" content="width=device-width" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <title>Bitwarden</title>
+    <title>JAM Vault</title>
 </head>
 
 <body style="-webkit-font-smoothing: antialiased; -webkit-text-size-adjust: none; height: 100%; line-height: 25px; width: 100% !important; margin: 0;" bgcolor="#f6f6f6">
     <style type="text/css">
         ﻿ body {
             margin: 0;
-            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-family: "Century Gothic", "Helvetica Neue", Helvetica, Arial, sans-serif;
             box-sizing: border-box;
             font-size: 16px;
-            color: #333;
+            color: #272727;
             line-height: 25px;
             -webkit-font-smoothing: antialiased;
             -webkit-text-size-adjust: none;
@@ -21,10 +21,10 @@
 
         body * {
             margin: 0;
-            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-family: "Century Gothic", "Helvetica Neue", Helvetica, Arial, sans-serif;
             box-sizing: border-box;
             font-size: 16px;
-            color: #333;
+            color: #272727;
             line-height: 25px;
             -webkit-font-smoothing: antialiased;
             -webkit-text-size-adjust: none;
@@ -49,8 +49,8 @@
 
         /* Provider-specific styles */
         .provider-header {
-            background-color: #175DDC;
-            height: 84px;
+            background-color: #57194B;
+            height: 106px;
             border-top-left-radius: 4px;
             border-top-right-radius: 4px;
         }
@@ -130,14 +130,14 @@
             gradually introduced as we update templates.*/
         a.inline-link {
             font-weight: bold;
-            color: #175DDC;
+            color: #57194B;
             text-decoration: none;
         }
 
         br.line-break {
             margin: 0;
             box-sizing: border-box;
-            color: #333;
+            color: #272727;
             line-height: 25px;
             -webkit-font-smoothing: antialiased;
             -webkit-text-size-adjust: none;
@@ -154,10 +154,10 @@
                         <td></td> {{! Left column (center fix) }}
                         <td class="content" align="center" valign="top" width="660" style="padding-bottom: 20px;">
                             <!-- Blue Header with Logo -->
-                            <table class="provider-header" cellpadding="0" cellspacing="0" width="660" bgcolor="#175DDC" style="background-color: #175DDC; width: 660px; height: 84px; opacity: 1; border-top-left-radius: 4px; border-top-right-radius: 4px;">
+                            <table class="provider-header" cellpadding="0" cellspacing="0" width="660" bgcolor="#57194B" style="background-color: #57194B; width: 660px; height: 106px; opacity: 1; border-top-left-radius: 4px; border-top-right-radius: 4px;">
                                 <tr>
-                                    <td valign="top" style="height: 20.53px; width: 417px; padding-left: 32px; padding-top: 32px;">
-                                        <img src="https://assets.bitwarden.com/email/v1/logo-horizontal-white.png" alt="Bitwarden" style="display: block; opacity: 1; width: auto; height: 28px; max-width: 417px;" />
+                                    <td valign="middle" style="width: 417px; padding: 20px 32px;">
+                                        <img src="https://assets.jamitd.co.uk/email/v1/logo-landscape-white-line.png" alt="JAM IT &amp; Design" width="120" height="66" style="display: block; opacity: 1; width: 120px; height: 66px;" />
                                     </td>
                                 </tr>
                             </table>
@@ -165,7 +165,7 @@
                             <!-- Main Content Container -->
                             <table class="main provider-content" cellpadding="0" cellspacing="0" width="660" style="width: 660px; border-left: 1px solid #e9e9e9; border-right: 1px solid #e9e9e9; border-bottom: 1px solid #e9e9e9; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px;" bgcolor="white">
                                 <tr>
-                                    <td class="content-wrap" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; font-size: 16px; color: #333; line-height: 25px; margin: 0; -webkit-font-smoothing: antialiased; padding: 20px; -webkit-text-size-adjust: none;" valign="top">
+                                    <td class="content-wrap" style="font-family: 'Century Gothic', 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; font-size: 16px; color: #272727; line-height: 25px; margin: 0; -webkit-font-smoothing: antialiased; padding: 20px; -webkit-text-size-adjust: none;" valign="top">
 
                                         {{>@partial-block}}
 
@@ -174,29 +174,14 @@
                             </table>
                             <table class="footer" cellpadding="0" cellspacing="0" width="100%" style="margin: 0; width: 100%;">
                                 <tr>
-                                    <td class="aligncenter social-icons" align="center" style="margin: 0; padding: 15px 0 0 0;" valign="top">
-                                        <table cellpadding="0" cellspacing="0" style="margin: 0 auto;">
-                                            <tr>
-                                                <td style="margin: 0; padding: 0 10px;" valign="top"><a href="https://x.com/bitwarden" target="_blank"><img src="https://assets.bitwarden.com/email/v1/mail-x.png" alt="X" width="30" height="30" /></a></td>
-                                                <td style="margin: 0; padding: 0 10px;" valign="top"><a href="https://www.reddit.com/r/Bitwarden/" target="_blank"><img src="https://assets.bitwarden.com/email/v1/mail-reddit.png" alt="Reddit" width="30" height="30" /></a></td>
-                                                <td style="margin: 0; padding: 0 10px;" valign="top"><a href="https://community.bitwarden.com/" target="_blank"><img src="https://assets.bitwarden.com/email/v1/mail-discourse.png" alt="CommunityForums" width="30" height="30" /></a></td>
-                                                <td style="margin: 0; padding: 0 10px;" valign="top"><a href="https://github.com/bitwarden" target="_blank"><img src="https://assets.bitwarden.com/email/v1/mail-github.png" alt="GitHub" width="30" height="30" /></a></td>
-                                                <td style="margin: 0; padding: 0 10px;" valign="top"><a href="https://www.youtube.com/channel/UCId9a_jQqvJre0_dE2lE_Rw" target="_blank"><img src="https://assets.bitwarden.com/email/v1/mail-youtube.png" alt="Youtube" width="30" height="30" /></a></td>
-                                                <td style="margin: 0; padding: 0 10px;" valign="top"><a href="https://www.linkedin.com/company/bitwarden1/" target="_blank"><img src="https://assets.bitwarden.com/email/v1/mail-linkedin.png" alt="LinkedIn" width="30" height="30" /></a></td>
-                                                <td style="margin: 0; padding: 0 10px;" valign="top"><a href="https://www.facebook.com/bitwarden/" target="_blank"><img src="https://assets.bitwarden.com/email/v1/mail-facebook.png" alt="Facebook" width="30" height="30" /></a></td>
-                                            </tr>
-                                        </table>
+                                    <td class="content-block" style="font-family: 'Century Gothic', 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; font-size: 12px; font-weight: 400; color: #686868; line-height: 16px; letter-spacing: 0px; margin: 0; -webkit-font-smoothing: antialiased; padding: 15px 0 0 0; -webkit-text-size-adjust: none; text-align: center;" valign="top">
+                                        &copy; {{CurrentYear}} JAM IT &amp; Design
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="content-block" style="font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; font-size: 12px; font-weight: 400; color: #666666; line-height: 16px; letter-spacing: 0px; margin: 0; -webkit-font-smoothing: antialiased; padding: 15px 0 0 0; -webkit-text-size-adjust: none; text-align: center;" valign="top">
-                                        &copy; {{CurrentYear}} Bitwarden Inc. 1 N. Calle Cesar Chavez, Suite 102, Santa Barbara, CA, USA
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="content-block" style="font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; font-size: 12px; font-weight: 400; color: #999999; line-height: 16px; letter-spacing: 0px; margin: 0; -webkit-font-smoothing: antialiased; padding: 10px 0 0 0; -webkit-text-size-adjust: none; text-align: center;" valign="top">
-                                        Always confirm you are on an official Bitwarden domain before logging in:<br/>
-                                        <a href="#" style="color: #175DDC; text-decoration: none; font-weight: 700;">bitwarden.com</a> | <a href="#" style="color: #175DDC; text-decoration: none; font-weight: 700;">Learn why we include this</a>
+                                    <td class="content-block" style="font-family: 'Century Gothic', 'Helvetica Neue', Helvetica, Arial, sans-serif; box-sizing: border-box; font-size: 12px; font-weight: 400; color: #686868; line-height: 16px; letter-spacing: 0px; margin: 0; -webkit-font-smoothing: antialiased; padding: 10px 0 0 0; -webkit-text-size-adjust: none; text-align: center;" valign="top">
+                                        Always confirm you are on an official JAM Vault domain before logging in:<br/>
+                                        <a href="https://jamitd.co.uk/" style="color: #57194B; text-decoration: none; font-weight: 700;">jamitd.co.uk</a> | <a href="https://jamitd.co.uk/help/emails-from-jam-vault/" style="color: #57194B; text-decoration: none; font-weight: 700;">Learn why we include this</a>
                                     </td>
                                 </tr>
                             </table>
