@@ -1,5 +1,6 @@
 ﻿using System.Security.Cryptography;
 using System.Text.Json;
+using Bit.Core.AdminConsole.Utilities.v2;
 using Bit.Core.Partner.Entities;
 using Bit.Core.Partner.Models;
 using Bit.Core.Partner.Queries;
@@ -26,7 +27,9 @@ public class SyncPartnerBusinessesCommand(
     IPartnerEventRepository partnerEventRepository,
     IPartnerContextQuery partnerContextQuery,
     IPartnerBusinessDetailsQuery partnerBusinessDetailsQuery,
+    IPartnerManualApprovalRepository partnerManualApprovalRepository,
     IApplyPartnerMemberCommand applyPartnerMemberCommand,
+    IApprovePartnerRequestsCommand approvePartnerRequestsCommand,
     IInvitePartnerFirstOwnerCommand inviteFirstOwnerCommand,
     IPartnerMailService partnerMailService,
     PartnerBusinessLock partnerBusinessLock,
@@ -34,6 +37,8 @@ public class SyncPartnerBusinessesCommand(
     TimeProvider timeProvider,
     ILogger<SyncPartnerBusinessesCommand> logger) : ISyncPartnerBusinessesCommand
 {
+    private const string _approvedByJam = "JAM IT & Design";
+
     public async Task SyncAllAsync()
     {
         foreach (var business in await partnerBusinessRepository.GetManyAsync())
@@ -71,6 +76,7 @@ public class SyncPartnerBusinessesCommand(
         await inviteFirstOwnerCommand.InviteIfReadyAsync(business);
 
         var context = await partnerContextQuery.GetAsync(business);
+        await CarryOutManualApprovalsAsync(context, now);
         foreach (var member in context.Members)
         {
             try
@@ -85,6 +91,40 @@ public class SyncPartnerBusinessesCommand(
 
         await NotifyOwnersAsync(context);
         await QueueEventsAsync(context, now);
+    }
+
+    /// <summary>
+    /// The admin site is a separate process, which the lock does not cover, so this does what JAM staff approved there.
+    /// </summary>
+    private async Task CarryOutManualApprovalsAsync(PartnerContext context, DateTime now)
+    {
+        var approvals = await partnerManualApprovalRepository.GetManyByPartnerBusinessIdAsync(context.Business.Id);
+        foreach (var approval in approvals.Where(a => a.ProcessedDate is null))
+        {
+            try
+            {
+                approval.Problem = (await CarryOutAsync(context, approval, now))?.Message;
+                approval.ProcessedDate = now;
+                await partnerManualApprovalRepository.UpdateOutcomeAsync(approval);
+            }
+            catch (Exception exception)
+            {
+                // It is tried again the next time, and must not hold up the rest.
+                logger.LogError(exception, "Carrying out partner approval {ApprovalId} failed.", approval.Id);
+            }
+        }
+    }
+
+    private async Task<Error?> CarryOutAsync(PartnerContext context, PartnerManualApproval approval, DateTime now)
+    {
+        var request = PartnerRequest.GetAll(context, null)
+            .FirstOrDefault(r => r.Id == approval.RequestId && r.Version == approval.RequestVersion);
+        var expires = request?.Member is null
+            ? context.Business.PendingExpirationDate
+            : request.Member.PendingExpirationDate;
+        return request is null || expires <= now
+            ? new PartnerRequestChanged()
+            : (await approvePartnerRequestsCommand.ApproveAsync(context, [request], _approvedByJam)).Single().Error;
     }
 
     private async Task SyncAsync(PartnerContext context, PartnerMember member, DateTime now)

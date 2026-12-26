@@ -95,6 +95,7 @@ public static class DapperServiceCollectionExtensions
         services.AddSingleton<IPartnerBusinessRepository, PartnerBusinessRepository>();
         services.AddSingleton<IPartnerDomainConfirmationRepository, PartnerDomainConfirmationRepository>();
         services.AddSingleton<IPartnerEventRepository, PartnerEventRepository>();
+        services.AddSingleton<IPartnerManualApprovalRepository, PartnerManualApprovalRepository>();
         services.AddSingleton<IPartnerMemberRepository, PartnerMemberRepository>();
         services.AddSingleton<IPartnerSharedVaultRepository, PartnerSharedVaultRepository>();
         services.AddSingleton<IOrganizationInstallationRepository, OrganizationInstallationRepository>();

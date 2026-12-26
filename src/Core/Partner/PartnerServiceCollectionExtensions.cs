@@ -40,6 +40,9 @@ public static class PartnerServiceCollectionExtensions
         services.TryAddScoped<ISavePartnerBusinessCommand, SavePartnerBusinessCommand>();
         services.TryAddScoped<IPartnerApprovalCode, PartnerApprovalCode>();
         services.TryAddScoped<IPartnerRequestsQuery, PartnerRequestsQuery>();
+        services.TryAddScoped<IApprovePartnerRequestsCommand, ApprovePartnerRequestsCommand>();
+        services.TryAddScoped<IPartnerWaitingRequestsQuery, PartnerWaitingRequestsQuery>();
+        services.TryAddScoped<IApprovePartnerRequestByHandCommand, ApprovePartnerRequestByHandCommand>();
         services.TryAddScoped<IAnswerPartnerRequestsCommand, AnswerPartnerRequestsCommand>();
         services.TryAddScoped<IShowPartnerSharedVaultCommand, ShowPartnerSharedVaultCommand>();
         services.TryAddScoped<IChangePartnerWorkEmailCommand, ChangePartnerWorkEmailCommand>();

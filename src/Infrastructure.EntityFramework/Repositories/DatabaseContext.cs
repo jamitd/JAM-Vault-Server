@@ -36,6 +36,7 @@ public class DatabaseContext : DbContext
     public DbSet<PartnerBusiness> PartnerBusinesses { get; set; }
     public DbSet<PartnerDomainConfirmation> PartnerDomainConfirmations { get; set; }
     public DbSet<PartnerEvent> PartnerEvents { get; set; }
+    public DbSet<PartnerManualApproval> PartnerManualApprovals { get; set; }
     public DbSet<PartnerMember> PartnerMembers { get; set; }
     public DbSet<PartnerSharedVault> PartnerSharedVaults { get; set; }
     public DbSet<AccessPolicy> AccessPolicies { get; set; }

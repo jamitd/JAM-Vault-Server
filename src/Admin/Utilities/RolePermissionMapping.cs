@@ -52,6 +52,7 @@ public static class RolePermissionMapping
                 Permission.Tools_ChargeBrainTreeCustomer,
                 Permission.Tools_PromoteAdmin,
                 Permission.Tools_ConfirmPartnerDomains,
+                Permission.Tools_ApprovePartnerRequests,
                 Permission.Tools_PromoteProviderServiceUser,
                 Permission.Tools_GenerateLicenseFile,
                 Permission.Tools_ManageTaxRates,
@@ -111,6 +112,7 @@ public static class RolePermissionMapping
                 Permission.Tools_CreateEditTransaction,
                 Permission.Tools_ManagePlanMigrationCohorts,
                 Permission.Tools_ConfirmPartnerDomains,
+                Permission.Tools_ApprovePartnerRequests,
                 Permission.Org_InitiateSalesAssistedTrial,
                 Permission.Org_ExtendTrial
             }

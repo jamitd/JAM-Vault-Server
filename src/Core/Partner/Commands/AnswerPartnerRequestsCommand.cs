@@ -2,14 +2,10 @@
 using Bit.Core.AdminConsole.Utilities.v2.Results;
 using Bit.Core.Auth.Enums;
 using Bit.Core.Entities;
-using Bit.Core.Enums;
 using Bit.Core.Partner.Entities;
-using Bit.Core.Partner.Enums;
 using Bit.Core.Partner.Models;
 using Bit.Core.Partner.Queries;
 using Bit.Core.Partner.Repositories;
-using Bit.Core.Partner.Services;
-using Bit.Core.Repositories;
 
 namespace Bit.Core.Partner.Commands;
 
@@ -34,12 +30,9 @@ public interface IAnswerPartnerRequestsCommand
 public class AnswerPartnerRequestsCommand(
     IPartnerBusinessRepository partnerBusinessRepository,
     IPartnerMemberRepository partnerMemberRepository,
-    IOrganizationDomainRepository organizationDomainRepository,
     IPartnerContextQuery partnerContextQuery,
     IPartnerApprovalCode partnerApprovalCode,
-    IApplyPartnerBusinessCommand applyPartnerBusinessCommand,
-    IApplyPartnerMemberCommand applyPartnerMemberCommand,
-    IPartnerMailService partnerMailService,
+    IApprovePartnerRequestsCommand approvePartnerRequestsCommand,
     PartnerBusinessLock partnerBusinessLock,
     TimeProvider timeProvider) : IAnswerPartnerRequestsCommand
 {
@@ -50,33 +43,7 @@ public class AnswerPartnerRequestsCommand(
             // One user's codes are checked one at a time, whichever business they are for.
             using var _ = await partnerBusinessLock.AcquireAsync($"user:{user.Id}");
             return await partnerApprovalCode.CheckAsync(user, provider, code);
-        }, async (context, requests) =>
-        {
-            var approved = new List<string>();
-            var results = new List<PartnerRequestResult>();
-            foreach (var request in requests)
-            {
-                IReadOnlyList<string> description = request.Member is null
-                    ? PartnerRequestText.Describe(context.Business)
-                    : PartnerRequestText.Describe(context, request.Member);
-                var error = request.Member is null
-                    ? await ApproveBusinessAsync(context)
-                    : await ApproveMemberAsync(context, request.Member);
-                results.Add(new PartnerRequestResult(request.Id, error));
-                if (error is null)
-                {
-                    approved.AddRange(description);
-                }
-            }
-
-            if (approved.Count > 0)
-            {
-                await partnerMailService.SendApprovedAsync(
-                    context.GetOwnerEmails(), context.Business, user.Email, approved);
-            }
-
-            return results;
-        });
+        }, (context, requests) => approvePartnerRequestsCommand.ApproveAsync(context, requests, user.Email));
 
     public Task<CommandResult<IReadOnlyList<PartnerRequestResult>>> RefuseAsync(
         Guid organizationId, User user, IReadOnlyList<PartnerRequestAnswer> answers) =>
@@ -150,84 +117,6 @@ public class AnswerPartnerRequestsCommand(
 
         results.AddRange(await answerAsync(context, accepted));
         return results;
-    }
-
-    private async Task<Error?> ApproveBusinessAsync(PartnerContext context)
-    {
-        var business = context.Business;
-        var domains = business.GetPendingDomains();
-        foreach (var domain in domains)
-        {
-            var claimedBy = await organizationDomainRepository.GetClaimedDomainsByDomainNameAsync(domain);
-            if (claimedBy.Any(d => d.OrganizationId != business.OrganizationId))
-            {
-                return new PartnerDomainInUse();
-            }
-        }
-
-        if (business.PendingClose)
-        {
-            business.SetStatus(PartnerBusinessStatus.Closed, timeProvider.GetUtcNow().UtcDateTime);
-        }
-
-        business.SetEmailDomains([.. business.GetEmailDomains(), .. domains]);
-        business.ClearPending();
-        await applyPartnerBusinessCommand.ApplyAsync(business);
-        await SaveAsync(business);
-        return null;
-    }
-
-    private async Task<Error?> ApproveMemberAsync(PartnerContext context, PartnerMember member)
-    {
-        var organizationUser = context.GetOrganizationUser(member);
-        var change = member.PendingChange;
-        var role = member.PendingRole;
-        var email = member.PendingEmail;
-        var leavesAt = member.PendingLeavesAt;
-
-        var losesOwner = change is PartnerPendingChange.Left or PartnerPendingChange.WorkVaultOff ||
-            role is not null and not OrganizationUserType.Owner;
-        if (losesOwner &&
-            organizationUser is { Type: OrganizationUserType.Owner, Status: not OrganizationUserStatusType.Revoked } &&
-            !context.HasOtherConfirmedOwner(organizationUser.Id))
-        {
-            return new PartnerLastOwner();
-        }
-
-        member.ClearPending();
-        switch (change)
-        {
-            case PartnerPendingChange.Left:
-                member.Status = PartnerMemberStatus.Left;
-                member.LeavesAt = leavesAt;
-                break;
-            case PartnerPendingChange.WorkVaultOff:
-                member.WorkVault = false;
-                break;
-            case PartnerPendingChange.Join:
-                member.Role = role ?? member.Role;
-                member.RoleApproved = true;
-                break;
-            default:
-                if (role is { } newRole)
-                {
-                    await applyPartnerMemberCommand.SetRoleAsync(context, member, newRole);
-                    member.RoleApproved = PartnerMember.IsPrivileged(newRole);
-                }
-
-                if (email is not null)
-                {
-                    await applyPartnerMemberCommand.ChangeEmailAsync(context, member, email);
-                }
-
-                break;
-        }
-
-        // The answer is saved first, so that the background job finishes the work if something fails here.
-        await SaveAsync(member);
-        var error = await applyPartnerMemberCommand.ApplyAsync(context, member);
-        await SaveAsync(member);
-        return error;
     }
 
     private Task SaveAsync(PartnerBusiness business)

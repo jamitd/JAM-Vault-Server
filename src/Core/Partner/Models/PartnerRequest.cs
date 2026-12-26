@@ -18,7 +18,8 @@ public record PartnerRequest(string Id, string Version, PartnerMember? Member, b
 {
     public const string BusinessId = "business";
 
-    public static IReadOnlyList<PartnerRequest> GetAll(PartnerContext context, User viewer)
+    /// <param name="viewer">Null for JAM staff, who are not part of the business.</param>
+    public static IReadOnlyList<PartnerRequest> GetAll(PartnerContext context, User? viewer)
     {
         var business = context.Business;
         var requests = new List<PartnerRequest>();
@@ -48,7 +49,8 @@ public record PartnerRequest(string Id, string Version, PartnerMember? Member, b
                     m.PendingRequestedDate,
                 }),
                 m,
-                context.GetOrganizationUser(m)?.UserId == viewer.Id || PartnerContext.IsSame(m.Email, viewer.Email))));
+                viewer is not null && (context.GetOrganizationUser(m)?.UserId == viewer.Id ||
+                    PartnerContext.IsSame(m.Email, viewer.Email)))));
         return requests;
     }
 
