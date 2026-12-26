@@ -5,10 +5,6 @@ using Bit.Api.IntegrationTest.Factories;
 using Bit.Api.IntegrationTest.Helpers;
 using Bit.Api.Models.Response;
 using Bit.Core.AdminConsole.Entities;
-using Bit.Core.AdminConsole.Entities.Provider;
-using Bit.Core.AdminConsole.Enums.Provider;
-using Bit.Core.AdminConsole.Providers.Interfaces;
-using Bit.Core.AdminConsole.Repositories;
 using Bit.Core.Billing.Enums;
 using Bit.Core.Enums;
 using Bit.Core.Models.Data;
@@ -284,55 +280,5 @@ public class OrganizationUserControllerBulkRevokeTests : IClassFixture<ApiApplic
         var httpResponse = await _client.PutAsJsonAsync($"organizations/{invalidOrgId}/users/revoke", request);
 
         Assert.Equal(HttpStatusCode.Forbidden, httpResponse.StatusCode);
-    }
-
-    [Fact]
-    public async Task BulkRevoke_ProviderRevokesOwner_ReturnsOk()
-    {
-        var providerEmail = $"provider-user{Guid.NewGuid()}@example.com";
-
-        // create user for provider
-        await _factory.LoginWithNewAccount(providerEmail);
-
-        // create provider and provider user
-        await _factory.GetService<ICreateProviderCommand>()
-            .CreateBusinessUnitAsync(
-                new Provider
-                {
-                    Name = "provider",
-                    Type = ProviderType.BusinessUnit
-                },
-                providerEmail,
-                PlanType.EnterpriseAnnually2023,
-                10);
-
-        await _loginHelper.LoginAsync(providerEmail);
-
-        var providerUserUser = await _factory.GetService<IUserRepository>().GetByEmailAsync(providerEmail);
-
-        var providerUserCollection = await _factory.GetService<IProviderUserRepository>()
-            .GetManyByUserAsync(providerUserUser!.Id);
-
-        var providerUser = providerUserCollection.First();
-
-        await _factory.GetService<IProviderOrganizationRepository>().CreateAsync(new ProviderOrganization
-        {
-            ProviderId = providerUser.ProviderId,
-            OrganizationId = _organization.Id,
-            Key = null,
-            Settings = null
-        });
-
-        var (_, ownerOrgUser) = await OrganizationTestHelpers.CreateNewUserWithAccountAsync(_factory,
-            _organization.Id, OrganizationUserType.Owner);
-
-        var request = new OrganizationUserBulkRequestModel
-        {
-            Ids = [ownerOrgUser.Id]
-        };
-
-        var httpResponse = await _client.PutAsJsonAsync($"organizations/{_organization.Id}/users/revoke", request);
-
-        Assert.Equal(HttpStatusCode.OK, httpResponse.StatusCode);
     }
 }

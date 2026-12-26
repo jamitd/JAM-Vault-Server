@@ -65,11 +65,6 @@ internal sealed record AppHostSettings
     internal required ContainerSettings Redis { get; init; }
 
     /// <summary>
-    /// The SimpleSAMLphp identity provider container.
-    /// </summary>
-    internal required ContainerSettings Idp { get; init; }
-
-    /// <summary>
     /// The web vault npm watch build.
     /// </summary>
     internal required WebFrontendSettings WebFrontend { get; init; }

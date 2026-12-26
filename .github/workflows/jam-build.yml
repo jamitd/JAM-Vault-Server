@@ -1,0 +1,145 @@
+name: JAM Vault build
+
+# Builds the open source server into container images. Images are only published when the workflow is started by hand
+# on main with "Publish images" ticked. It uses no secrets apart from the token GitHub provides.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "main"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish images to the GitHub container registry"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  _REGISTRY: ghcr.io
+
+jobs:
+  check-source:
+    name: Check source is open source only
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check source
+        run: ./dev/check_open_source.sh
+
+  build:
+    name: Build image
+    runs-on: ubuntu-24.04
+    needs: check-source
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: Admin
+            path: src
+          - project: Api
+            path: src
+          - project: Attachments
+            path: util
+          - project: Billing
+            path: src
+          - project: Events
+            path: src
+          - project: EventsProcessor
+            path: src
+          - project: Icons
+            path: src
+          - project: Identity
+            path: src
+          - project: MsSql
+            path: util
+          - project: MsSqlMigratorUtility
+            path: util
+          - project: Nginx
+            path: util
+          - project: Notifications
+            path: src
+          - project: Setup
+            path: util
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set image name
+        id: image
+        env:
+          PROJECT: ${{ matrix.project }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          name="${_REGISTRY}/${OWNER,,}/jam-vault-${PROJECT,,}"
+          version=$(grep -oPm1 '<Version>\K[^<]+' Directory.Build.props)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.path }}/${{ matrix.project }}/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: |
+            ${{ steps.image.outputs.name }}:${{ steps.image.outputs.version }}
+            ${{ steps.image.outputs.name }}:${{ github.sha }}
+          # The AGPL asks for the source of what is running, so every image names the exact commit it came from.
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.image.outputs.version }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+
+      - name: Check image is open source only
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}:${{ github.sha }}
+        run: |
+          container=$(docker create "$IMAGE")
+          mkdir image-files
+          # These hold the published service. Images without one only add scripts to a public base image.
+          for directory in /app /bitwarden_server; do
+            docker cp "$container:$directory" image-files 2>/dev/null || true
+          done
+          if [[ -n "$(ls -A image-files)" ]]; then
+            ./dev/check_open_source.sh image-files
+          else
+            echo "No published .NET service in this image."
+          fi
+          docker rm "$container"
+
+      - name: Log in to the container registry
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' }}
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ${{ env._REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish image
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' }}
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+        run: docker push --all-tags "$IMAGE"

@@ -36,9 +36,7 @@ internal static class MonolithServiceCatalog
             MonolithService.EventsProcessor => ("eventsProcessor", false, true),
             MonolithService.Icons => ("icons", false, false),
             MonolithService.Identity => ("identity", true, false),
-            MonolithService.Notifications => ("notifications", false, true),
-            MonolithService.Scim => ("scim", false, false),
-            MonolithService.Sso => ("sso", true, false)
+            MonolithService.Notifications => ("notifications", false, true)
         };
     }
 }

@@ -100,9 +100,6 @@ public class Configuration
     [Description("Enable Key Connector (https://bitwarden.com/help/article/deploy-key-connector)")]
     public bool EnableKeyConnector { get; set; } = false;
 
-    [Description("Enable SCIM")]
-    public bool EnableScim { get; set; } = false;
-
     [Description("Enable Built-In MSSQL Container Generation")]
     public bool EnableBuiltInMsSql { get; set; } = true;
 

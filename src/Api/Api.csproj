@@ -32,16 +32,6 @@
     <ProjectReference Include="..\Libraries\Subscriptions.Organization\Subscriptions.Organization.csproj" />
   </ItemGroup>
 
-  <Choose>
-    <When Condition="!$(DefineConstants.Contains('OSS'))">
-      <ItemGroup>
-        <ProjectReference Include="..\..\bitwarden_license\src\Commercial.Core\Commercial.Core.csproj" />
-        <ProjectReference Include="..\..\bitwarden_license\src\Commercial.Infrastructure.EntityFramework\Commercial.Infrastructure.EntityFramework.csproj" />
-        <ProjectReference Include="..\..\bitwarden_license\src\Services\Pam\Pam.csproj" />
-      </ItemGroup>
-    </When>
-  </Choose>
-
   <ItemGroup>
     <PackageReference Include="AspNetCore.HealthChecks.SqlServer" Version="[9.0.0]" />
     <PackageReference Include="AspNetCore.HealthChecks.Uris" Version="[9.0.0]" />
