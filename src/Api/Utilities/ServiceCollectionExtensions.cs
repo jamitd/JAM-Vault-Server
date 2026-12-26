@@ -30,7 +30,7 @@ public static class ServiceCollectionExtensions
                 Version = "latest",
                 Contact = new OpenApiContact
                 {
-                    Name = "JAM Vault Support",
+                    Name = "JAM IT & Design Support",
                     Url = new Uri("https://jamitd.co.uk"),
                     Email = "support@jamitd.co.uk"
                 },
