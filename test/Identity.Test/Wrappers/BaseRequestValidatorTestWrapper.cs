@@ -69,7 +69,8 @@ IBaseRequestValidatorTestWrapper
         IUserAccountKeysQuery userAccountKeysQuery,
         IClientVersionValidator clientVersionValidator,
         IUpdateDeviceLastActivityCommand updateDeviceLastActivityCommand,
-        IIssueTwoFactorRememberTokenCommand issueTwoFactorRememberTokenCommand) :
+        IIssueTwoFactorRememberTokenCommand issueTwoFactorRememberTokenCommand,
+        IAccountLockRepository accountLockRepository) :
          base(
             userManager,
             userService,
@@ -90,7 +91,8 @@ IBaseRequestValidatorTestWrapper
             userAccountKeysQuery,
             clientVersionValidator,
             updateDeviceLastActivityCommand,
-            issueTwoFactorRememberTokenCommand)
+            issueTwoFactorRememberTokenCommand,
+            accountLockRepository)
     {
     }
 

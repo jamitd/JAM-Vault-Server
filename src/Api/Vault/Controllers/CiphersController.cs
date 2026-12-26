@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Text.Json;
 using Azure.Messaging.EventGrid;
 using Bit.Api.Auth.Models.Request.Accounts;
+using Bit.Api.Billing.Attributes;
 using Bit.Api.Models.Response;
 using Bit.Api.Utilities;
 using Bit.Api.Vault.Models.Request;
@@ -40,6 +41,7 @@ namespace Bit.Api.Vault.Controllers;
 
 [Route("ciphers")]
 [Authorize("Application")]
+[RequiresWritableVault(ResolveCiphers = true)]
 public class CiphersController : Controller
 {
     private static readonly Version _fido2KeyCipherMinimumVersion = new Version(Constants.Fido2KeyCipherMinimumVersion);
@@ -1570,6 +1572,7 @@ public class CiphersController : Controller
     }
 
     [HttpPost("purge")]
+    [AllowWhenViewOnly]
     public async Task PostPurge([FromBody] SecretVerificationRequestModel model, Guid? organizationId = null)
     {
         var user = await _userService.GetUserByPrincipalAsync(User);

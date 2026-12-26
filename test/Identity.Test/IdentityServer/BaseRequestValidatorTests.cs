@@ -61,6 +61,7 @@ public class BaseRequestValidatorTests
     private readonly IClientVersionValidator _clientVersionValidator;
     private readonly IUpdateDeviceLastActivityCommand _updateDeviceLastActivityCommand;
     private readonly IIssueTwoFactorRememberTokenCommand _issueTwoFactorRememberTokenCommand;
+    private readonly IAccountLockRepository _accountLockRepository;
 
     private readonly BaseRequestValidatorTestWrapper _sut;
 
@@ -86,6 +87,7 @@ public class BaseRequestValidatorTests
         _clientVersionValidator = Substitute.For<IClientVersionValidator>();
         _updateDeviceLastActivityCommand = Substitute.For<IUpdateDeviceLastActivityCommand>();
         _issueTwoFactorRememberTokenCommand = Substitute.For<IIssueTwoFactorRememberTokenCommand>();
+        _accountLockRepository = Substitute.For<IAccountLockRepository>();
 
         _sut = new BaseRequestValidatorTestWrapper(
             _userManager,
@@ -107,7 +109,8 @@ public class BaseRequestValidatorTests
             _userAccountKeysQuery,
             _clientVersionValidator,
             _updateDeviceLastActivityCommand,
-            _issueTwoFactorRememberTokenCommand);
+            _issueTwoFactorRememberTokenCommand,
+            _accountLockRepository);
 
         // Default client version validator behavior: allow to pass unless a test overrides.
         _clientVersionValidator
@@ -1705,5 +1708,31 @@ public class BaseRequestValidatorTests
             Substitute.For<IdentityErrorDescriber>(),
             Substitute.For<IServiceProvider>(),
             Substitute.For<ILogger<UserManager<User>>>());
+    }
+
+    [Theory]
+    [BitAutoData(true)]
+    [BitAutoData(false)]
+    public async Task ValidateAsync_LockedAccount_IsRefusedOnlyAfterCredentialsAreProven(
+        bool credentialsAreValid,
+        [AuthFixtures.ValidatedTokenRequest] ValidatedTokenRequest tokenRequest,
+        [AuthFixtures.CustomValidatorRequestContext]
+        CustomValidatorRequestContext requestContext,
+        GrantValidationResult grantResult)
+    {
+        var context = CreateContext(tokenRequest, requestContext, grantResult);
+        _sut.isValid = credentialsAreValid;
+        _accountLockRepository.GetByUserIdAsync(requestContext.User.Id).Returns(new AccountLock());
+
+        await _sut.ValidateAsync(context);
+
+        Assert.True(context.GrantResult.IsError);
+        var error = (ErrorResponseModel)context.GrantResult.CustomResponse[CustomResponseConstants.ResponseKeys.ErrorModel];
+        Assert.Equal(
+            credentialsAreValid
+                ? "This account has been locked by your organization. Contact your administrator."
+                : "Username or password is incorrect. Try again.",
+            error.Message);
+        await _twoFactorAuthenticationValidator.DidNotReceiveWithAnyArgs().RequiresTwoFactorAsync(default, default);
     }
 }

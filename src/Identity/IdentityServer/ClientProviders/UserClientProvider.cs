@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Security.Claims;
 using Bit.Core.AdminConsole.Repositories;
 using Bit.Core.Auth.Identity;
+using Bit.Core.Auth.Repositories;
 using Bit.Core.Billing.Services;
 using Bit.Core.Context;
 using Bit.Core.Repositories;
@@ -20,19 +21,22 @@ public class UserClientProvider : IClientProvider
     private readonly ILicensingService _licensingService;
     private readonly IOrganizationUserRepository _organizationUserRepository;
     private readonly IProviderUserRepository _providerUserRepository;
+    private readonly IAccountLockRepository _accountLockRepository;
 
     public UserClientProvider(
         IUserRepository userRepository,
         ICurrentContext currentContext,
         ILicensingService licensingService,
         IOrganizationUserRepository organizationUserRepository,
-        IProviderUserRepository providerUserRepository)
+        IProviderUserRepository providerUserRepository,
+        IAccountLockRepository accountLockRepository)
     {
         _userRepository = userRepository;
         _currentContext = currentContext;
         _licensingService = licensingService;
         _organizationUserRepository = organizationUserRepository;
         _providerUserRepository = providerUserRepository;
+        _accountLockRepository = accountLockRepository;
     }
 
     public async Task<Client?> GetAsync(string identifier)
@@ -43,7 +47,7 @@ public class UserClientProvider : IClientProvider
         }
 
         var user = await _userRepository.GetByIdAsync(userId);
-        if (user == null)
+        if (user == null || await _accountLockRepository.GetByUserIdAsync(userId) != null)
         {
             return null;
         }

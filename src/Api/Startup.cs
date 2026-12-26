@@ -16,6 +16,7 @@ using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Auth.Models.Api.Request;
 using Bit.Core.Auth.Models.Data;
 using Bit.Core.Auth.UserFeatures;
+using Bit.Core.Auth.Utilities;
 using Bit.Core.Billing.Extensions;
 using Bit.Core.Context;
 using Bit.Core.Dirt.Reports.ReportFeatures;
@@ -283,6 +284,7 @@ public class Startup
 
         // Add current context
         app.UseMiddleware<CurrentContextMiddleware>();
+        app.UseMiddleware<AccountLockMiddleware>();
 
         // Gates endpoints carrying IFeatureMetadata; required in any app that
         // routes requests through endpoints tagged with [RequireFeature].

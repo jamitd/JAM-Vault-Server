@@ -52,7 +52,8 @@ public class WebAuthnGrantValidator : BaseRequestValidator<ExtensionGrantValidat
         IUserAccountKeysQuery userAccountKeysQuery,
         IClientVersionValidator clientVersionValidator,
         IUpdateDeviceLastActivityCommand updateDeviceLastActivityCommand,
-        IIssueTwoFactorRememberTokenCommand issueTwoFactorRememberTokenCommand)
+        IIssueTwoFactorRememberTokenCommand issueTwoFactorRememberTokenCommand,
+        IAccountLockRepository accountLockRepository)
         : base(
             userManager,
             userService,
@@ -73,7 +74,8 @@ public class WebAuthnGrantValidator : BaseRequestValidator<ExtensionGrantValidat
             userAccountKeysQuery,
             clientVersionValidator,
             updateDeviceLastActivityCommand,
-            issueTwoFactorRememberTokenCommand)
+            issueTwoFactorRememberTokenCommand,
+            accountLockRepository)
     {
         _assertionOptionsDataProtector = assertionOptionsDataProtector;
         _assertWebAuthnLoginCredentialCommand = assertWebAuthnLoginCredentialCommand;

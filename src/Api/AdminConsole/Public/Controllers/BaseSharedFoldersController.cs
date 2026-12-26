@@ -1,4 +1,5 @@
 ﻿using Bit.Api.Models.Public.Response;
+using Bit.Api.Billing.Attributes;
 using Bit.Core.AdminConsole.OrganizationFeatures.Collections.Interfaces;
 using Bit.Core.Context;
 using Bit.Core.Entities;
@@ -16,6 +17,7 @@ namespace Bit.Api.AdminConsole.Public.Controllers;
 /// mapping to their own request/response models.
 /// </summary>
 [Authorize("Organization")]
+[RequiresWritableVault]
 public abstract class BaseSharedFoldersController(
     ICollectionRepository collectionRepository,
     IUpdateCollectionCommand updateCollectionCommand,

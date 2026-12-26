@@ -2,7 +2,9 @@
 using Bit.Core.AdminConsole.Context;
 using Bit.Core.AdminConsole.Enums.Provider;
 using Bit.Core.AdminConsole.Repositories;
+using Bit.Core.Auth.Entities;
 using Bit.Core.Auth.Identity;
+using Bit.Core.Auth.Repositories;
 using Bit.Core.Billing.Services;
 using Bit.Core.Context;
 using Bit.Core.Entities;
@@ -26,6 +28,7 @@ public class ProfileServiceTests
     private readonly IProviderOrganizationRepository _providerOrganizationRepository;
     private readonly ILicensingService _licensingService;
     private readonly ICurrentContext _currentContext;
+    private readonly IAccountLockRepository _accountLockRepository;
     private readonly ProfileService _sut;
 
     public ProfileServiceTests()
@@ -36,6 +39,7 @@ public class ProfileServiceTests
         _providerOrganizationRepository = Substitute.For<IProviderOrganizationRepository>();
         _licensingService = Substitute.For<ILicensingService>();
         _currentContext = Substitute.For<ICurrentContext>();
+        _accountLockRepository = Substitute.For<IAccountLockRepository>();
 
         _sut = new ProfileService(
             _userService,
@@ -43,7 +47,8 @@ public class ProfileServiceTests
             _providerUserRepository,
             _providerOrganizationRepository,
             _licensingService,
-            _currentContext);
+            _currentContext,
+            _accountLockRepository);
     }
 
     /// <summary>
@@ -652,5 +657,21 @@ public class ProfileServiceTests
         await _sut.IsActiveAsync(context, CancellationToken.None);
 
         Assert.True(context.IsActive);
+    }
+
+    [Theory, BitAutoData]
+    public async Task IsActiveAsync_LockedAccount_ReturnsFalseEvenWhenSecurityStampMatches(
+        [AuthFixtures.IsActiveContext] IsActiveContext context,
+        User user)
+    {
+        context.Application = new Client { ClientId = "web" };
+        context.Subject = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(Claims.SecurityStamp, user.SecurityStamp)]));
+        _userService.GetUserByPrincipalAsync(context.Subject).Returns(user);
+        _accountLockRepository.GetByUserIdAsync(user.Id).Returns(new AccountLock());
+
+        await _sut.IsActiveAsync(context, CancellationToken.None);
+
+        Assert.False(context.IsActive);
     }
 }

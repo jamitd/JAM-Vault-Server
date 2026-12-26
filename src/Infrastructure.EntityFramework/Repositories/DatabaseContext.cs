@@ -30,6 +30,8 @@ public class DatabaseContext : DbContext
         : base(options)
     { }
 
+    public DbSet<AccountLock> AccountLocks { get; set; }
+    public DbSet<AccountPlan> AccountPlans { get; set; }
     public DbSet<AccessPolicy> AccessPolicies { get; set; }
     public DbSet<UserProjectAccessPolicy> UserProjectAccessPolicy { get; set; }
     public DbSet<GroupProjectAccessPolicy> GroupProjectAccessPolicy { get; set; }

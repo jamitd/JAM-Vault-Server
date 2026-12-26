@@ -9,6 +9,7 @@ using Bit.Api.AdminConsole.Authorization.Collections;
 using Bit.Api.AdminConsole.Authorization.Requirements;
 using Bit.Api.AdminConsole.Models.Request.Organizations;
 using Bit.Api.AdminConsole.Models.Response.Organizations;
+using Bit.Api.Billing.Attributes;
 using Bit.Api.Models.Response;
 using Bit.Core;
 using Bit.Core.AdminConsole.Entities;
@@ -63,6 +64,7 @@ namespace Bit.Api.AdminConsole.Controllers;
 
 [Route("organizations/{orgId}/users")]
 [Authorize("Application")]
+[RequiresWritableVault]
 public class OrganizationUsersController : BaseAdminConsoleController
 {
     private readonly IOrganizationRepository _organizationRepository;
@@ -325,6 +327,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
     }
 
     [HttpPost("account-recovery-details")]
+    [AllowWhenViewOnly]
     [Authorize<ManageAccountRecoveryRequirement>]
     public async Task<ListResponseModel<OrganizationUserResetPasswordDetailsResponseModel>> GetAccountRecoveryDetails([FromRoute] Guid orgId, [FromBody] OrganizationUserBulkRequestModel model)
     {
@@ -544,6 +547,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
     }
 
     [HttpPost("public-keys")]
+    [AllowWhenViewOnly]
     [Authorize<ManageUsersRequirement>]
     public async Task<ListResponseModel<OrganizationUserPublicKeyResponseModel>> UserPublicKeys([FromRoute] Guid orgId, [FromBody] OrganizationUserBulkRequestModel model)
     {
@@ -653,6 +657,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
     }
 
     [HttpPut("{userId}/reset-password-enrollment")]
+    [AllowWhenViewOnly]
     public async Task PutResetPasswordEnrollment([FromRoute] Guid orgId, Guid userId, [FromBody] OrganizationUserResetPasswordEnrollmentRequestModel model)
     {
         var user = await _userService.GetUserByPrincipalAsync(User);
@@ -681,6 +686,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
 
 #nullable enable
     [HttpPut("{id}/recover-account")]
+    [AllowWhenViewOnly]
     [Authorize<ManageAccountRecoveryRequirement>]
     public async Task<IResult> RecoverAccount([FromRoute] Guid orgId, Guid id, [FromBody] OrganizationUserResetPasswordRequestModel model,
         [InjectOrganizationUser] OrganizationUser targetOrganizationUser)
@@ -702,6 +708,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
 #nullable disable
 
     [HttpDelete("{id}")]
+    [AllowWhenViewOnly]
     [Authorize<ManageUsersRequirement>]
     public async Task Remove([FromRoute] Guid orgId, Guid id)
     {
@@ -710,6 +717,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
     }
 
     [HttpDelete("")]
+    [AllowWhenViewOnly]
     [Authorize<ManageUsersRequirement>]
     public async Task<ListResponseModel<OrganizationUserBulkResponseModel>> BulkRemove([FromRoute] Guid orgId, [FromBody] OrganizationUserBulkRequestModel model)
     {
@@ -720,6 +728,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
     }
 
     [HttpDelete("{id}/delete-account")]
+    [AllowWhenViewOnly]
     [Authorize<ManageUsersRequirement>]
     public async Task<IResult> DeleteAccount([FromRoute] Guid orgId, Guid id)
     {
@@ -740,6 +749,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
     }
 
     [HttpDelete("delete-account")]
+    [AllowWhenViewOnly]
     [Authorize<ManageUsersRequirement>]
     public async Task<ListResponseModel<OrganizationUserBulkResponseModel>> BulkDeleteAccount([FromRoute] Guid orgId, [FromBody] OrganizationUserBulkRequestModel model)
     {
@@ -760,6 +770,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
     }
 
     [HttpPut("{id}/revoke")]
+    [AllowWhenViewOnly]
     [Authorize<ManageUsersRequirement>]
     public async Task RevokeAsync([FromRoute] Guid orgId, Guid id)
     {
@@ -767,6 +778,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
     }
 
     [HttpPut("revoke-self")]
+    [AllowWhenViewOnly]
     [Authorize<MemberRequirement>]
     public async Task<IResult> RevokeSelfAsync([FromRoute] Guid orgId)
     {
@@ -781,6 +793,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
     }
 
     [HttpPut("revoke")]
+    [AllowWhenViewOnly]
     [Authorize<ManageUsersRequirement>]
     public async Task<ListResponseModel<OrganizationUserBulkResponseModel>> BulkRevokeAsync([FromRoute] Guid orgId, [FromBody] OrganizationUserBulkRequestModel model)
     {
@@ -1062,6 +1075,7 @@ public class OrganizationUsersController : BaseAdminConsoleController
     }
 
     [HttpPost("/organizations/users/invite-link/invite")]
+    [AllowWhenViewOnly]
     [ProducesResponseType(typeof(OrganizationInviteResponseModel), (int)HttpStatusCode.OK)]
     public async Task<IResult> GetInvite([FromBody] GetOrganizationInviteRequestModel model)
     {

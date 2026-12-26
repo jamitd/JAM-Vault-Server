@@ -78,7 +78,8 @@ public class CustomTokenRequestValidatorTests
             Substitute.For<IUserAccountKeysQuery>(),
             Substitute.For<IClientVersionValidator>(),
             _updateDeviceLastActivityCommand,
-            Substitute.For<IIssueTwoFactorRememberTokenCommand>());
+            Substitute.For<IIssueTwoFactorRememberTokenCommand>(),
+            Substitute.For<IAccountLockRepository>());
     }
 
     private CustomTokenRequestValidationContext CreateRefreshTokenContext(ClaimsPrincipal subject)
@@ -274,7 +275,8 @@ public class CustomTokenRequestValidatorTests
             Substitute.For<IUserAccountKeysQuery>(),
             Substitute.For<IClientVersionValidator>(),
             updateCmd,
-            issueRememberCmd);
+            issueRememberCmd,
+            Substitute.For<IAccountLockRepository>());
 
         var subject = new ClaimsPrincipal(new ClaimsIdentity(
         [
