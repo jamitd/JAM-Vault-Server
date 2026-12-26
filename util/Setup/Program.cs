@@ -2,8 +2,6 @@
 #nullable disable
 
 using System.Globalization;
-using System.Net.Http.Json;
-using Bit.Core.Enums;
 using Bit.Migrator;
 
 namespace Bit.Setup;
@@ -13,10 +11,6 @@ public class Application
     public virtual string RootDirectory => "/bitwarden";
     public virtual bool ReadQuestion(string prompt) => Helpers.ReadQuestion(prompt);
     public virtual string ReadInput(string prompt) => Helpers.ReadInput(prompt);
-    public virtual HttpClient GetHttpClient()
-    {
-        return new HttpClient();
-    }
 }
 
 public class Program
@@ -70,7 +64,7 @@ public class Program
 
         if (_context.Parameters.ContainsKey("install"))
         {
-            Install(application);
+            Install();
         }
         else if (_context.Parameters.ContainsKey("update"))
         {
@@ -86,7 +80,7 @@ public class Program
         }
     }
 
-    private static void Install(Application application)
+    private static void Install()
     {
         if (_context.Parameters.TryGetValue("letsencrypt", out var sslManagedLetsEncrypt))
         {
@@ -98,7 +92,7 @@ public class Program
             _context.Install.Domain = domain.ToLowerInvariant();
             if (Uri.CheckHostName(_context.Install.Domain) != UriHostNameType.Dns)
             {
-                Helpers.WriteError("Domain is invalid. A valid domain name is required (e.g. bitwarden.example.com).");
+                Helpers.WriteError("Domain is invalid. A valid domain name is required (e.g. vault.example.com).");
                 return;
             }
         }
@@ -112,7 +106,7 @@ public class Program
             _context.Install.InstallationId = Guid.Empty;
             _context.Install.InstallationKey = "SECRET_INSTALLATION_KEY";
         }
-        else if (!ValidateInstallation(application))
+        else if (!PrepareInstallation())
         {
             return;
         }
@@ -143,18 +137,10 @@ public class Program
         Console.WriteLine("\nIf you need to make additional configuration changes, you can modify\n" +
             "the settings in `{0}` and then run:\n{1}",
             _context.HostOS == "win" ? ".\\bwdata\\config.yml" : "./bwdata/config.yml",
-            _context.HostOS == "win" ? "`.\\bitwarden.ps1 -rebuild` or `.\\bitwarden.ps1 -update`" :
-                "`./bitwarden.sh rebuild` or `./bitwarden.sh update`");
+            "`./jam-vault.sh rebuild`");
 
         Console.WriteLine("\nNext steps, run:");
-        if (_context.HostOS == "win")
-        {
-            Console.WriteLine("`.\\bitwarden.ps1 -start`");
-        }
-        else
-        {
-            Console.WriteLine("`./bitwarden.sh start`");
-        }
+        Console.WriteLine("`./jam-vault.sh start`");
         Console.WriteLine(string.Empty);
     }
 
@@ -260,18 +246,10 @@ public class Program
         {
             return;
         }
-        Console.WriteLine("\nBitwarden is up and running!");
+        Console.WriteLine("\nJAM Vault is up and running!");
         Console.WriteLine("===================================================");
         Console.WriteLine("\nvisit {0}", _context.Config.Url);
-        Console.Write("to update, run ");
-        if (_context.HostOS == "win")
-        {
-            Console.Write("`.\\bitwarden.ps1 -updateself` and then `.\\bitwarden.ps1 -update`");
-        }
-        else
-        {
-            Console.Write("`./bitwarden.sh updateself` and then `./bitwarden.sh update`");
-        }
+        Console.Write("to update, run `./jam-vault.sh build` and then `./jam-vault.sh update`");
         Console.WriteLine("\n");
     }
 
@@ -310,120 +288,26 @@ public class Program
         migrator.MigrateMsSqlDatabaseWithRetries(enableLogging, true, MigratorConstants.TransitionMigrationsFolderName);
     }
 
-    private static bool ValidateInstallation(Application application)
+    /// <summary>
+    /// Gives this installation its own ID and key. Both are created here, so nothing is sent to an outside service.
+    /// An existing ID can be supplied to rebuild an installation whose organization licenses are tied to it.
+    /// </summary>
+    private static bool PrepareInstallation()
     {
-        var installationId = string.Empty;
-        var installationKey = string.Empty;
-        CloudRegion cloudRegion;
-
-        if (_context.Parameters.ContainsKey("install-id"))
+        var installationId = Guid.NewGuid();
+        if (_context.Parameters.TryGetValue("install-id", out var suppliedId) &&
+            (!Guid.TryParse(suppliedId.Trim(), out installationId) || installationId == Guid.Empty))
         {
-            installationId = _context.Parameters["install-id"].ToLowerInvariant();
-        }
-        else
-        {
-            var prompt = "Enter your installation id (get at https://bitwarden.com/host)";
-            installationId = application.ReadInput(prompt);
-            while (string.IsNullOrEmpty(installationId))
-            {
-                Helpers.WriteError("Invalid input for installation id. Please try again.");
-                installationId = application.ReadInput(prompt);
-            }
-        }
-
-        if (!Guid.TryParse(installationId.Trim(), out var installationidGuid))
-        {
-            Console.WriteLine("Invalid installation id.");
+            Helpers.WriteError("Invalid installation id.");
             return false;
         }
 
-        if (_context.Parameters.ContainsKey("install-key"))
-        {
-            installationKey = _context.Parameters["install-key"];
-        }
-        else
-        {
-            var prompt = "Enter your installation key";
-            installationKey = application.ReadInput(prompt);
-            while (string.IsNullOrEmpty(installationKey))
-            {
-                Helpers.WriteError("Invalid input for installation key. Please try again.");
-                installationKey = application.ReadInput(prompt);
-            }
-        }
+        _context.Install.InstallationId = installationId;
+        _context.Install.InstallationKey = _context.Parameters.TryGetValue("install-key", out var suppliedKey)
+            ? suppliedKey
+            : Helpers.SecureRandomString(32);
 
-        if (_context.Parameters.ContainsKey("cloud-region"))
-        {
-            Enum.TryParse(_context.Parameters["cloud-region"], out cloudRegion);
-        }
-        else
-        {
-            var prompt = "Enter your region (US/EU) [US]";
-            var region = application.ReadInput(prompt);
-            if (string.IsNullOrEmpty(region)) region = "US";
-
-            while (!Enum.TryParse(region, out cloudRegion))
-            {
-                Helpers.WriteError("Invalid input for region. Please try again.");
-                region = application.ReadInput(prompt);
-                if (string.IsNullOrEmpty(region)) region = "US";
-            }
-        }
-
-        _context.Install.InstallationId = installationidGuid;
-        _context.Install.InstallationKey = installationKey;
-        _context.Install.CloudRegion = cloudRegion;
-
-        try
-        {
-            string url;
-            switch (cloudRegion)
-            {
-                case CloudRegion.EU:
-                    url = "https://api.bitwarden.eu/installations/";
-                    break;
-                case CloudRegion.US:
-                default:
-                    url = "https://api.bitwarden.com/installations/";
-                    break;
-            }
-
-            string installationUrl = Environment.GetEnvironmentVariable("BW_INSTALLATION_URL");
-            if (!string.IsNullOrEmpty(installationUrl))
-            {
-                url = $"{installationUrl}/installations/";
-            }
-
-            var response = _context.App.GetHttpClient().GetAsync(url + _context.Install.InstallationId).GetAwaiter().GetResult();
-
-            if (!response.IsSuccessStatusCode)
-            {
-                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-                {
-                    Console.WriteLine($"Invalid installation id for {cloudRegion.ToString()} region.");
-                }
-                else
-                {
-                    Console.WriteLine($"Unable to validate installation id for {cloudRegion.ToString()} region.");
-                }
-
-                return false;
-            }
-
-            var result = response.Content.ReadFromJsonAsync<InstallationValidationResponseModel>().GetAwaiter().GetResult();
-            if (!result.Enabled)
-            {
-                Console.WriteLine($"Installation id has been disabled in the {cloudRegion.ToString()} region.");
-                return false;
-            }
-
-            return true;
-        }
-        catch
-        {
-            Console.WriteLine($"Unable to validate installation id. Problem contacting Bitwarden {cloudRegion.ToString()} server.");
-            return false;
-        }
+        return true;
     }
 
     private static void RebuildConfigs()
@@ -461,10 +345,5 @@ public class Program
 
             _context.Parameters.Add(_context.Args[i].Substring(1), _context.Args[i + 1]);
         }
-    }
-
-    class InstallationValidationResponseModel
-    {
-        public bool Enabled { get; init; }
     }
 }

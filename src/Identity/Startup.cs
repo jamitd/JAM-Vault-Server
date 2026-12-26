@@ -40,11 +40,8 @@ public class Startup
 
         // Settings
         var globalSettings = services.AddGlobalSettingsServices(Configuration, Environment);
-        if (!globalSettings.SelfHosted)
-        {
-            services.Configure<IpRateLimitOptions>(Configuration.GetSection("IpRateLimitOptions"));
-            services.Configure<IpRateLimitPolicies>(Configuration.GetSection("IpRateLimitPolicies"));
-        }
+        services.Configure<IpRateLimitOptions>(Configuration.GetSection("IpRateLimitOptions"));
+        services.Configure<IpRateLimitPolicies>(Configuration.GetSection("IpRateLimitPolicies"));
 
         // Data Protection
         services.AddCustomDataProtectionServices(Environment, globalSettings);
@@ -74,10 +71,7 @@ public class Startup
             config.SwaggerDoc("v1", new OpenApiInfo { Title = "Bitwarden Identity", Version = "v1" });
         });
 
-        if (!globalSettings.SelfHosted)
-        {
-            services.AddIpRateLimiting(globalSettings);
-        }
+        services.AddIpRateLimiting(globalSettings);
 
         // Cookies
         if (Environment.IsDevelopment())
@@ -193,11 +187,8 @@ public class Startup
         // Default Middleware
         app.UseDefaultMiddleware(environment, globalSettings);
 
-        if (!globalSettings.SelfHosted)
-        {
-            // Rate limiting
-            app.UseMiddleware<CustomIpRateLimitMiddleware>();
-        }
+        // Rate limiting. Must come after UseForwardedHeaders so that self-hosted servers count the real caller.
+        app.UseMiddleware<CustomIpRateLimitMiddleware>();
 
         if (environment.IsDevelopment())
         {

@@ -811,6 +811,13 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<IpRateLimitSeedStartupService>();
         services.AddSingleton<IRateLimitConfiguration, RateLimitConfiguration>();
 
+        if (globalSettings.SelfHosted)
+        {
+            // This header is only trustworthy behind the cloud's edge proxy. On a self-hosted server a caller could
+            // send a new value with each request to avoid the limits, so count the connection's address instead.
+            services.PostConfigure<IpRateLimitOptions>(options => options.RealIpHeader = null);
+        }
+
         if (!globalSettings.DistributedIpRateLimiting.Enabled ||
             string.IsNullOrEmpty(globalSettings.DistributedIpRateLimiting.RedisConnectionString))
         {

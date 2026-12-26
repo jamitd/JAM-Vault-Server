@@ -17,13 +17,13 @@ public class Configuration
     [Description("Auto-generate the `./docker/docker-compose.yml` config file.\n" +
         "WARNING: Disabling generated config files can break future updates. You will be\n" +
         "responsible for maintaining this config file.\n" +
-        "Template: https://github.com/bitwarden/server/blob/master/util/Setup/Templates/DockerCompose.hbs")]
+        "Template: https://github.com/jamitd/JAM-Vault-Server/blob/main/util/Setup/Templates/DockerCompose.hbs")]
     public bool GenerateComposeConfig { get; set; } = true;
 
     [Description("Auto-generate the `./nginx/default.conf` file.\n" +
         "WARNING: Disabling generated config files can break future updates. You will be\n" +
         "responsible for maintaining this config file.\n" +
-        "Template: https://github.com/bitwarden/server/blob/master/util/Setup/Templates/NginxConfig.hbs")]
+        "Template: https://github.com/jamitd/JAM-Vault-Server/blob/main/util/Setup/Templates/NginxConfig.hbs")]
     public bool GenerateNginxConfig { get; set; } = true;
 
     [Description("Docker compose file port mapping for HTTP. Leave empty to remove the port mapping.\n" +
@@ -80,9 +80,10 @@ public class Configuration
         "you become responsible for maintaining this value.")]
     public string NginxHeaderContentSecurityPolicy { get; set; }
 
-    [Description("Communicate with the Bitwarden push relay service (push.bitwarden.com) for mobile\n" +
-        "app live sync.")]
-    public bool PushNotifications { get; set; } = true;
+    [Description("Use a push relay for mobile app live sync. Off by default. To turn it on, also set\n" +
+        "`globalSettings__pushRelayBaseUri` and `globalSettings__installation__identityUri` in\n" +
+        "`./env/global.override.env` to a relay that you run.")]
+    public bool PushNotifications { get; set; }
 
     [Description("Use a docker volume (`mssql_data`) instead of a host-mapped volume for the persisted " +
         "database.\n" +
@@ -97,7 +98,7 @@ public class Configuration
         "real_ips: ['10.10.0.0/24', '172.16.0.0/16']")]
     public List<string> RealIps { get; set; }
 
-    [Description("Enable Key Connector (https://bitwarden.com/help/article/deploy-key-connector)")]
+    [Description("Enable Key Connector")]
     public bool EnableKeyConnector { get; set; } = false;
 
     [Description("Enable SCIM")]

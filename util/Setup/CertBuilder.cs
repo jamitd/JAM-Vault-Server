@@ -73,7 +73,7 @@ public class CertBuilder
                                 "-config",
                                 opensslConfigPath,
                                 "-subj",
-                                $"/C=US/ST=California/L=Santa Barbara/O=Bitwarden Inc./OU=Bitwarden/CN={_context.Install.Domain}",
+                                $"/C=GB/O=JAM IT & Design/OU=JAM Vault/CN={_context.Install.Domain}",
                             ]);
                     }
                     finally
@@ -121,7 +121,7 @@ public class CertBuilder
                 "-out",
                 "identity.crt",
                 "-subj",
-                "/CN=Bitwarden IdentityServer",
+                "/CN=JAM Vault IdentityServer",
                 "-days",
                 "36500",
             ]);
@@ -144,15 +144,15 @@ public class CertBuilder
 
         if (!_context.Config.Ssl)
         {
-            var message = "You are not using a SSL certificate. Bitwarden requires HTTPS to operate. \n" +
+            var message = "You are not using a SSL certificate. JAM Vault requires HTTPS to operate. \n" +
                           "You must front your installation with a HTTPS proxy or the web vault (and \n" +
-                          "other Bitwarden apps) will not work properly.";
+                          "other JAM Vault apps) will not work properly.";
             Helpers.ShowBanner(_context, "WARNING", message, ConsoleColor.Yellow);
         }
         else if (_context.Config.Ssl && !_context.Install.Trusted)
         {
             var message = "You are using an untrusted SSL certificate. This certificate will not be \n" +
-                          "trusted by Bitwarden client applications. You must add this certificate to \n" +
+                          "trusted by JAM Vault client applications. You must add this certificate to \n" +
                           "the trusted store on each device or else you will receive errors when trying \n" +
                           "to connect to your installation.";
             Helpers.ShowBanner(_context, "WARNING", message, ConsoleColor.Yellow);
@@ -180,7 +180,7 @@ public class CertBuilder
                     "-out",
                     "bwkc.crt",
                     "-subj",
-                    "/CN=Bitwarden Key Connector",
+                    "/CN=JAM Vault Key Connector",
                     "-days",
                     "36500",
                 ]);
