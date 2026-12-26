@@ -46,6 +46,11 @@ public class SsoConfigurationData
     }
     public string KeyConnectorUrl { get; set; }
 
+    /// <summary>
+    /// The Microsoft tenant of the organization, for Sign in with Microsoft.
+    /// </summary>
+    public Guid? MicrosoftTenantId { get; set; }
+
     // OIDC
     public string Authority { get; set; }
     public string ClientId { get; set; }

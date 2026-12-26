@@ -3,13 +3,13 @@ using System.IdentityModel.Tokens.Jwt;
 using AspNetCoreRateLimit;
 using Bit.Core;
 using Bit.Core.Auth.IdentityServer;
-using Bit.Core.Auth.Models.Business.Tokenables;
 using Bit.Core.Billing.Extensions;
 using Bit.Core.Context;
 using Bit.Core.SecretsManager.Repositories;
 using Bit.Core.SecretsManager.Repositories.Noop;
 using Bit.Core.Settings;
 using Bit.Core.Utilities;
+using Bit.Identity.MicrosoftSso;
 using Bit.Identity.Utilities;
 using Bit.SharedWeb.Certificates;
 using Bit.SharedWeb.Swagger;
@@ -92,46 +92,7 @@ public class Startup
             .AddDistributedIdentityServices()
             .AddAuthentication()
             .AddCookie(AuthenticationSchemes.IdentityExternalCookie)
-            .AddOpenIdConnect(AuthenticationSchemes.IdentitySsoOidc, "Single Sign On", options =>
-            {
-                options.Authority = globalSettings.BaseServiceUri.InternalSso;
-                options.RequireHttpsMetadata = !Environment.IsDevelopment() &&
-                    globalSettings.BaseServiceUri.InternalIdentity.StartsWith("https");
-                options.ClientId = "oidc-identity";
-                options.ClientSecret = globalSettings.OidcIdentityClientKey;
-                options.ResponseMode = "form_post";
-
-                options.SignInScheme = AuthenticationSchemes.IdentityExternalCookie;
-                options.ResponseType = "code";
-                options.SaveTokens = false;
-                options.GetClaimsFromUserInfoEndpoint = true;
-
-                // Some browsers (safari) won't allow Secure cookies to be set on a http connection
-                options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-                options.NonceCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-
-                options.Events = new Microsoft.AspNetCore.Authentication.OpenIdConnect.OpenIdConnectEvents
-                {
-                    OnRedirectToIdentityProvider = context =>
-                    {
-                        // Pass domain_hint onto the sso idp
-                        context.ProtocolMessage.DomainHint = context.Properties.Items["domain_hint"];
-                        context.ProtocolMessage.Parameters.Add("organizationId", context.Properties.Items["organizationId"]);
-                        if (context.Properties.Items.TryGetValue("user_identifier", out var userIdentifier))
-                        {
-                            context.ProtocolMessage.SessionState = userIdentifier;
-                        }
-
-                        if (context.Properties.Parameters.Count > 0 &&
-                            context.Properties.Parameters.TryGetValue(SsoTokenable.TokenIdentifier, out var tokenValue))
-                        {
-                            var token = tokenValue?.ToString() ?? "";
-                            context.ProtocolMessage.Parameters.Add(SsoTokenable.TokenIdentifier, token);
-                        }
-                        return Task.FromResult(0);
-                    }
-                };
-            });
+            .AddMicrosoftSso(globalSettings);
 
         // Sign-in service
         services.AddCustomIdentityServerServices(Environment, globalSettings);
@@ -149,12 +110,6 @@ public class Startup
         // TODO: Remove when OrganizationUser methods are moved out of OrganizationService, this noop dependency should
         // TODO: no longer be required - see PM-1880
         services.AddScoped<IServiceAccountRepository, NoopServiceAccountRepository>();
-
-        // HttpClients
-        services.AddHttpClient("InternalSso", client =>
-        {
-            client.BaseAddress = new Uri(globalSettings.BaseServiceUri.InternalSso);
-        });
     }
 
     public void Configure(

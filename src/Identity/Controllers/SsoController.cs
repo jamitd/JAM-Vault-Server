@@ -1,285 +1,187 @@
-﻿// FIXME: Update this file to be null safe and then delete the line below
-#nullable disable
-
-using System.Security.Claims;
-using Bit.Core.Auth.Identity;
+﻿using System.Security.Claims;
 using Bit.Core.Auth.IdentityServer;
+using Bit.Core.Auth.MicrosoftSso;
 using Bit.Core.Auth.Models.Business.Tokenables;
-using Bit.Core.Auth.Repositories;
-using Bit.Core.Entities;
 using Bit.Core.Models.Api;
-using Bit.Core.Repositories;
+using Bit.Core.Settings;
+using Bit.Core.Tokens;
 using Bit.Identity.IdentityServer.SignIn;
+using Bit.Identity.MicrosoftSso;
 using Bit.Identity.Models;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Bit.Identity.Controllers;
 
+/// <summary>
+/// Sign in with Microsoft. The apps open the authorize endpoint, which sends people here. When Microsoft has confirmed who
+/// they are, they go back to the authorize endpoint, which gives the app its code.
+/// </summary>
 [Route("sso/[action]")]
-public class SsoController : Controller
+public class SsoController(
+    IAuthorizationRequestValidator authorizationRequestValidator,
+    IMicrosoftSsoOrganizationQuery microsoftSsoOrganizationQuery,
+    IMicrosoftSignInCommand microsoftSignInCommand,
+    IDataProtectorTokenFactory<SsoTokenable> ssoTokenFactory,
+    IGlobalSettings globalSettings,
+    ILogger<SsoController> logger) : Controller
 {
-    private readonly IAuthorizationRequestValidator _authorizationRequestValidator;
-    private readonly ILogger<SsoController> _logger;
-    private readonly ISsoConfigRepository _ssoConfigRepository;
-    private readonly IUserRepository _userRepository;
-    private readonly IHttpClientFactory _clientFactory;
+    private const string ReturnUrlItem = "return_url";
+    private const string OrganizationIdItem = "organizationId";
+    private static readonly TimeSpan _loginCookieLifetime = TimeSpan.FromMinutes(1);
 
-    public SsoController(
-        IAuthorizationRequestValidator authorizationRequestValidator,
-        ILogger<SsoController> logger,
-        ISsoConfigRepository ssoConfigRepository,
-        IUserRepository userRepository,
-        IHttpClientFactory clientFactory)
-    {
-        _authorizationRequestValidator = authorizationRequestValidator;
-        _logger = logger;
-        _ssoConfigRepository = ssoConfigRepository;
-        _userRepository = userRepository;
-        _clientFactory = clientFactory;
-    }
-
+    /// <summary>
+    /// Tells an app if people can sign in with Microsoft for an organization, and gives it a token to start with.
+    /// </summary>
+    /// <param name="domainHint">The identifier of the organization.</param>
     [HttpGet]
-    public async Task<IActionResult> PreValidate(string domainHint)
+    public async Task<IActionResult> PreValidate(string? domainHint)
     {
         if (string.IsNullOrWhiteSpace(domainHint))
         {
-            Response.StatusCode = 400;
-            return Json(new ErrorResponseModel("No domain hint was provided"));
+            return BadRequest(new ErrorResponseModel("Enter the identifier of your organization."));
         }
-        try
-        {
-            // Calls Sso Pre-Validate, assumes baseUri set
-            var requestCultureFeature = Request.HttpContext.Features.Get<IRequestCultureFeature>();
-            var culture = requestCultureFeature.RequestCulture.Culture.Name;
-            var requestPath = $"/Account/PreValidate?domainHint={domainHint}&culture={culture}";
-            var httpClient = _clientFactory.CreateClient("InternalSso");
 
-            // Forward the internal SSO result
-            using var responseMessage = await httpClient.GetAsync(requestPath);
-            var responseJson = await responseMessage.Content.ReadAsStringAsync();
-            Response.StatusCode = (int)responseMessage.StatusCode;
-            return Content(responseJson, "application/json");
-        }
-        catch (Exception ex)
+        var organization = await microsoftSsoOrganizationQuery.GetByIdentifierAsync(domainHint);
+        if (organization is null)
         {
-            _logger.LogError(ex, "Error pre-validating against SSO service");
-            Response.StatusCode = 500;
-            return Json(new ErrorResponseModel("Error pre-validating SSO authentication")
-            {
-                ExceptionMessage = ex.Message,
-                ExceptionStackTrace = ex.StackTrace,
-                InnerExceptionMessage = ex.InnerException?.Message,
-            });
+            return BadRequest(new ErrorResponseModel(MessageFor(MicrosoftSignInError.NotAvailable)));
         }
+
+        var token = new SsoTokenable(organization.Organization, globalSettings.Sso.SsoTokenLifetimeInSeconds);
+        return Json(new { token = ssoTokenFactory.Protect(token) });
     }
 
+    /// <summary>
+    /// Sends the person to Microsoft.
+    /// </summary>
+    /// <param name="returnUrl">The authorize request that the person came from.</param>
     [HttpGet]
-    public async Task<IActionResult> Login(string returnUrl)
+    public async Task<IActionResult> Login(string? returnUrl)
     {
-        var context = await _authorizationRequestValidator.ReadReturnUrlAsync(returnUrl, Request.PathBase,
-            HttpContext.RequestAborted) ?? throw new Exception("Invalid return URL");
-
-        var domainHint = context.Parameters.AllKeys.Contains("domain_hint") ?
-            context.Parameters["domain_hint"] : null;
-        var ssoToken = context.Parameters[SsoTokenable.TokenIdentifier];
-
-        if (string.IsNullOrWhiteSpace(domainHint))
+        var request = await ReadReturnUrlAsync(returnUrl);
+        var identifier = request?.Parameters["domain_hint"];
+        var organization = string.IsNullOrWhiteSpace(identifier)
+            ? null
+            : await microsoftSsoOrganizationQuery.GetByIdentifierAsync(identifier);
+        if (organization is null ||
+            request?.Parameters[SsoTokenable.TokenIdentifier] is not { } protectedToken ||
+            !ssoTokenFactory.TryUnprotect(protectedToken, out var token) ||
+            !token.TokenIsValid(organization.Organization))
         {
-            throw new Exception("No domain_hint provided");
+            return Refuse(MicrosoftSignInError.NotAvailable);
         }
 
-        var userIdentifier = context.Parameters.AllKeys.Contains("user_identifier") ?
-            context.Parameters["user_identifier"] : null;
-
-        return RedirectToAction(nameof(ExternalChallenge), new
-        {
-            domainHint = domainHint,
-            returnUrl,
-            userIdentifier,
-            ssoToken,
-        });
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> ExternalChallenge(string domainHint, string returnUrl,
-        string userIdentifier, string ssoToken)
-    {
-        if (string.IsNullOrWhiteSpace(domainHint))
-        {
-            throw new Exception("Invalid organization reference id.");
-        }
-
-        var ssoConfig = await _ssoConfigRepository.GetByIdentifierAsync(domainHint);
-        if (ssoConfig == null || !ssoConfig.Enabled)
-        {
-            throw new Exception("Organization not found or SSO configuration not enabled");
-        }
-        var organizationId = ssoConfig.OrganizationId.ToString();
-
-        var scheme = AuthenticationSchemes.IdentitySsoOidc;
-        var props = new AuthenticationProperties
+        var properties = new AuthenticationProperties
         {
             RedirectUri = Url.Action(nameof(ExternalCallback)),
             Items =
             {
-                { "return_url", returnUrl },
-                { "domain_hint", domainHint },
-                { "organizationId", organizationId },
-                { "scheme", scheme },
+                [ReturnUrlItem] = returnUrl,
+                [OrganizationIdItem] = organization.Organization.Id.ToString(),
             },
-            Parameters =
-            {
-                { "ssoToken", ssoToken },
-            }
         };
-
-        if (!string.IsNullOrWhiteSpace(userIdentifier))
-        {
-            props.Items.Add("user_identifier", userIdentifier);
-        }
-
-        return Challenge(props, scheme);
+        return Challenge(properties, AuthenticationSchemes.IdentitySsoOidc);
     }
 
+    /// <summary>
+    /// Runs after Microsoft's answer was checked. Signs the person in if the rules allow it.
+    /// </summary>
     [HttpGet]
-    public async Task<ActionResult> ExternalCallback()
+    public async Task<IActionResult> ExternalCallback()
     {
-        // Read external identity from the temporary cookie
-        var result = await HttpContext.AuthenticateAsync(
-            AuthenticationSchemes.IdentityExternalCookie);
-        if (result?.Succeeded != true)
+        var external = await HttpContext.AuthenticateAsync(AuthenticationSchemes.IdentityExternalCookie);
+        if (!external.Succeeded)
         {
-            throw new Exception("External authentication error");
+            return Refuse(MicrosoftSignInError.MicrosoftFailed);
         }
-
-        // Debugging
-        var externalClaims = result.Principal.Claims.Select(c => $"{c.Type}: {c.Value}");
-        _logger.LogDebug("External claims: {@claims}", externalClaims);
-
-        var (user, provider, providerUserId, claims) = await FindUserFromExternalProviderAsync(result);
-        if (user == null)
-        {
-            // Should never happen
-            throw new Exception("Cannot find user.");
-        }
-
-        // This allows us to collect any additional claims or properties
-        // for the specific protocols used and store them in the local auth cookie.
-        // this is typically used to store data needed for signout from those protocols.
-        var additionalLocalClaims = new List<Claim>();
-        var localSignInProps = new AuthenticationProperties
-        {
-            IsPersistent = true,
-            ExpiresUtc = DateTimeOffset.UtcNow.AddMinutes(1)
-        };
-        if (result.Properties != null && result.Properties.Items.TryGetValue("organizationId", out var organization))
-        {
-            additionalLocalClaims.Add(new Claim("organizationId", organization));
-        }
-        ProcessLoginCallback(result, additionalLocalClaims, localSignInProps);
-
-        // Issue authentication cookie for user
-        await HttpContext.SignInAsync(AuthenticationSchemes.IdentityLoginCookie,
-            LoginPrincipal.Create(user.Id.ToString(), user.Email, provider, additionalLocalClaims),
-            localSignInProps);
-
-        // Delete temporary cookie used during external authentication
+        // It is only good for one attempt
         await HttpContext.SignOutAsync(AuthenticationSchemes.IdentityExternalCookie);
 
-        // Retrieve return URL
-        var returnUrl = result.Properties.Items["return_url"] ?? "~/";
-
-        var context = await _authorizationRequestValidator.ReadReturnUrlAsync(returnUrl, Request.PathBase,
-            HttpContext.RequestAborted);
-        if (context != null)
+        var returnUrl = external.Properties.Items.TryGetValue(ReturnUrlItem, out var item) ? item : null;
+        var request = await ReadReturnUrlAsync(returnUrl);
+        if (request is null ||
+            !external.Properties.Items.TryGetValue(OrganizationIdItem, out var organizationIdItem) ||
+            !Guid.TryParse(organizationIdItem, out var organizationId) ||
+            MicrosoftOpenIdConnect.ReadIdentity(external.Principal) is not { } identity)
         {
-            if (IsNativeClient(context))
+            return Refuse(MicrosoftSignInError.MicrosoftFailed);
+        }
+
+        var result = await microsoftSignInCommand.SignInAsync(identity, organizationId);
+        if (result.User is not { } user)
+        {
+            var error = result.Error ?? MicrosoftSignInError.NotAvailable;
+            logger.LogInformation("Refused a Microsoft account for organization {OrganizationId}: {Error}.",
+                organizationId, error);
+            return Refuse(error);
+        }
+
+        await HttpContext.SignInAsync(AuthenticationSchemes.IdentityLoginCookie,
+            LoginPrincipal.Create(user.Id.ToString(), user.Email, AuthenticationSchemes.IdentitySsoOidc,
+                [new Claim(OrganizationIdItem, organizationId.ToString())]),
+            new AuthenticationProperties
             {
-                // The client is native, so this change in how to
-                // return the response is for better UX for the end user.
-                HttpContext.Response.StatusCode = 200;
-                HttpContext.Response.Headers["Location"] = string.Empty;
-                return View("Redirect", new RedirectViewModel { RedirectUrl = returnUrl });
-            }
+                IsPersistent = true,
+                ExpiresUtc = DateTimeOffset.UtcNow.Add(_loginCookieLifetime),
+            });
 
-            // We can trust model.ReturnUrl since ReadReturnUrlAsync returned non-null
-            return Redirect(returnUrl);
-        }
-
-        // Request for a local page
-        if (Url.IsLocalUrl(returnUrl))
-        {
-            return Redirect(returnUrl);
-        }
-        else if (string.IsNullOrEmpty(returnUrl))
-        {
-            return Redirect("~/");
-        }
-        else
-        {
-            // User might have clicked on a malicious link - should be logged
-            throw new Exception("invalid return URL");
-        }
+        // ReadReturnUrlAsync accepted this address, so it stays on this server
+        return IsNativeClient(request)
+            ? View("Redirect", new RedirectViewModel { RedirectUrl = returnUrl })
+            : Redirect(returnUrl!);
     }
 
-    private async Task<(User user, string provider, string providerUserId, IEnumerable<Claim> claims)>
-        FindUserFromExternalProviderAsync(AuthenticateResult result)
+    /// <summary>
+    /// Explains why Microsoft did not sign the person in.
+    /// </summary>
+    [HttpGet]
+    public IActionResult Failed(MicrosoftSignInError reason) =>
+        Refuse(Enum.IsDefined(reason) ? reason : MicrosoftSignInError.MicrosoftFailed);
+
+    /// <summary>
+    /// Where Microsoft sends an administrator who approved JAM Vault for their business. This proves nothing: anyone can
+    /// open it.
+    /// </summary>
+    [HttpGet]
+    public IActionResult Approved(string? error) => View("SsoMessage", string.IsNullOrEmpty(error)
+        ? new SsoMessageViewModel("Thank you", "Microsoft has finished the approval step for JAM Vault.")
+        : new SsoMessageViewModel("JAM Vault was not approved",
+            "Try again with an account that is an administrator in Microsoft Entra."));
+
+    private async Task<AuthorizationRequest?> ReadReturnUrlAsync(string? returnUrl) =>
+        string.IsNullOrEmpty(returnUrl)
+            ? null
+            : await authorizationRequestValidator.ReadReturnUrlAsync(returnUrl, Request.PathBase,
+                HttpContext.RequestAborted);
+
+    private ViewResult Refuse(MicrosoftSignInError error)
     {
-        if (!result.Properties.Items.TryGetValue("scheme", out var provider) ||
-            provider != AuthenticationSchemes.IdentitySsoOidc)
-        {
-            throw new Exception("External authentication error");
-        }
-
-        var externalUser = result.Principal;
-
-        // Try to determine the unique id of the external user (issued by the provider)
-        // the most common claim type for that are the sub claim and the NameIdentifier
-        // depending on the external provider, some other claim type might be used
-        var userIdClaim = externalUser.FindFirst(JwtClaimTypes.Subject) ??
-                          externalUser.FindFirst(ClaimTypes.NameIdentifier) ??
-                          throw new Exception("Unknown userid");
-
-        // remove the user id claim so we don't include it as an extra claim if/when we provision the user
-        var claims = externalUser.Claims.ToList();
-        claims.Remove(userIdClaim);
-
-        var providerUserId = userIdClaim.Value;
-        if (!Guid.TryParse(providerUserId, out var userId))
-        {
-            throw new Exception("Unknown userid");
-        }
-
-        var user = await _userRepository.GetByIdAsync(userId);
-
-        return (user, provider, providerUserId, claims);
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View("SsoMessage", new SsoMessageViewModel("We could not sign you in", MessageFor(error)));
     }
 
-    private void ProcessLoginCallback(AuthenticateResult externalResult, List<Claim> localClaims,
-        AuthenticationProperties localSignInProps)
+    private static string MessageFor(MicrosoftSignInError error) => error switch
     {
-        // If the external system sent a session id claim, copy it over
-        // so we can use it for single sign-out
-        var sid = externalResult.Principal.Claims.FirstOrDefault(x => x.Type == JwtClaimTypes.SessionId);
-        if (sid != null)
-        {
-            localClaims.Add(new Claim(JwtClaimTypes.SessionId, sid.Value));
-        }
+        MicrosoftSignInError.NotAvailable =>
+            "Sign in with Microsoft is not available for this organization, or the page was open for too long. " +
+            "Try again, or log in with your master password.",
+        MicrosoftSignInError.WrongMicrosoftAccount =>
+            "That Microsoft account does not belong to your organization. Try again and choose your work account.",
+        MicrosoftSignInError.NoAccount =>
+            "There is no JAM Vault account for that Microsoft account yet. Ask your administrator for an invitation, and " +
+            "create your account from the email.",
+        MicrosoftSignInError.EmailNotOnVerifiedDomain =>
+            "Your JAM Vault email address is not on a domain that your organization has verified. Ask your administrator.",
+        MicrosoftSignInError.NotAMember =>
+            "You are not an active member of this organization in JAM Vault. Accept your invitation first, or ask your " +
+            "administrator.",
+        MicrosoftSignInError.LinkedToAnotherMicrosoftAccount =>
+            "Your JAM Vault account is linked to a different Microsoft account. Ask your administrator to remove you from " +
+            "the organization and invite you again.",
+        _ => "Microsoft did not complete the sign-in. Try again.",
+    };
 
-        // If the external provider issued an idToken, we'll keep it for signout
-        var idToken = externalResult.Properties.GetTokenValue("id_token");
-        if (idToken != null)
-        {
-            localSignInProps.StoreTokens(
-                new[] { new AuthenticationToken { Name = "id_token", Value = idToken } });
-        }
-    }
-
-    private bool IsNativeClient(AuthorizationRequest context)
-    {
-        return !context.RedirectUri.StartsWith("https", StringComparison.Ordinal)
-           && !context.RedirectUri.StartsWith("http", StringComparison.Ordinal);
-    }
+    private static bool IsNativeClient(AuthorizationRequest request) =>
+        !request.RedirectUri.StartsWith("http", StringComparison.Ordinal);
 }

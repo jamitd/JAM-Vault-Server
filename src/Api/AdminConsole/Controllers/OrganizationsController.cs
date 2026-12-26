@@ -7,8 +7,6 @@ using Bit.Api.AdminConsole.Models.Request.Organizations;
 using Bit.Api.AdminConsole.Models.Response;
 using Bit.Api.AdminConsole.Models.Response.Organizations;
 using Bit.Api.Auth.Models.Request.Accounts;
-using Bit.Api.Auth.Models.Request.Organizations;
-using Bit.Api.Auth.Models.Response.Organizations;
 using Bit.Api.Models.Request.Accounts;
 using Bit.Api.Models.Response;
 using Bit.Core.AdminConsole.Enums;
@@ -23,7 +21,6 @@ using Bit.Core.AdminConsole.OrganizationFeatures.Policies;
 using Bit.Core.AdminConsole.Repositories;
 using Bit.Core.Auth.Enums;
 using Bit.Core.Auth.Repositories;
-using Bit.Core.Auth.Services;
 using Bit.Core.Billing.Enums;
 using Bit.Core.Billing.Extensions;
 using Bit.Core.Billing.Filters;
@@ -54,7 +51,6 @@ public class OrganizationsController : Controller
     private readonly IUserService _userService;
     private readonly ICurrentContext _currentContext;
     private readonly ISsoConfigRepository _ssoConfigRepository;
-    private readonly ISsoConfigService _ssoConfigService;
     private readonly IGetOrganizationApiKeyQuery _getOrganizationApiKeyQuery;
     private readonly IRotateOrganizationApiKeyCommand _rotateOrganizationApiKeyCommand;
     private readonly ICreateOrganizationApiKeyCommand _createOrganizationApiKeyCommand;
@@ -79,7 +75,6 @@ public class OrganizationsController : Controller
         IUserService userService,
         ICurrentContext currentContext,
         ISsoConfigRepository ssoConfigRepository,
-        ISsoConfigService ssoConfigService,
         IGetOrganizationApiKeyQuery getOrganizationApiKeyQuery,
         IRotateOrganizationApiKeyCommand rotateOrganizationApiKeyCommand,
         ICreateOrganizationApiKeyCommand createOrganizationApiKeyCommand,
@@ -103,7 +98,6 @@ public class OrganizationsController : Controller
         _userService = userService;
         _currentContext = currentContext;
         _ssoConfigRepository = ssoConfigRepository;
-        _ssoConfigService = ssoConfigService;
         _getOrganizationApiKeyQuery = getOrganizationApiKeyQuery;
         _rotateOrganizationApiKeyCommand = rotateOrganizationApiKeyCommand;
         _createOrganizationApiKeyCommand = createOrganizationApiKeyCommand;
@@ -506,49 +500,6 @@ public class OrganizationsController : Controller
         var org = await _organizationUpdateKeysCommand.UpdateOrganizationKeysAsync(id, model.PublicKey,
             model.EncryptedPrivateKey);
         return new OrganizationKeysResponseModel(org);
-    }
-
-    [HttpGet("{id:guid}/sso")]
-    public async Task<OrganizationSsoResponseModel> GetSso(Guid id)
-    {
-        if (!await _currentContext.ManageSso(id))
-        {
-            throw new NotFoundException();
-        }
-
-        var organization = await _organizationRepository.GetByIdAsync(id);
-        if (organization == null)
-        {
-            throw new NotFoundException();
-        }
-
-        var ssoConfig = await _ssoConfigRepository.GetByOrganizationIdAsync(id);
-
-        return new OrganizationSsoResponseModel(organization, _globalSettings, ssoConfig);
-    }
-
-    [HttpPost("{id:guid}/sso")]
-    public async Task<OrganizationSsoResponseModel> PostSso(Guid id, [FromBody] OrganizationSsoRequestModel model)
-    {
-        if (!await _currentContext.ManageSso(id))
-        {
-            throw new NotFoundException();
-        }
-
-        var organization = await _organizationRepository.GetByIdAsync(id);
-        if (organization == null)
-        {
-            throw new NotFoundException();
-        }
-
-        var ssoConfig = await _ssoConfigRepository.GetByOrganizationIdAsync(id);
-        ssoConfig = ssoConfig == null ? model.ToSsoConfig(id) : model.ToSsoConfig(ssoConfig);
-        organization.Identifier = model.Identifier;
-
-        await _ssoConfigService.SaveAsync(ssoConfig, organization);
-        await _organizationService.UpdateAsync(organization);
-
-        return new OrganizationSsoResponseModel(organization, _globalSettings, ssoConfig);
     }
 
     [HttpPut("{id}/collection-management")]

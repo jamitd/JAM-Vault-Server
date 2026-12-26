@@ -49,7 +49,6 @@ public class GlobalSettings : IGlobalSettings
     public string LicenseCertificatePath { get; set; }
     public virtual string PushRelayBaseUri { get; set; }
     public virtual string InternalIdentityKey { get; set; }
-    public virtual string OidcIdentityClientKey { get; set; }
     public virtual string HibpApiKey { get; set; }
     public virtual bool DisableUserRegistration { get; set; }
     public virtual int SalesAssistedRegistrationTokenLifetimeDays { get; set; } = 5;
@@ -118,6 +117,7 @@ public class GlobalSettings : IGlobalSettings
     public virtual AmazonSettings Amazon { get; set; } = new AmazonSettings();
     public virtual AppleIapSettings AppleIap { get; set; } = new AppleIapSettings();
     public virtual ISsoSettings Sso { get; set; } = new SsoSettings();
+    public virtual MicrosoftSsoSettings MicrosoftSso { get; set; } = new MicrosoftSsoSettings();
     public virtual StripeSettings Stripe { get; set; } = new StripeSettings();
     public virtual DistributedIpRateLimitingSettings DistributedIpRateLimiting { get; set; } =
         new DistributedIpRateLimitingSettings();
@@ -985,12 +985,26 @@ public class GlobalSettings : IGlobalSettings
         public bool AppInReview { get; set; }
     }
 
+    /// <summary>
+    /// JAM Vault's own app registration in Microsoft Entra. All organizations use the same one.
+    /// </summary>
+    public class MicrosoftSsoSettings
+    {
+        /// <summary>The "Application (client) ID" of the app registration.</summary>
+        public string ClientId { get; set; }
+        public string ClientSecret { get; set; }
+
+        /// <summary>False when this server has no app registration. Nobody can then sign in with Microsoft.</summary>
+        public bool IsConfigured =>
+            !string.IsNullOrWhiteSpace(ClientId) && !string.IsNullOrWhiteSpace(ClientSecret);
+    }
+
     public class SsoSettings : ISsoSettings
     {
         private string _rsa15DeprecationDate;
 
         public int CacheLifetimeInSeconds { get; set; } = 60;
-        public double SsoTokenLifetimeInSeconds { get; set; } = 5;
+        public double SsoTokenLifetimeInSeconds { get; set; } = 60;
         public bool EnforceSsoPolicyForAllUsers { get; set; }
         /// <summary>
         /// Minimum number of days between RSA 1.5 deprecation emails to one organization.

@@ -84,6 +84,8 @@ public static class OrganizationLicenseSigner
         UsePasswordManager = true,
         UsersGetPremium = true,
         UsePolicies = true,
+        // JAM Vault's own Sign in with Microsoft
+        UseSso = true,
         UseGroups = true,
         UseDirectory = true,
         UseEvents = true,

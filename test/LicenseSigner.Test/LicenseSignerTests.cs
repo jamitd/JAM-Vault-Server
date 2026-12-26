@@ -49,6 +49,7 @@ public sealed class LicenseSignerTests : IDisposable
         Assert.Equal("Pilot", organization.Name);
         Assert.Equal(5, organization.Seats);
         Assert.True(organization.UsersGetPremium);
+        Assert.True(organization.UseSso);
         AssertNoCommercialFeatures(organization);
     }
 
@@ -158,7 +159,6 @@ public sealed class LicenseSignerTests : IDisposable
 
     private static void AssertNoCommercialFeatures(Organization organization)
     {
-        Assert.False(organization.UseSso);
         Assert.False(organization.UseScim);
         Assert.False(organization.UseKeyConnector);
         Assert.False(organization.UseSecretsManager);
