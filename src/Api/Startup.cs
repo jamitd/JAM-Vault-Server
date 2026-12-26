@@ -23,6 +23,7 @@ using Bit.Core.Dirt.Reports.ReportFeatures;
 using Bit.Core.Entities;
 using Bit.Core.Enums;
 using Bit.Core.OrganizationFeatures.OrganizationSubscriptions;
+using Bit.Core.Partner;
 using Bit.Core.Settings;
 using Bit.Core.Tools.Entities;
 using Bit.Core.Tools.ImportFeatures;
@@ -146,6 +147,11 @@ public class Startup
                 policy.RequireClaim(JwtClaimTypes.Scope, ApiScopes.ApiPamCredentialRotation);
                 policy.RequireClaim(Claims.Type, IdentityClientType.AccessConnector.ToString());
             });
+            config.AddPolicy(Policies.Partner, policy =>
+            {
+                policy.RequireAuthenticatedUser();
+                policy.RequireClaim(JwtClaimTypes.Scope, ApiScopes.ApiPartner);
+            });
             config.AddPolicy(Policies.Send, configurePolicy: policy =>
             {
                 policy.RequireAuthenticatedUser();
@@ -187,6 +193,7 @@ public class Startup
         services.AddOrganizationSubscriptionServices();
         services.AddCoreLocalizationServices();
         services.AddBillingOperations(Configuration);
+        services.AddPartnerServices(Configuration);
         services.AddReportingServices(globalSettings);
         services.AddImportServices();
 

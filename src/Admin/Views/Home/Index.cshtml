@@ -35,6 +35,17 @@
                         <a class="btn btn-sm btn-outline-primary" asp-controller="Updates" asp-action="Index">Open</a>
                     </li>
                 }
+                @foreach (var domain in Model.WaitingDomains)
+                {
+                    <li>
+                        <div>
+                            @domain.BusinessName: confirm that @domain.DomainName is theirs
+                            <small>No invitation is sent until you do. Added on @CustomerDates.FormatDay(domain.CreationDate)</small>
+                        </div>
+                        <a class="btn btn-sm btn-outline-primary" asp-controller="PartnerDomains" asp-action="Index"
+                           asp-route-businessId="@domain.BusinessExternalId">Open</a>
+                    </li>
+                }
                 @foreach (var customer in Model.EndingSoon)
                 {
                     <li>
@@ -60,7 +71,7 @@
                            asp-route-kind="@CustomerRoutes.GetKind(customer.Kind)" asp-route-id="@customer.Id">Open</a>
                     </li>
                 }
-                @if (Model.EndingSoon.Count == 0 && Model.Invited.Count == 0 && !Model.UpdateIsReady)
+                @if (Model.WaitingDomains.Count == 0 && Model.EndingSoon.Count == 0 && Model.Invited.Count == 0 && !Model.UpdateIsReady)
                 {
                     <li>Nothing needs you today.</li>
                 }

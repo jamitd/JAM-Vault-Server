@@ -13,6 +13,7 @@ using Bit.Core.Billing.AccountPlans.Models;
 using Bit.Core.Billing.AccountPlans.Repositories;
 using Bit.Core.Entities;
 using Bit.Core.Enums;
+using Bit.Core.Partner.Repositories;
 using Bit.Core.Platform.AdminActivity;
 using Bit.Core.Repositories;
 using Microsoft.AspNetCore.Authorization;
@@ -25,6 +26,7 @@ namespace Bit.Admin.Customers;
 /// customers are invited, and choose their own master password.
 /// </summary>
 [Authorize]
+[PortalManaged]
 [RequirePermission(Permission.Customer_View)]
 [Route("customers")]
 public class CustomersController(
@@ -36,6 +38,7 @@ public class CustomersController(
     IOrganizationUserRepository organizationUserRepository,
     IUserRepository userRepository,
     IAdminActivityRepository activityRepository,
+    IPartnerBusinessRepository partnerBusinessRepository,
     IInviteIndividualCommand inviteIndividualCommand,
     IInviteFamilyCommand inviteFamilyCommand,
     IChangeOrganizationPlanCommand changeOrganizationPlanCommand,
@@ -146,6 +149,7 @@ public class CustomersController(
         if (target.Organization is { } organization)
         {
             var members = await organizationUserRepository.GetManyDetailsByOrganizationAsync(id);
+            var managedByPortal = await partnerBusinessRepository.GetByOrganizationIdAsync(id) is not null;
             return View(new CustomerDetailsModel
             {
                 Kind = kind,
@@ -159,7 +163,8 @@ public class CustomersController(
                 Seats = organization.Seats,
                 Members = members.OrderBy(m => m.Type).ThenBy(m => m.Email).ToList(),
                 History = history.ToList(),
-                CanEdit = canEdit,
+                ManagedByPortal = managedByPortal,
+                CanEdit = canEdit && !managedByPortal,
                 Now = Now,
             });
         }

@@ -61,6 +61,7 @@ public static class CustomerText
         AdminActivityType.PlanChanged => "Changed the plan",
         AdminActivityType.DiscountSet => "Gave a discount",
         AdminActivityType.DiscountRemoved => "Removed the discount",
+        AdminActivityType.DomainConfirmed => "Confirmed a domain",
         AdminActivityType.FreeTimeAdded => "Added free time",
         AdminActivityType.PlanSuspended => "Suspended the plan",
         AdminActivityType.PlanResumed => "Ended the suspension",

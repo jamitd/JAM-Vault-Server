@@ -3,6 +3,7 @@
 
 using System.Net;
 using Bit.Admin.AdminConsole.Models;
+using Bit.Admin.Customers;
 using Bit.Admin.Enums;
 using Bit.Admin.Services;
 using Bit.Admin.Utilities;
@@ -49,6 +50,7 @@ using Stripe;
 namespace Bit.Admin.AdminConsole.Controllers;
 
 [Authorize]
+[PortalManaged]
 public class OrganizationsController : Controller
 {
     private readonly IOrganizationRepository _organizationRepository;

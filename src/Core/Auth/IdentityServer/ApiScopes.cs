@@ -12,6 +12,7 @@ public static class ApiScopes
     public const string ApiPamCredentialRotation = "api.pam.rotation";
     public const string Internal = "internal";
     public const string ApiSendAccess = "api.send.access";
+    public const string ApiPartner = "api.partner";
 
     public static readonly IReadOnlyList<string> All =
     [

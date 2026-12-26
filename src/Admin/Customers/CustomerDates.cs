@@ -24,6 +24,8 @@ public static class CustomerDates
 
     public static string FormatDay(DateTime utc) => ToLondon(utc).ToString("d MMMM yyyy", _culture);
 
+    public static string FormatDay(DateTime? utc) => utc is null ? "-" : FormatDay(utc.Value);
+
     public static string FormatWeekday(DateTime utc) => ToLondon(utc).ToString("dddd d MMMM yyyy", _culture);
 
     public static string FormatTime(DateTime utc, DateTime now)

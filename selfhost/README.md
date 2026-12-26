@@ -114,7 +114,19 @@ The installer makes its own installation ID and never contacts Bitwarden. Everyt
 3. In a browser, open `https://vault.jamitd.co.uk` and select **Create account**. Make a test account.
 4. Open `https://vault.jamitd.co.uk/admin`, type the address from `adminSettings__admins` and select **Continue**. Open
    the link in the email that arrives.
-5. On the first Admin page, copy the **Installation Id**. You need it in step 8.
+5. The first time, the page shows a QR code. Scan it with an authenticator app on your phone, such as Microsoft
+   Authenticator, type the 6-digit code that the app shows and select **Finish**. From then on you need the app each
+   time you sign in.
+6. Copy the recovery code that appears, save it somewhere that is not your phone, and select **I have saved it**. It is
+   shown once.
+7. In the menu, select **System** and copy the **Installation Id**. You need it in step 8.
+
+If you lose your phone, sign in as usual and select **I cannot use my app**. If you lose the recovery code too, run this
+on the server. Everyone who uses the Admin page then sets up their app again at their next sign-in:
+
+```
+docker exec jam-vault-mssql bash -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -C -b -Q "DELETE FROM [vault].[dbo].[AdminTwoStep]"'
+```
 
 ## Step 7: create the licence certificate (once only)
 
@@ -168,7 +180,7 @@ the open-source edition.
 ## Step 9: close registration and check for outside calls
 
 1. Run `nano /opt/jam-vault/bwdata/env/global.override.env`, change `globalSettings__disableUserRegistration` to `true`,
-   and save. Run `./jam-vault.sh start`. People you invite to an organisation can still join.
+   and save. Run `./jam-vault.sh start`. People you invite to an organisation, or add on the Admin page, can still join.
 2. Check the server. Run the line below, use the web vault for ten minutes, then press **Ctrl+C**. It should print
    nothing after its first two lines.
 

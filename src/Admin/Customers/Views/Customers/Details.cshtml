@@ -20,6 +20,13 @@
     <span class="status status-@Model.Status.Style">@Model.Status.Label</span>
 </div>
 
+@if (Model.ManagedByPortal)
+{
+    <div class="alert alert-primary">
+        This business is managed in the customer portal, so you can only look at it here. Make changes in the portal.
+    </div>
+}
+
 <div class="row">
     <div class="col-xl-7">
         @if (Model.Invited)
@@ -28,7 +35,7 @@
                 <div class="panel-head"><h2>Waiting for them to join</h2></div>
                 <div class="panel-body">
                     <p>
-                        The invitation went to @Model.Email@(Model.InvitationSentDate is { } sent ? $" on {CustomerDates.FormatDay(sent)}" : "").
+                        @(Model.ManagedByPortal ? "Their invitation is sent once their domain is confirmed. It goes" : "The invitation went") to @Model.Email@(Model.InvitationSentDate is { } sent ? $" on {CustomerDates.FormatDay(sent)}" : "").
                         They choose their own master password when they join.
                     </p>
                     @if (Model.CanEdit)

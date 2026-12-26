@@ -49,6 +49,7 @@ public enum AdminActivityType : byte
     PlanResumed = 18,
     MovedToFamily = 19,
     MovedToIndividual = 20,
+    DomainConfirmed = 21,
 
     AccountChanged = 30,
     AccountDeleted = 31,

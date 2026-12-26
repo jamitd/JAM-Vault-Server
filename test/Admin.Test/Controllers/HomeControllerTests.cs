@@ -5,6 +5,7 @@ using Bit.Admin.Customers;
 using Bit.Admin.Services;
 using Bit.Admin.Updates;
 using Bit.Core.Billing.AccountPlans.Repositories;
+using Bit.Core.Partner.Queries;
 using Bit.Core.Settings;
 using Bit.Test.Common.MockedHttpClient;
 using Bitwarden.Server.Sdk.Environment;
@@ -54,6 +55,7 @@ public class HomeControllerTests
         Substitute.For<IBitwardenEnvironment>(),
         Substitute.For<ICustomerRepository>(),
         Substitute.For<IActivityReader>(),
+        Substitute.For<IPartnerWaitingDomainsQuery>(),
         Substitute.For<IAccessControlService>(),
         Substitute.For<IServerUpdates>(),
         TimeProvider.System);

@@ -52,4 +52,5 @@ public enum Permission
     Tools_CreateEditTransaction,
     Tools_ManagePlanMigrationCohorts,
     Tools_ManageServerUpdates,
+    Tools_ConfirmPartnerDomains,
 }

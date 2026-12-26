@@ -48,6 +48,7 @@ public static class RolePermissionMapping
                 Permission.Org_Billing_LaunchGateway,
                 Permission.Tools_ChargeBrainTreeCustomer,
                 Permission.Tools_PromoteAdmin,
+                Permission.Tools_ConfirmPartnerDomains,
                 Permission.Tools_GenerateLicenseFile,
                 Permission.Tools_ManageTaxRates,
                 Permission.Org_InitiateSalesAssistedTrial,
@@ -101,6 +102,7 @@ public static class RolePermissionMapping
                 Permission.Tools_ManageTaxRates,
                 Permission.Tools_CreateEditTransaction,
                 Permission.Tools_ManagePlanMigrationCohorts,
+                Permission.Tools_ConfirmPartnerDomains,
                 Permission.Org_InitiateSalesAssistedTrial,
                 Permission.Org_ExtendTrial
             }
