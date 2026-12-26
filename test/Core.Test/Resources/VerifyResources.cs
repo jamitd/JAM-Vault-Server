@@ -20,7 +20,7 @@ public class VerifyResources
 
     public static IEnumerable<object[]> GetResources()
     {
-        yield return new[] { "Bit.Core.licensing.cer" };
+        yield return new[] { "Bit.Core.licensing_dev.cer" };
         yield return new[] { "Bit.Core.MailTemplates.Handlebars.AddedCredit.html.hbs" };
         yield return new[] { "Bit.Core.MailTemplates.Handlebars.Layouts.Basic.html.hbs" };
     }

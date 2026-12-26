@@ -2,16 +2,6 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
-      "Kralizek.AutoFixture.Extensions.MockHttp": {
-        "type": "Direct",
-        "requested": "[2.2.1, 2.2.1]",
-        "resolved": "2.2.1",
-        "contentHash": "yNpYOT8k6L9PVS2YPoAe72IjILqGfPixKDzPsAFMz2aVyrmgGjirqORQa+bQNe+Qs5ytB+p41uzy4F9mjUuP9w==",
-        "dependencies": {
-          "AutoFixture": "4.18.1",
-          "RichardSzalay.MockHttp": "7.0.0"
-        }
-      },
       "Microsoft.NET.Test.Sdk": {
         "type": "Direct",
         "requested": "[18.7.0, 18.7.0]",
@@ -72,14 +62,6 @@
         "dependencies": {
           "AspNetCoreRateLimit": "5.0.0",
           "StackExchange.Redis": "2.6.80"
-        }
-      },
-      "AutoFixture": {
-        "type": "Transitive",
-        "resolved": "4.18.1",
-        "contentHash": "BmWZDY4fkrYOyd5/CTBOeXbzsNwV8kI4kDi/Ty1Y5F+WDHBVKxzfWlBE4RSicvZ+EOi2XDaN5uwdrHsItLW6Kw==",
-        "dependencies": {
-          "Fare": "[2.1.1, 3.0.0)"
         }
       },
       "AWSSDK.Core": {
@@ -331,14 +313,6 @@
         "contentHash": "BZUJplORCBO1PVDFT5v7HDYAlpgHAkay5N9vzRpJ/sBm+GU44pxNlo7v95Ym0tvUeKy0WWWv/iE4FjErYoZUHQ==",
         "dependencies": {
           "Microsoft.IdentityModel.JsonWebTokens": "6.34.0"
-        }
-      },
-      "Fare": {
-        "type": "Transitive",
-        "resolved": "2.1.1",
-        "contentHash": "HaI8puqA66YU7/9cK4Sgbs1taUTP1Ssa4QT2PIzqJ7GvAbN1QgkjbRsjH+FSbMh1MJdvS0CIwQNLtFT+KF6KpA==",
-        "dependencies": {
-          "NETStandard.Library": "1.6.1"
         }
       },
       "Fido2": {
@@ -1198,11 +1172,6 @@
         "dependencies": {
           "System.Threading.RateLimiting": "8.0.0"
         }
-      },
-      "RichardSzalay.MockHttp": {
-        "type": "Transitive",
-        "resolved": "7.0.0",
-        "contentHash": "QwnauYiaywp65QKFnP+wvgiQ2D8Pv888qB2dyfd7MSVDF06sIvxqASenk+RxsWybyyt+Hu1Y251wQxpHTv3UYg=="
       },
       "SendGrid": {
         "type": "Transitive",

@@ -17,7 +17,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="licensing.cer" />
     <EmbeddedResource Include="licensing_dev.cer" />
 
     <!-- Email templates uses .hbs extension, they must be included for emails to work -->

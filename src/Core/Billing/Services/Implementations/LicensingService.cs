@@ -22,7 +22,6 @@ using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Settings;
 using Bit.Core.Utilities;
-using Duende.IdentityModel;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -32,7 +31,6 @@ namespace Bit.Core.Billing.Services;
 
 public class LicensingService : ILicensingService
 {
-    private const string _productionCertThumbprint = "‎B34876439FCDA2846505B2EFBBA6C4A951313EBE";
     private const string _developmentCertThumbprint = "207E64A231E8AA32AAF68A61037C075EBEBD553F";
     private readonly X509Certificate2 _creationCertificate;
     private readonly HashSet<X509Certificate2> _verificationCertificates;
@@ -71,71 +69,82 @@ public class LicensingService : ILicensingService
         _organizationAbilityCacheService = organizationAbilityCacheService;
 
 
-        // Load license creation cert
-        var creationCertThumbprint = environment.IsDevelopment() ? _developmentCertThumbprint : _productionCertThumbprint;
-        _verificationCertificates = new HashSet<X509Certificate2>();
+        _verificationCertificates = [];
         if (_globalSettings.SelfHosted)
         {
-            X509Certificate2 devCert = null;
-            X509Certificate2 prodCert = CoreHelpers.GetEmbeddedCertificateAsync("licensing.cer", null).GetAwaiter().GetResult();
-
-            if (environment.IsDevelopment())
-            {
-                devCert = CoreHelpers.GetEmbeddedCertificateAsync("licensing_dev.cer", null).GetAwaiter().GetResult();
-                _creationCertificate = devCert;
-                // All self host envs accept prod cert. Creation cert added below to handle dev self-hosts
-                _verificationCertificates.Add(prodCert);
-            }
-            else
-            {
-                _creationCertificate = prodCert;
-            }
-
-            // non-production environments can use dev cert-generated licenses
-            if (!environment.IsProduction())
-            {
-                devCert ??= CoreHelpers.GetEmbeddedCertificateAsync("licensing_dev.cer", null).GetAwaiter().GetResult();
-                _verificationCertificates.Add(devCert);
-            }
-        }
-        else if (CoreHelpers.SettingHasValue(_globalSettings.LicenseCertificatePath) && CoreHelpers.SettingHasValue(_globalSettings.LicenseCertificatePassword))
-        {
-            _creationCertificate = CoreHelpers.GetCertificate(_globalSettings.LicenseCertificatePath, _globalSettings.LicenseCertificatePassword);
-        }
-        else if (CoreHelpers.SettingHasValue(_globalSettings.Storage?.ConnectionString) &&
-            CoreHelpers.SettingHasValue(_globalSettings.LicenseCertificatePassword))
-        {
-            _creationCertificate = CoreHelpers.GetBlobCertificateAsync(globalSettings.Storage.ConnectionString, "certificates",
-                "licensing.pfx", _globalSettings.LicenseCertificatePassword)
-                .GetAwaiter().GetResult();
+            LoadSelfHostedVerificationCertificates(environment);
         }
         else
         {
-            _creationCertificate = CoreHelpers.GetCertificate(creationCertThumbprint);
-        }
-        // Creation cert can always be used to verify
-        _verificationCertificates.Add(_creationCertificate);
-
-        if (_creationCertificate == null || !_creationCertificate.Thumbprint.Equals(CoreHelpers.CleanCertificateThumbprint(creationCertThumbprint),
-            StringComparison.InvariantCultureIgnoreCase))
-        {
-            throw new Exception("Invalid licensing certificate.");
-        }
-        var allowedThumbprints = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            CoreHelpers.CleanCertificateThumbprint(_productionCertThumbprint),
-            CoreHelpers.CleanCertificateThumbprint(_developmentCertThumbprint)
-        };
-        if (_verificationCertificates is null || _verificationCertificates.Count == 0
-            || _verificationCertificates.Any(c => !allowedThumbprints.Contains(c.Thumbprint)))
-        {
-            throw new Exception("Invalid license verifying certificate.");
+            _creationCertificate = LoadCreationCertificate(environment) ??
+                throw new Exception("Invalid licensing certificate.");
+            // Creation cert can always be used to verify
+            _verificationCertificates.Add(_creationCertificate);
         }
 
         if (_globalSettings.SelfHosted && !CoreHelpers.SettingHasValue(_globalSettings.LicenseDirectory))
         {
             throw new InvalidOperationException("No license directory.");
         }
+    }
+
+    private void LoadSelfHostedVerificationCertificates(IWebHostEnvironment environment)
+    {
+        // Non-production environments can use dev cert-generated licenses
+        if (!environment.IsProduction())
+        {
+            _verificationCertificates.Add(
+                CoreHelpers.GetEmbeddedCertificateAsync("licensing_dev.cer", null).GetAwaiter().GetResult());
+        }
+
+        if (!CoreHelpers.SettingHasValue(_globalSettings.LicenseCertificatePath))
+        {
+            if (environment.IsProduction())
+            {
+                _logger.LogWarning(Core.Constants.BypassFiltersEventId,
+                    "No licensing certificate is configured. Organization and premium licenses will be rejected.");
+            }
+
+            return;
+        }
+
+        // Stop here rather than carry on without the certificate, because the daily license check would then
+        // disable every organization on this server.
+        if (!File.Exists(_globalSettings.LicenseCertificatePath))
+        {
+            throw new InvalidOperationException("The configured licensing certificate was not found.");
+        }
+
+        var certificate = CoreHelpers.GetCertificate(_globalSettings.LicenseCertificatePath,
+            _globalSettings.LicenseCertificatePassword);
+        if (environment.IsProduction() && certificate.HasPrivateKey)
+        {
+            throw new InvalidOperationException(
+                "The licensing certificate on a self-hosted server must not contain the private signing key. " +
+                "Use the public .cer file.");
+        }
+
+        _verificationCertificates.Add(certificate);
+    }
+
+    private X509Certificate2 LoadCreationCertificate(IWebHostEnvironment environment)
+    {
+        if (CoreHelpers.SettingHasValue(_globalSettings.LicenseCertificatePath) &&
+            CoreHelpers.SettingHasValue(_globalSettings.LicenseCertificatePassword))
+        {
+            return CoreHelpers.GetCertificate(_globalSettings.LicenseCertificatePath,
+                _globalSettings.LicenseCertificatePassword);
+        }
+
+        if (CoreHelpers.SettingHasValue(_globalSettings.Storage?.ConnectionString) &&
+            CoreHelpers.SettingHasValue(_globalSettings.LicenseCertificatePassword))
+        {
+            return CoreHelpers.GetBlobCertificateAsync(_globalSettings.Storage.ConnectionString, "certificates",
+                "licensing.pfx", _globalSettings.LicenseCertificatePassword)
+                .GetAwaiter().GetResult();
+        }
+
+        return environment.IsDevelopment() ? CoreHelpers.GetCertificate(_developmentCertThumbprint) : null;
     }
 
     public async Task ValidateOrganizationsAsync()
@@ -387,7 +396,7 @@ public class LicensingService : ILicensingService
             ValidateIssuerSigningKey = true,
             IssuerSigningKeys = _verificationCertificates.Select(c => new X509SecurityKey(c)),
             ValidateIssuer = true,
-            ValidIssuer = "bitwarden",
+            ValidIssuer = LicenseTokenGenerator.Issuer,
             ValidateAudience = true,
             ValidAudience = audience,
             ValidateLifetime = true,
@@ -430,28 +439,9 @@ public class LicensingService : ILicensingService
         return GenerateToken(claims, audience);
     }
 
-    private string GenerateToken(List<Claim> claims, string audience)
-    {
-        if (claims.All(claim => claim.Type != JwtClaimTypes.JwtId))
-        {
-            claims.Add(new Claim(JwtClaimTypes.JwtId, Guid.NewGuid().ToString()));
-        }
-
-        var securityKey = new RsaSecurityKey(_creationCertificate.GetRSAPrivateKey());
-        var tokenDescriptor = new SecurityTokenDescriptor
-        {
-            Subject = new ClaimsIdentity(claims),
-            Issuer = "bitwarden",
-            Audience = audience,
-            NotBefore = DateTime.UtcNow,
-            Expires = DateTime.UtcNow.AddYears(1), // Org expiration is a claim
-            SigningCredentials = new SigningCredentials(securityKey, SecurityAlgorithms.RsaSha256Signature)
-        };
-
-        var tokenHandler = new JwtSecurityTokenHandler();
-        var token = tokenHandler.CreateToken(tokenDescriptor);
-        return tokenHandler.WriteToken(token);
-    }
+    private string GenerateToken(List<Claim> claims, string audience) =>
+        // Org expiration is a claim
+        LicenseTokenGenerator.Generate(_creationCertificate, claims, audience, DateTime.UtcNow.AddYears(1));
 
     public async Task WriteUserLicenseAsync(User user, UserLicense license)
     {

@@ -14,6 +14,10 @@ public class AdminSettings
     // Null disables the job.
     public int? DeleteTrashDaysAgo { get; set; }
 
+    // Address of a version.json file that lists the newest releases, shown on the dashboard.
+    // Leave empty to turn the check off, so the Admin Portal contacts nobody.
+    public string LatestVersionUri { get; set; }
+
     // Kill switch for the email magic-link login flow. Set to false to require SSO exclusively -
     // useful in environments where the operator wants all admin access to flow through an audited IdP.
     public bool EnablePasswordlessLogin { get; set; } = true;

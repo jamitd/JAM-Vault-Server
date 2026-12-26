@@ -8,6 +8,7 @@ using Bit.Core.Settings;
 using Bitwarden.Server.Sdk.Environment;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 
 namespace Bit.Admin.Controllers;
@@ -17,13 +18,20 @@ public class HomeController : Controller
     public const string ExternalHttpClientName = "HomeControllerExternal";
 
     private readonly GlobalSettings _globalSettings;
+    private readonly AdminSettings _adminSettings;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<HomeController> _logger;
     private readonly IBitwardenEnvironment _bitwardenEnvironment;
 
-    public HomeController(GlobalSettings globalSettings, IHttpClientFactory httpClientFactory, ILogger<HomeController> logger, IBitwardenEnvironment bitwardenEnvironment)
+    public HomeController(
+        GlobalSettings globalSettings,
+        IOptions<AdminSettings> adminSettings,
+        IHttpClientFactory httpClientFactory,
+        ILogger<HomeController> logger,
+        IBitwardenEnvironment bitwardenEnvironment)
     {
         _globalSettings = globalSettings;
+        _adminSettings = adminSettings.Value;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _bitwardenEnvironment = bitwardenEnvironment;
@@ -50,7 +58,12 @@ public class HomeController : Controller
 
     public async Task<IActionResult> GetLatestVersion(ProjectType project, CancellationToken cancellationToken)
     {
-        var requestUri = $"https://selfhost.bitwarden.com/version.json";
+        var requestUri = _adminSettings.LatestVersionUri;
+        if (string.IsNullOrWhiteSpace(requestUri))
+        {
+            return new JsonResult("-");
+        }
+
         try
         {
             var response = await _httpClientFactory.CreateClient(ExternalHttpClientName).GetAsync(requestUri, cancellationToken);

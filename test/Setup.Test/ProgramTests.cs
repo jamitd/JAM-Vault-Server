@@ -1,10 +1,7 @@
-﻿using System.Net;
-using System.Net.Http.Json;
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Bit.Setup;
 using NSubstitute;
-using RichardSzalay.MockHttp;
 
 namespace Setup.Test;
 
@@ -16,22 +13,8 @@ public class ProgramTests
         var tempDir = Directory.CreateTempSubdirectory();
         try
         {
-            var installationId = $"{Guid.NewGuid()}";
             var testApp = Substitute.For<Application>();
             testApp.RootDirectory.Returns(tempDir.FullName);
-            testApp
-                .ReadInput(Arg.Any<string>())
-                .Returns(c =>
-                {
-                    var prompt = c.Arg<string>();
-                    return prompt switch
-                    {
-                        "Enter your installation id (get at https://bitwarden.com/host)" => installationId,
-                        "Enter your installation key" => "test-key",
-                        "Enter your region (US/EU) [US]" => "",
-                        _ => throw new NotImplementedException($"Prompt not configured: {prompt}"),
-                    };
-                });
             testApp
                 .ReadQuestion(Arg.Any<string>())
                 .Returns(c =>
@@ -44,16 +27,6 @@ public class ProgramTests
                         _ => throw new NotImplementedException(prompt),
                     };
                 });
-
-            var mockHandler = new MockHttpMessageHandler();
-
-            mockHandler
-                .Expect(HttpMethod.Get, $"https://api.bitwarden.com/installations/{installationId}")
-                .Respond(HttpStatusCode.OK, JsonContent.Create(new { enabled = true, }));
-
-            testApp
-                .GetHttpClient()
-                .Returns(mockHandler.ToHttpClient());
 
             Program.MainCore([
                 "-install",
@@ -88,13 +61,11 @@ public class ProgramTests
 
             var names = cert.SubjectName.EnumerateRelativeDistinguishedNames().ToList();
 
-            Assert.Equal(6, names.Count);
+            Assert.Equal(4, names.Count);
 
-            Assert.Contains(names, n => n.GetSingleElementType().FriendlyName == "C" && n.GetSingleElementValue() == "US");
-            Assert.Contains(names, n => n.GetSingleElementType().FriendlyName == "S" && n.GetSingleElementValue() == "California");
-            Assert.Contains(names, n => n.GetSingleElementType().FriendlyName == "L" && n.GetSingleElementValue() == "Santa Barbara");
-            Assert.Contains(names, n => n.GetSingleElementType().FriendlyName == "O" && n.GetSingleElementValue() == "Bitwarden Inc.");
-            Assert.Contains(names, n => n.GetSingleElementType().FriendlyName == "OU" && n.GetSingleElementValue() == "Bitwarden");
+            Assert.Contains(names, n => n.GetSingleElementType().FriendlyName == "C" && n.GetSingleElementValue() == "GB");
+            Assert.Contains(names, n => n.GetSingleElementType().FriendlyName == "O" && n.GetSingleElementValue() == "JAM IT & Design");
+            Assert.Contains(names, n => n.GetSingleElementType().FriendlyName == "OU" && n.GetSingleElementValue() == "JAM Vault");
             Assert.Contains(names, n => n.GetSingleElementType().FriendlyName == "CN" && n.GetSingleElementValue() == "example.com");
 
             Assert.Equal(3, cert.Extensions.Count);
@@ -122,7 +93,11 @@ public class ProgramTests
             Assert.Equal(4096, rsa.KeySize);
             Assert.Equal("RSA", rsa.KeyExchangeAlgorithm);
 
-            // Assert other things
+            // The installer creates its own installation ID
+            var env = await File.ReadAllLinesAsync(Path.Combine(tempDir.FullName, "env", "global.override.env"),
+                TestContext.Current.CancellationToken);
+            var id = Assert.Single(env, l => l.StartsWith("globalSettings__installation__id=")).Split('=')[1];
+            Assert.NotEqual(Guid.Empty, Guid.Parse(id));
         }
         finally
         {
