@@ -5,7 +5,6 @@ using Bit.Api.IntegrationTest.Factories;
 using Bit.Api.IntegrationTest.Helpers;
 using Bit.Api.Models.Public.Response;
 using Bit.Core.AdminConsole.Entities;
-using Bit.Core.AdminConsole.Enums.Provider;
 using Bit.Core.AdminConsole.Repositories;
 using Bit.Core.Billing.Enums;
 using Bit.Core.Entities;
@@ -22,7 +21,6 @@ namespace Bit.Api.IntegrationTest.AdminConsole.Controllers;
 
 public class CollectionsControllerTests : IClassFixture<ApiApplicationFactory>, IAsyncLifetime
 {
-
     private readonly HttpClient _client;
     private readonly ApiApplicationFactory _factory;
     private readonly LoginHelper _loginHelper;
@@ -321,26 +319,6 @@ public class CollectionsControllerTests : IClassFixture<ApiApplicationFactory>, 
             $"organizations/{_organization.Id}/collections/access");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task GetAllWithAccess_AsProviderUser_LogsProviderAccess()
-    {
-        // Arrange: a provider user who is not a member of the organization
-        var providerUserEmail = $"provider-{Guid.NewGuid()}@example.com";
-        await _factory.LoginWithNewAccount(providerUserEmail);
-        var provider = await ProviderTestHelpers.CreateProviderAndLinkToOrganizationAsync(
-            _factory, _organization.Id, ProviderType.Msp);
-        await ProviderTestHelpers.CreateProviderUserAsync(
-            _factory, provider.Id, providerUserEmail, ProviderUserType.ProviderAdmin);
-        await _loginHelper.LoginAsync(providerUserEmail);
-
-        // Act
-        var response = await _client.GetAsync($"organizations/{_organization.Id}/collections/access");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains(await GetOrganizationEventsAsync(), e => e.Type == EventType.Organization_VaultAccessed);
     }
 
     private async Task<IEnumerable<IEvent>> GetOrganizationEventsAsync()

@@ -1,58 +1,46 @@
-﻿using Bit.Api.Utilities;
-using Bit.Core;
-using Bit.Core.AdminConsole.OrganizationFeatures.Organizations;
-using Bit.Core.Context;
-using Bit.Core.Settings;
+﻿using System.Globalization;
 using AspNetCoreRateLimit;
-using Stripe;
-using Bit.Core.Utilities;
-using Duende.IdentityModel;
-using System.Globalization;
 using Bit.Api.Auth.Models.Request;
+using Bit.Api.Auth.Models.Request.WebAuthn;
 using Bit.Api.KeyManagement.Models.Requests;
 using Bit.Api.KeyManagement.Validators;
 using Bit.Api.Tools.Models.Request;
+using Bit.Api.Utilities;
 using Bit.Api.Vault.Models.Request;
+using Bit.Core;
+using Bit.Core.AdminConsole.OrganizationFeatures.Organizations;
 using Bit.Core.Auth.Entities;
-using Bit.SharedWeb.Health;
-using Microsoft.OpenApi;
-using Bit.SharedWeb.Utilities;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Quartz;
-using Bit.Core.Auth.UserFeatures;
-using Bit.Core.Entities;
-using Bit.Core.Billing.Extensions;
-using Bit.Core.OrganizationFeatures.OrganizationSubscriptions;
-using Bit.Core.Tools.Entities;
-using Bit.Core.Vault.Entities;
-using Bit.Api.Auth.Models.Request.WebAuthn;
-using Bit.Core.Auth.Models.Data;
-using Bit.Core.Auth.Identity.TokenProviders;
-using Bit.Core.Tools.ImportFeatures;
-using Bit.Core.Auth.Models.Api.Request;
-using Bit.Core.Dirt.Reports.ReportFeatures;
-using Bit.Core.Tools.SendFeatures;
-using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Auth.Identity;
+using Bit.Core.Auth.Identity.TokenProviders;
+using Bit.Core.Auth.IdentityServer;
+using Bit.Core.Auth.Models.Api.Request;
+using Bit.Core.Auth.Models.Data;
+using Bit.Core.Auth.UserFeatures;
+using Bit.Core.Billing.Extensions;
+using Bit.Core.Context;
+using Bit.Core.Dirt.Reports.ReportFeatures;
+using Bit.Core.Entities;
 using Bit.Core.Enums;
+using Bit.Core.OrganizationFeatures.OrganizationSubscriptions;
+using Bit.Core.Settings;
+using Bit.Core.Tools.Entities;
+using Bit.Core.Tools.ImportFeatures;
+using Bit.Core.Tools.SendFeatures;
+using Bit.Core.Utilities;
+using Bit.Core.Vault.Entities;
+using Bit.CurrentUser;
 using Bit.HttpExtensions;
 using Bit.OrganizationKeys;
+using Bit.SharedWeb.Health;
+using Bit.SharedWeb.Utilities;
 using Bit.Subscriptions.Organization;
 using Bit.Subscriptions.User;
-using Bit.CurrentUser;
-
-
-#if !OSS
-using Bit.Commercial.Core.SecretsManager;
-using Bit.Commercial.Core.Utilities;
-using Bit.Commercial.Infrastructure.EntityFramework.SecretsManager;
-using Bit.Services.Pam.AccessConnector;
-using Bit.Api.Pam.AccessConnector;
-using Bit.Services.Pam.Api.Endpoints;
-using Bit.Services.Pam.AccessConnector.Jobs;
-using Bit.Services.Pam.Utilities;
-#endif
+using Duende.IdentityModel;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.OpenApi;
+using Quartz;
+using Stripe;
 
 namespace Bit.Api;
 
@@ -219,18 +207,7 @@ public class Startup
             services.AddHealthChecks(globalSettings);
         }
 
-#if OSS
         services.AddOosServices();
-#else
-        services.AddCommercialCoreServices();
-        services.AddCommercialSecretsManagerServices();
-        services.AddSecretsManagerEfRepositories();
-        services.AddPamServices();
-        services.Configure<PamRotationOptions>(Configuration.GetSection("globalSettings:pam:rotation"));
-        Jobs.JobsHostedService.AddCommercialSecretsManagerJobServices(services);
-        services.AddPamJobServices();
-        services.AddOpenApiEndpointDataSource(MapPamRotationAttemptCipherEndpoints);
-#endif
 
         // Billing subscriptions minimal API libraries
         services.AddUserSubscriptions();
@@ -255,7 +232,8 @@ public class Startup
         {
             config.Conventions.Add(new ApiExplorerGroupConvention());
             config.Conventions.Add(new PublicApiControllersModelConvention());
-        });
+        }).ConfigureApplicationPartManager(manager =>
+            manager.FeatureProviders.Add(new OpenSourceControllerFeatureProvider()));
 
         // Required for ApiExplorer to enumerate Minimal API endpoints (e.g. PAM) so they appear in the OpenAPI spec.
         services.AddEndpointsApiExplorer();
@@ -324,12 +302,6 @@ public class Startup
             endpoints.MapDefaultControllerRoute();
             endpoints.MapVersionEndpoint();
             MapOrganizationKeysEndpoints(endpoints);
-
-#if !OSS
-            // PAM is a commercial feature; its Minimal API endpoints are only mapped in non-OSS builds.
-            endpoints.MapPamEndpoints();
-            MapPamRotationAttemptCipherEndpoints(endpoints);
-#endif
 
             if (!globalSettings.SelfHosted)
             {
@@ -439,16 +411,6 @@ public class Startup
         // Log startup
         logger.LogInformation(Constants.BypassFiltersEventId, "{Project} started.", globalSettings.ProjectName);
     }
-
-#if !OSS
-    /// <summary>The PAM rotation cipher routes, mapped here because the PAM library cannot reference the cipher wire contract.</summary>
-    private static void MapPamRotationAttemptCipherEndpoints(IEndpointRouteBuilder endpoints)
-    {
-        endpoints.MapGroup("/access-connectors/rotation/attempts")
-            .WithPamAccessConnectorMachineDefaults()
-            .MapRotationAttemptCipherEndpoints();
-    }
-#endif
 
     private static void MapOrganizationKeysEndpoints(IEndpointRouteBuilder endpoints)
     {

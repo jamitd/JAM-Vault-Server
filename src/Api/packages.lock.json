@@ -1248,21 +1248,6 @@
       "clients": {
         "type": "Project"
       },
-      "commercial.core": {
-        "type": "Project",
-        "dependencies": {
-          "Core": "[2026.12.0, )",
-          "CsvHelper": "[33.1.0, 33.1.0]"
-        }
-      },
-      "commercial.infrastructure.entityframework": {
-        "type": "Project",
-        "dependencies": {
-          "AutoMapper": "[14.0.0, 14.0.0]",
-          "Core": "[2026.12.0, )",
-          "Infrastructure.EntityFramework": "[2026.12.0, )"
-        }
-      },
       "core": {
         "type": "Project",
         "dependencies": {
@@ -1406,15 +1391,6 @@
           "CurrentUser": "[0.0.1, )",
           "ExceptionHandling": "[0.0.1, )",
           "OrganizationAuthorization": "[0.0.1, )"
-        }
-      },
-      "pam": {
-        "type": "Project",
-        "dependencies": {
-          "Core": "[2026.12.0, )",
-          "HttpExtensions": "[2026.12.0, )",
-          "OrganizationAuthorization": "[0.0.1, )",
-          "Pam.Domain": "[2026.12.0, )"
         }
       },
       "pam.domain": {

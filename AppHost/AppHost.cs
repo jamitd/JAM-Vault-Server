@@ -16,7 +16,6 @@ builder.ConfigureDatabaseMigrations(databases, secretsSetup, databaseMigrations)
 var azurite = builder.ConfigureAzurite(devTools).WithParentRelationship(supportingServices);
 var mail = builder.ConfigureMailCatcher().WithParentRelationship(supportingServices);
 builder.ConfigureRedis().WithParentRelationship(supportingServices);
-builder.ConfigureIdp().WithParentRelationship(supportingServices);
 var services = builder.ConfigureMonolithServices(databases, secretsSetup, mail, azurite, server);
 builder.ConfigureSeeder().WithParentRelationship(devTools);
 builder.ConfigureSeederApi(secretsSetup).WithParentRelationship(devTools);

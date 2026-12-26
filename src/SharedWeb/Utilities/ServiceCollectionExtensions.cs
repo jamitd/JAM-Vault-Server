@@ -9,6 +9,8 @@ using AspNetCoreRateLimit;
 using Bit.Core.AdminConsole.AbilitiesCache;
 using Bit.Core.AdminConsole.Models.Business.Tokenables;
 using Bit.Core.AdminConsole.OrganizationFeatures.Policies;
+using Bit.Core.AdminConsole.Providers.Interfaces;
+using Bit.Core.AdminConsole.Providers.Interfaces.NoopImplementations;
 using Bit.Core.AdminConsole.Services;
 using Bit.Core.AdminConsole.Services.Implementations;
 using Bit.Core.AdminConsole.Services.NoopImplementations;
@@ -23,6 +25,8 @@ using Bit.Core.Auth.Services.Implementations;
 using Bit.Core.Auth.UserFeatures;
 using Bit.Core.Auth.UserFeatures.Devices;
 using Bit.Core.Auth.UserFeatures.EmergencyAccess;
+using Bit.Core.Billing.Providers.Queries;
+using Bit.Core.Billing.Providers.Queries.NoopImplementations;
 using Bit.Core.Billing.Providers.Services;
 using Bit.Core.Billing.Providers.Services.NoopImplementations;
 using Bit.Core.Billing.Services;
@@ -397,6 +401,10 @@ public static class ServiceCollectionExtensions
         }
     }
 
+    /// <summary>
+    /// Registers stand-ins for the provider and Secrets Manager services that have no open source implementation, so
+    /// that anything depending on them can still be constructed.
+    /// </summary>
     public static void AddOosServices(this IServiceCollection services)
     {
         services.AddScoped<IProviderService, NoopProviderService>();
@@ -404,7 +412,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISecretRepository, NoopSecretRepository>();
         services.AddScoped<ISecretVersionRepository, NoopSecretVersionRepository>();
         services.AddScoped<IProjectRepository, NoopProjectRepository>();
+        services.AddScoped<IAccessPolicyRepository, NoopAccessPolicyRepository>();
         services.AddTransient<IBusinessUnitConverter, NoopBusinessUnitConverter>();
+        services.AddScoped<ICreateProviderCommand, NoopCreateProviderCommand>();
+        services.AddScoped<IRemoveOrganizationFromProviderCommand, NoopRemoveOrganizationFromProviderCommand>();
+        services.AddTransient<IProviderBillingService, NoopProviderBillingService>();
+        services.AddTransient<IGetProviderWarningsQuery, NoopGetProviderWarningsQuery>();
     }
 
     public static void AddNoopServices(this IServiceCollection services)

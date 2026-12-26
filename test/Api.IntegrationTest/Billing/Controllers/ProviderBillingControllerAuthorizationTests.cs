@@ -108,31 +108,6 @@ public class ProviderBillingControllerAuthorizationTests : IClassFixture<ApiAppl
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    /// <summary>
-    /// Reproduces VULN-565: the attacker requests the victim's invoiceId through their OWN provider's
-    /// route, which passes authorization. The report must be scoped to the authorized provider, so
-    /// none of the victim provider's client billing data may be returned.
-    /// </summary>
-    [Fact]
-    public async Task GenerateClientInvoiceReport_ForInvoiceOwnedByAnotherProvider_DoesNotReturnVictimData()
-    {
-        await _loginHelper.LoginAsync(_attackerAdminEmail);
-
-        var response = await _client.GetAsync(
-            $"providers/{_attackerProvider.Id}/billing/invoices/{_victimInvoiceId}");
-
-        var body = await response.Content.ReadAsStringAsync();
-
-        // Core security invariant: the authorized provider does not own this invoice, so the victim
-        // provider's client billing data must not appear anywhere in the response.
-        Assert.DoesNotContain(VictimClientName, body);
-        Assert.DoesNotContain(VictimPlanName, body);
-
-        // The endpoint must not hand back a CSV for an invoice the provider doesn't own; the
-        // authorized provider has no such invoice, so the scoped lookup yields nothing -> 404.
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
-
     private static Task<Provider> CreateBillableProviderAsync(IProviderRepository providerRepository, string name) =>
         providerRepository.CreateAsync(new Provider
         {
