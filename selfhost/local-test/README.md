@@ -41,7 +41,7 @@ The Admin page has no password. It emails a sign-in link, and in this test every
 The black window from **1-Start** shows both addresses. They are the JAM Vault address with `/admin` or `/inbox` added,
 such as <https://localhost:8787/admin> and <https://localhost:8787/inbox>.
 
-1. Open the `/admin` address. Type `admin@example.com` and select the button that emails the link.
+1. Open the `/admin` address. Type `admin@example.com` and select **Continue**.
 2. Open the `/inbox` address in a new tab. Select the email called **[Admin] Continue Logging In**.
 3. Select **Log In Now** in the email. The Admin page opens in a new tab.
 
