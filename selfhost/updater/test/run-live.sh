@@ -110,7 +110,6 @@ release 10 "jam-build.yml jam-approve.yml"
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v jam-vault-updater-state:/state -v "$root:$root" \
     -e JAM_VAULT_MODE=live -e "JAM_VAULT_ROOT=$root" -e JAM_VAULT_REPOSITORY=$REPOSITORY "$REPOSITORY:updater-10" bootstrap
 updater start
-sudo chown "$(id -u):$(id -g)" "$root"
 # The address, no Let's Encrypt, no certificate of our own, and yes to a self-signed one
 printf 'vault.example.test\nn\nn\ny\n' | "$root/jam-vault.sh" install
 "$root/jam-vault.sh" start

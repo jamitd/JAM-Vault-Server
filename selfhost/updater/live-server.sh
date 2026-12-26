@@ -23,7 +23,9 @@ server_options() {
 
 server_prepare() {
     [ -d "$ROOT" ] || fail "Start this with -v $ROOT:$ROOT so that it can reach the JAM Vault folder."
-    mkdir -p "$ROOT/updates/status" "$ROOT/updates/requests"
+    mkdir -p "$ROOT/updates/status" "$ROOT/updates/requests" "$ROOT/backups"
+    # jam-vault.sh uses these too, when the server's own user runs it
+    chown "$(stat -c %u:%g "$ROOT")" "$ROOT/updates" "$ROOT/backups"
 }
 
 server_address() {

@@ -15,9 +15,9 @@ has the details.
 | Item | Details |
 |---|---|
 | A server | Ubuntu Server 24.04 LTS, 64-bit Intel or AMD. ARM servers will not work, because Microsoft SQL Server does not run on them. |
-| Size | 4 processors, 16 GB memory and 100 GB SSD **(guess)**. Building the web app uses the most memory. Running a small pilot needs less. |
+| Size | 4 processors, 8 GB memory and 100 GB SSD **(guess)**. |
 | Open ports | 80 and 443 to everyone. 22 (SSH) only to your own IP address. Nothing else. |
-| Outgoing access | Ports 443 and 80 while building, and your mail server's port, usually 587. |
+| Outgoing access | Ports 443 and 80, and your mail server's port, usually 587. |
 | DNS | Access to the DNS settings for `jamitd.co.uk`. |
 | Email | An SMTP account to send from: server name, port, username and password. |
 | A trusted computer | Your own PC, for signing licences. It is **not** the server. |
@@ -52,7 +52,7 @@ One more thing has to be settled:
 
    ```bash
    sudo apt update && sudo apt upgrade -y
-   sudo apt install -y docker.io docker-compose-v2 docker-buildx git gnupg
+   sudo apt install -y docker.io docker-compose-v2 gnupg
    sudo usermod -aG docker "$USER"
    sudo mkdir -p /opt/jam-vault && sudo chown "$USER" /opt/jam-vault
    ```
@@ -61,19 +61,22 @@ One more thing has to be settled:
 
 Anyone in the `docker` group has full control of the server, so give this user to nobody else.
 
-## Step 3: build JAM Vault
+## Step 3: approve a version and download it
 
-```bash
-cd /opt/jam-vault
-git clone https://github.com/jamitd/JAM-Vault-Server server
-git clone https://github.com/jamitd/JAM-Vault-Clients clients
-ln -s server/selfhost/jam-vault.sh jam-vault.sh
-./jam-vault.sh build
-```
+GitHub builds and tests every version. A live server accepts only the ones you approve.
 
-This can take an hour **(guess)**. It ends with `Built server ... and web ...`. The build downloads Microsoft, Node.js,
-Alpine and nginx components, and code packages from NuGet and npm. It downloads no Bitwarden server images. Some npm
-packages are published by Bitwarden, and they come from npm.
+1. Open <https://github.com/jamitd/JAM-Vault-Server/actions/workflows/jam-approve.yml>. On the right, select **Run
+   workflow**, then the green **Run workflow** button. Wait for a green tick, which takes about a minute.
+2. On the server, paste this and press **Enter**:
+
+   ```bash
+   docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v jam-vault-updater-state:/state \
+     -v /opt/jam-vault:/opt/jam-vault -e JAM_VAULT_MODE=live ghcr.io/jamitd/jam-vault:updater bootstrap
+   docker exec jam-vault-updater jam-vault start
+   cd /opt/jam-vault
+   ```
+
+It ends with `JAM Vault is downloaded`. From now on the updater runs by itself. See [Updates](#updates).
 
 ## Step 4: install
 
@@ -272,11 +275,31 @@ organisation, other than owners and admins, loses access to the business until t
 | Task | How |
 |---|---|
 | Renew the certificate | Run `./jam-vault.sh start` once a month. Let's Encrypt certificates last 90 days. JAM Vault is offline for a minute or two. |
-| Update | `git -C server pull && git -C clients pull && ./jam-vault.sh build && ./jam-vault.sh update ~/backups` |
+| Update | See [Updates](#updates) |
 | See errors | `docker logs jam-vault-identity`, or another name from `./jam-vault.sh status` |
 | Stop | `./jam-vault.sh stop` |
 
-An update changes the database, so going back to an older version means restoring the backup made by `update`.
+### Updates
+
+The server checks every night at 3 am and installs the newest version **you have approved**. Nothing else is ever installed.
+
+1. Try the version on the test server or laptop first. It gets every version the night after it is made.
+2. Open <https://github.com/jamitd/JAM-Vault-Server/actions/workflows/jam-approve.yml>, select **Run workflow** on the right,
+   then the green **Run workflow** button. To approve an older one than the newest, type its version first.
+3. Wait for the night, or install it now: open the Admin page, select **Server updates**, **Check for updates**, then
+   **Install version ...**. JAM Vault is offline for a few minutes.
+
+Before an update, the database and settings are saved in `/opt/jam-vault/backups/before-update`. If the new version does not
+work, they are put back together with the old version, and the Admin page says so. These copies are on the same disk and are
+not encrypted, so they do not replace the backups in step 10.
+
+**Before going live**, make yourself the only one who can approve. On GitHub open **Settings**, **Environments**,
+**live-server**, tick **Required reviewers**, add yourself and select **Save protection rules**. Turn on two-factor sign-in
+for the GitHub account too: whoever controls it can publish and approve versions.
+
+To see what the updater did, run `docker logs jam-vault-updater`. To build the images on the server instead, put
+`JAM-Vault-Server` in `server` and `JAM-Vault-Clients` in `clients`, then use `./jam-vault.sh build` and
+`./jam-vault.sh update ~/backups`.
 
 **Sign-in limits.** Each IP address gets 10 sign-in attempts a minute. Everyone in one office usually shares an address,
 so a group signing in together may see "too many requests" and need to wait a minute. If you put another proxy or a
@@ -295,11 +318,13 @@ Tested on a temporary machine, with made-up data:
 - the API, sign-in and admin services running with the generated settings on a network with no internet access. They
   started, and made no attempt to reach an outside address during a one-minute watch
 - the sign-in limit, and that a caller cannot dodge it with a false address header
+- on GitHub, for every version: a new server starting with every service, an approved update, refusing a version that was not
+  approved, and going back from a broken one with the database as it was
 - signing licences, and that the server refuses one from another certificate or for another installation
 
 Not tested yet:
 
 - Sign in with Microsoft against the real Microsoft. The automated tests use a stand-in
-- `build`, apart from the database image
-- `start` and `update` with every service running, and `install` with Let's Encrypt
+- `build`, apart from the database image, and `install` with Let's Encrypt
+- approving a version, and updating a server with a real address
 - uploading a licence through the web vault, sending email, and the web, phone and desktop apps

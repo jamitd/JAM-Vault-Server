@@ -383,6 +383,9 @@ jobs:
           docker tag "$_PACKAGE:version-$VERSION" "$_PACKAGE:nightly"
           docker push "$_PACKAGE:nightly"
           updater=$(jq -r .images.updater release-files/release.json)
+          # The name that the set-up guide of a live server uses
+          docker tag "$_PACKAGE:updater-$VERSION" "$_PACKAGE:updater"
+          docker push "$_PACKAGE:updater"
           {
             echo "### Version $VERSION"
             echo "Updater: \`$_PACKAGE@$updater\`"
