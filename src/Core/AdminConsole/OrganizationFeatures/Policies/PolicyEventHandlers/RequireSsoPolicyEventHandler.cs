@@ -22,16 +22,18 @@ public class RequireSsoPolicyEventHandler : IPolicyValidationEvent, IEnforceDepe
     public async Task<string> ValidateAsync(SavePolicyModel policyRequest, Policy? currentPolicy)
     {
         var policyUpdate = policyRequest.PolicyUpdate;
+        var ssoConfig = await _ssoConfigRepository.GetByOrganizationIdAsync(policyUpdate.OrganizationId);
 
         if (policyUpdate is not { Enabled: true })
         {
-            var ssoConfig = await _ssoConfigRepository.GetByOrganizationIdAsync(policyUpdate.OrganizationId);
             return ssoConfig.ValidateDecryptionOptionsNotEnabled([
                 MemberDecryptionType.KeyConnector,
                 MemberDecryptionType.TrustedDeviceEncryption
             ]);
         }
 
-        return "";
+        return ssoConfig is { Enabled: true }
+            ? ""
+            : "Turn on single sign-on first. Otherwise members could not log in.";
     }
 }

@@ -1,19 +1,7 @@
-﻿using System.Globalization;
-using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
-using Bit.Core.Auth.Identity;
-using Bit.Core.Auth.IdentityServer;
-using Bit.Core.Enums;
-using Bit.Core.Settings;
-using Bit.IntegrationTestCommon.Factories;
-using Bit.Test.Common.Helpers;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
@@ -26,11 +14,6 @@ namespace Bit.IntegrationTestCommon;
 /// </summary>
 public static class ExternalCookieTestHelpers
 {
-    /// <summary>
-    /// The OpenID Connect scheme that Identity challenges for SSO logins.
-    /// </summary>
-    private const string IdentitySsoChallengeScheme = "sso";
-
     /// <summary>
     /// Signs <paramref name="principal"/> in to the cookie <paramref name="scheme"/> of the host that owns
     /// <paramref name="services"/>, and returns the cookie that the host writes to the response.
@@ -72,101 +55,6 @@ public static class ExternalCookieTestHelpers
     public static string GetCookieName(IServiceProvider services, string scheme) =>
         services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(scheme).Cookie.Name
         ?? throw new InvalidOperationException($"Cookie scheme '{scheme}' has no cookie name.");
-
-    /// <summary>
-    /// The cookie scheme that Identity's SSO OpenID Connect handler signs external logins in to.
-    /// </summary>
-    public static string GetIdentityExternalScheme(this IdentityApplicationFactory factory) =>
-        factory.Services.GetRequiredService<IOptionsMonitor<OpenIdConnectOptions>>()
-            .Get(IdentitySsoChallengeScheme).SignInScheme
-        ?? throw new InvalidOperationException("Identity's SSO handler has no sign-in scheme.");
-
-    /// <summary>
-    /// Sends the cookie to Identity's SSO external callback endpoint.
-    /// </summary>
-    public static Task<HttpContext> GetSsoExternalCallbackAsync(
-        this IdentityApplicationFactory factory,
-        string cookieName,
-        string cookieValue) =>
-        factory.Server.GetAsync("/sso/ExternalCallback",
-            httpContext => httpContext.Request.Headers.Cookie = $"{cookieName}={cookieValue}");
-
-    /// <summary>
-    /// True when <paramref name="response"/> sets Identity's login cookie.
-    /// </summary>
-    public static bool SetsLoginCookie(this IdentityApplicationFactory factory, HttpContext response)
-    {
-        var sessionCookieName = GetCookieName(factory.Services, AuthenticationSchemes.IdentityLoginCookie);
-        return SetCookieHeaderValue.ParseList(response.Response.Headers.SetCookie.ToArray()!)
-            .Any(c => c.Name == sessionCookieName && !string.IsNullOrEmpty(c.Value.ToString()));
-    }
-
-    /// <summary>
-    /// Runs the web client's authorization code flow with the cookies that <paramref name="response"/> sets, and
-    /// returns the subject of the access token that the flow issues. Returns null when the flow issues no token.
-    /// </summary>
-    public static async Task<string?> GetAccessTokenSubjectAsync(
-        this IdentityApplicationFactory factory,
-        HttpContext response)
-    {
-        var cookieHeader = string.Join("; ",
-            SetCookieHeaderValue.ParseList(response.Response.Headers.SetCookie.ToArray()!)
-                .Where(c => !string.IsNullOrEmpty(c.Value.ToString()))
-                .Select(c => $"{c.Name}={c.Value}"));
-
-        var redirectUri = $"{factory.Services.GetRequiredService<GlobalSettings>().BaseServiceUri.Vault}/sso-connector.html";
-        var codeVerifier = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
-        var codeChallenge = WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(codeVerifier)));
-
-        var authorize = await factory.Server.GetAsync("/connect/authorize", httpContext =>
-        {
-            httpContext.Request.QueryString = QueryString.Create(new Dictionary<string, string?>
-            {
-                ["client_id"] = "web",
-                ["redirect_uri"] = redirectUri,
-                ["response_type"] = "code",
-                ["scope"] = "api offline_access",
-                ["state"] = "test-state",
-                ["code_challenge"] = codeChallenge,
-                ["code_challenge_method"] = "S256",
-            });
-            httpContext.Request.Headers.Cookie = cookieHeader;
-        });
-
-        var location = authorize.Response.Headers.Location.ToString();
-        if (!location.StartsWith(redirectUri, StringComparison.Ordinal))
-        {
-            return null;
-        }
-
-        var code = QueryHelpers.ParseQuery(new Uri(location).Query)["code"].ToString();
-        if (string.IsNullOrEmpty(code))
-        {
-            return null;
-        }
-
-        var token = await factory.Server.PostAsync("/connect/token", new FormUrlEncodedContent(
-            new Dictionary<string, string>
-            {
-                ["grant_type"] = "authorization_code",
-                ["client_id"] = "web",
-                ["code"] = code,
-                ["code_verifier"] = codeVerifier,
-                ["redirect_uri"] = redirectUri,
-                ["deviceType"] = ((int)DeviceType.FirefoxBrowser).ToString(CultureInfo.InvariantCulture),
-                ["deviceIdentifier"] = IdentityApplicationFactory.DefaultDeviceIdentifier,
-                ["deviceName"] = "firefox",
-            }));
-        if (token.Response.StatusCode != StatusCodes.Status200OK)
-        {
-            return null;
-        }
-
-        using var body = await AssertHelper.AssertResponseTypeIs<JsonDocument>(token);
-        var accessToken = body.RootElement.GetProperty("access_token").GetString()!;
-        using var payload = JsonDocument.Parse(WebEncoders.Base64UrlDecode(accessToken.Split('.')[1]));
-        return payload.RootElement.GetProperty(JwtClaimTypes.Subject).GetString();
-    }
 
     private static DefaultHttpContext CreateHttpContext(IServiceProvider requestServices)
     {

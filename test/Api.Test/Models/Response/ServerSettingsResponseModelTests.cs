@@ -85,4 +85,28 @@ public class ServerSettingsResponseModelTests
 
         Assert.False(model.Settings.EnableEmailVerification);
     }
+
+    [Theory]
+    [InlineData("client-id", "client-secret", true)]
+    [InlineData("client-id", "", false)]
+    [InlineData(null, null, false)]
+    public void ConfigResponseModel_EnableMicrosoftSso_IsTrueOnlyWithAnAppRegistration(
+        string? clientId, string? clientSecret, bool expected)
+    {
+        var globalSettings = Substitute.For<IGlobalSettings>();
+        globalSettings.BaseServiceUri.Returns(Substitute.For<IBaseServiceUriSettings>());
+        globalSettings.WebPush.Returns(Substitute.For<IWebPushSettings>());
+        globalSettings.MicrosoftSso.Returns(new GlobalSettings.MicrosoftSsoSettings
+        {
+            ClientId = clientId,
+            ClientSecret = clientSecret
+        });
+
+        var featureService = Substitute.For<IFeatureService>();
+        featureService.GetAll().Returns(new Dictionary<string, JsonValue>());
+
+        var model = new ConfigResponseModel(featureService, globalSettings, Substitute.For<IBitwardenEnvironment>());
+
+        Assert.Equal(expected, model.Settings.EnableMicrosoftSso);
+    }
 }

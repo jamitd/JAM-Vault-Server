@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Bit.Core.AdminConsole.Entities;
+using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Billing.Enums;
 using Bit.Core.Entities;
 using Bit.Core.Enums;
@@ -14,6 +15,7 @@ using Bit.Core.Platform.Installations;
 using Bit.Core.Repositories;
 using Bit.Core.Settings;
 using Bit.Core.Utilities;
+using Bit.Identity.IdentityServer.SignIn;
 using Bit.IntegrationTestCommon;
 using Bit.IntegrationTestCommon.Factories;
 using Microsoft.AspNetCore.Authentication;
@@ -233,7 +235,7 @@ public partial class SignInWireContractTests
 
     private async Task RecordAuthorizationCodeAsync(IdentityApplicationFactory factory, User user)
     {
-        var cookies = await SignInThroughSsoCallbackAsync(factory, user);
+        var cookies = await SignInThroughSsoAsync(factory, user);
         var verifier = new string('v', 64);
         var redirectUri = RedirectUri(factory);
 
@@ -358,18 +360,13 @@ public partial class SignInWireContractTests
     private static FormUrlEncodedContent Form(Dictionary<string, string?> values) =>
         new(values.Where(p => p.Value is not null).Select(p => KeyValuePair.Create(p.Key, p.Value!)));
 
-    private static async Task<string> SignInThroughSsoCallbackAsync(IdentityApplicationFactory factory, User user)
+    private static async Task<string> SignInThroughSsoAsync(IdentityApplicationFactory factory, User user)
     {
-        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", user.Id.ToString())], "External"));
+        var principal = LoginPrincipal.Create(user.Id.ToString(), user.Email, AuthenticationSchemes.IdentitySsoOidc,
+            [new Claim("organizationId", Guid.NewGuid().ToString())]);
         var (name, value) = await ExternalCookieTestHelpers.SignInCookieAsync(factory.Services,
-            factory.GetIdentityExternalScheme(), principal, new AuthenticationProperties
-            {
-                Items = { { "scheme", "sso" }, { "return_url", "~/" }, { "organizationId", Guid.NewGuid().ToString() } },
-            });
-        var callback = await factory.GetSsoExternalCallbackAsync(name, value);
-        return string.Join("; ", SetCookieHeaderValue.ParseList(callback.Response.Headers.SetCookie.ToArray()!)
-            .Where(c => !string.IsNullOrEmpty(c.Value.ToString()))
-            .Select(c => $"{c.Name}={c.Value}"));
+            AuthenticationSchemes.IdentityLoginCookie, principal, new AuthenticationProperties());
+        return $"{name}={value}";
     }
 
     private static Task<HttpContext> AuthorizeAsync(IdentityApplicationFactory factory,

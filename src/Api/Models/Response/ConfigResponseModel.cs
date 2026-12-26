@@ -52,7 +52,8 @@ public class ConfigResponseModel : ResponseModel
             DisableUserRegistration = globalSettings.DisableUserRegistration,
             SuppressOnboardingInterstitials = globalSettings.SuppressOnboardingInterstitials,
             EnableEmailVerification = globalSettings.EnableEmailVerification,
-            EnableOpenInviteLinkEmailVerification = globalSettings.EnableOpenInviteLinkEmailVerification
+            EnableOpenInviteLinkEmailVerification = globalSettings.EnableOpenInviteLinkEmailVerification,
+            EnableMicrosoftSso = globalSettings.MicrosoftSso?.IsConfigured ?? false
         };
     }
 }
@@ -132,4 +133,7 @@ public class ServerSettingsResponseModel
     public bool SuppressOnboardingInterstitials { get; set; }
     public bool EnableEmailVerification { get; set; }
     public bool EnableOpenInviteLinkEmailVerification { get; set; }
+
+    /// <summary>Whether apps should offer the "Sign in with Microsoft" button.</summary>
+    public bool EnableMicrosoftSso { get; set; }
 }
