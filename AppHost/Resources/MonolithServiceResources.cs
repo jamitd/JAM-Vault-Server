@@ -40,9 +40,7 @@ internal static class MonolithServiceResources
                 MonolithService.EventsProcessor => builder.AddMonolithService<Projects.EventsProcessor>(service, databases, secretsSetup, mail, azurite),
                 MonolithService.Icons => builder.AddMonolithService<Projects.Icons>(service, databases, secretsSetup, mail, azurite),
                 MonolithService.Identity => builder.AddMonolithService<Projects.Identity>(service, databases, secretsSetup, mail, azurite),
-                MonolithService.Notifications => builder.AddMonolithService<Projects.Notifications>(service, databases, secretsSetup, mail, azurite),
-                MonolithService.Scim => builder.AddMonolithService<Projects.Scim>(service, databases, secretsSetup, mail, azurite),
-                MonolithService.Sso => builder.AddMonolithService<Projects.Sso>(service, databases, secretsSetup, mail, azurite)
+                MonolithService.Notifications => builder.AddMonolithService<Projects.Notifications>(service, databases, secretsSetup, mail, azurite)
             });
             foreach (var service in services.Values)
             {

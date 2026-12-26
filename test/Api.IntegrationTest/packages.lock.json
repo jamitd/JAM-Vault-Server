@@ -1458,8 +1458,6 @@
           "Bitwarden.Server.Sdk.Environment": "[0.1.0, )",
           "Bitwarden.Server.Sdk.Features": "[1.5.0, )",
           "Bitwarden.Server.Sdk.WebEssentials": "[0.5.0, )",
-          "Commercial.Core": "[2026.12.0, )",
-          "Commercial.Infrastructure.EntityFramework": "[2026.12.0, )",
           "Core": "[2026.12.0, )",
           "CurrentUser": "[0.0.1, )",
           "GlobalSettingsBridge": "[0.0.1, )",
@@ -1473,7 +1471,6 @@
           "OpenTelemetry.Instrumentation.SqlClient": "[1.15.2, )",
           "OrganizationAuthorization": "[0.0.1, )",
           "OrganizationKeys": "[0.0.1, )",
-          "Pam": "[2026.12.0, )",
           "SharedWeb": "[2026.12.0, )",
           "Subscriptions.Organization": "[0.0.1, )",
           "Subscriptions.User": "[0.0.1, )",
@@ -1482,21 +1479,6 @@
       },
       "clients": {
         "type": "Project"
-      },
-      "commercial.core": {
-        "type": "Project",
-        "dependencies": {
-          "Core": "[2026.12.0, )",
-          "CsvHelper": "[33.1.0, 33.1.0]"
-        }
-      },
-      "commercial.infrastructure.entityframework": {
-        "type": "Project",
-        "dependencies": {
-          "AutoMapper": "[14.0.0, 14.0.0]",
-          "Core": "[2026.12.0, )",
-          "Infrastructure.EntityFramework": "[2026.12.0, )"
-        }
       },
       "common": {
         "type": "Project",
@@ -1692,15 +1674,6 @@
           "CurrentUser": "[0.0.1, )",
           "ExceptionHandling": "[0.0.1, )",
           "OrganizationAuthorization": "[0.0.1, )"
-        }
-      },
-      "pam": {
-        "type": "Project",
-        "dependencies": {
-          "Core": "[2026.12.0, )",
-          "HttpExtensions": "[2026.12.0, )",
-          "OrganizationAuthorization": "[0.0.1, )",
-          "Pam.Domain": "[2026.12.0, )"
         }
       },
       "pam.domain": {

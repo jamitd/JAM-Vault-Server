@@ -95,10 +95,6 @@ jobs:
             base_path: ./src
             dotnet: true
             description: Real-time notification hub for client applications
-          - project_name: Scim
-            base_path: ./bitwarden_license/src
-            dotnet: true
-            description: SCIM directory provisioning service
           - project_name: SeederApi
             base_path: ./util
             platforms: linux/amd64,linux/arm64
@@ -108,10 +104,6 @@ jobs:
             base_path: ./util
             dotnet: true
             description: Self-hosted installation and configuration generator
-          - project_name: Sso
-            base_path: ./bitwarden_license/src
-            dotnet: true
-            description: SAML and OIDC single sign-on service
     steps:
       - name: Check secrets
         id: check-secrets

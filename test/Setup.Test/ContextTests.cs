@@ -39,7 +39,7 @@ public class ContextTests : IDisposable
         _sut.Config.SslVersions = "TLSv1.2 TLSv1.3";
         _sut.Config.NginxHeaderContentSecurityPolicy = "default-src 'self'; x: y # z \"q\"";
         _sut.Config.RealIps = new List<string> { "10.10.0.0/24", "172.16.0.0/16" };
-        _sut.Config.EnableScim = true;
+        _sut.Config.EnableKeyConnector = true;
         _sut.SaveConfiguration();
 
         _sut.Config = new Configuration();
@@ -48,7 +48,7 @@ public class ContextTests : IDisposable
         Assert.Equal("TLSv1.2 TLSv1.3", _sut.Config.SslVersions);
         Assert.Equal("default-src 'self'; x: y # z \"q\"", _sut.Config.NginxHeaderContentSecurityPolicy);
         Assert.Equal(new[] { "10.10.0.0/24", "172.16.0.0/16" }, _sut.Config.RealIps);
-        Assert.True(_sut.Config.EnableScim);
+        Assert.True(_sut.Config.EnableKeyConnector);
         Assert.Null(_sut.Config.SslCiphersuites);
     }
 

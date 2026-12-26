@@ -1,24 +1,20 @@
 ﻿using System.Globalization;
+using Bit.Admin.Controllers;
 using Bit.Admin.IdentityServer;
+using Bit.Admin.Services;
+using Bit.Admin.Utilities;
+using Bit.Core.Billing.Extensions;
 using Bit.Core.Context;
 using Bit.Core.Settings;
 using Bit.Core.Utilities;
 using Bit.SharedWeb.Utilities;
 using Bit.Subscriptions.Organization;
 using Microsoft.AspNetCore.Identity;
-using Stripe;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Bit.Admin.Controllers;
-using Bit.Admin.Services;
-using Bit.Admin.Utilities;
-using Bit.Core.Billing.Extensions;
+using Stripe;
 
-#if !OSS
-using Bit.Commercial.Core.Utilities;
-using Bit.Commercial.Infrastructure.EntityFramework.SecretsManager;
-#endif
 
 namespace Bit.Admin;
 
@@ -104,12 +100,7 @@ public class Startup
         services.AddHttpClient();
         services.AddHttpClient(HomeController.ExternalHttpClientName).AddSsrfProtection();
 
-#if OSS
         services.AddOosServices();
-#else
-        services.AddCommercialCoreServices();
-        services.AddSecretsManagerEfRepositories();
-#endif
 
         // Mvc
         services.AddAntiforgery(options => options.HeaderName = "X-XSRF-TOKEN");
