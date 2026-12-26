@@ -1,7 +1,6 @@
 ﻿// FIXME: Update this file to be null safe and then delete the line below
 #nullable disable
 
-using Bit.Core.Enums;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
@@ -80,7 +79,7 @@ public class Context
             Config.Url = url;
 
             var push = Helpers.GetValueFromEnvFile(App, "global", "globalSettings__pushRelayBaseUri");
-            Config.PushNotifications = push != "REPLACE";
+            Config.PushNotifications = !string.IsNullOrWhiteSpace(push) && push != "REPLACE";
 
             var composeFile = $"{App.RootDirectory}/docker/docker-compose.yml";
             if (File.Exists(composeFile))
@@ -190,7 +189,6 @@ public class Context
     {
         public Guid InstallationId { get; set; }
         public string InstallationKey { get; set; }
-        public CloudRegion CloudRegion { get; set; }
         public bool DiffieHellman { get; set; }
         public bool Trusted { get; set; }
         public bool SelfSignedCert { get; set; }

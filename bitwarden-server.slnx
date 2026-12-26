@@ -79,6 +79,7 @@
     <Project Path="test/Infrastructure.Dapper.Test/Infrastructure.Dapper.Test.csproj" />
     <Project Path="test/Infrastructure.IntegrationTest/Infrastructure.IntegrationTest.csproj" />
     <Project Path="test/IntegrationTestCommon/IntegrationTestCommon.csproj" />
+    <Project Path="test/LicenseSigner.Test/LicenseSigner.Test.csproj" />
     <Project Path="test/Migrator.Test/Migrator.Test.csproj" />
     <Project Path="test/Notifications.Test/Notifications.Test.csproj" />
     <Project Path="test/SeederApi.IntegrationTest/SeederApi.IntegrationTest.csproj" />
@@ -87,6 +88,7 @@
     <Project Path="test/SharedWeb.Test/SharedWeb.Test.csproj" />
   </Folder>
   <Folder Name="/util/">
+    <Project Path="util/LicenseSigner/LicenseSigner.csproj" />
     <Project Path="util/Migrator/Migrator.csproj" />
     <Project Path="util/MsSqlMigratorUtility/MsSqlMigratorUtility.csproj" />
     <Project Path="util/MySqlMigrations/MySqlMigrations.csproj" />

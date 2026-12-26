@@ -16,8 +16,8 @@
 services:
 {{#if EnableBuiltInMsSql}}
   mssql:
-    image: ghcr.io/bitwarden/mssql:{{{CoreVersion}}}
-    container_name: bitwarden-mssql
+    image: ghcr.io/jamitd/jam-vault-mssql:{{{CoreVersion}}}
+    container_name: jam-vault-mssql
     restart: always
     stop_grace_period: 60s
     volumes:
@@ -35,8 +35,8 @@ services:
 
 {{/if}}
   web:
-    image: ghcr.io/bitwarden/web:{{{WebVersion}}}
-    container_name: bitwarden-web
+    image: ghcr.io/jamitd/jam-vault-web:{{{WebVersion}}}
+    container_name: jam-vault-web
     restart: always
     volumes:
       - ../web:/etc/bitwarden/web
@@ -45,8 +45,8 @@ services:
       - ../env/uid.env
 
   attachments:
-    image: ghcr.io/bitwarden/attachments:{{{CoreVersion}}}
-    container_name: bitwarden-attachments
+    image: ghcr.io/jamitd/jam-vault-attachments:{{{CoreVersion}}}
+    container_name: jam-vault-attachments
     restart: always
     volumes:
       - ../core/attachments:/etc/bitwarden/core/attachments
@@ -55,8 +55,8 @@ services:
       - ../env/uid.env
 
   api:
-    image: ghcr.io/bitwarden/api:{{{CoreVersion}}}
-    container_name: bitwarden-api
+    image: ghcr.io/jamitd/jam-vault-api:{{{CoreVersion}}}
+    container_name: jam-vault-api
     restart: always
     volumes:
       - ../core:/etc/bitwarden/core
@@ -71,8 +71,8 @@ services:
       - public
 
   identity:
-    image: ghcr.io/bitwarden/identity:{{{CoreVersion}}}
-    container_name: bitwarden-identity
+    image: ghcr.io/jamitd/jam-vault-identity:{{{CoreVersion}}}
+    container_name: jam-vault-identity
     restart: always
     volumes:
       - ../identity:/etc/bitwarden/identity
@@ -88,8 +88,8 @@ services:
       - public
 
   admin:
-    image: ghcr.io/bitwarden/admin:{{{CoreVersion}}}
-    container_name: bitwarden-admin
+    image: ghcr.io/jamitd/jam-vault-admin:{{{CoreVersion}}}
+    container_name: jam-vault-admin
     restart: always
 {{#if EnableBuiltInMsSql}}
     depends_on:
@@ -108,8 +108,8 @@ services:
       - public
 
   icons:
-    image: ghcr.io/bitwarden/icons:{{{CoreVersion}}}
-    container_name: bitwarden-icons
+    image: ghcr.io/jamitd/jam-vault-icons:{{{CoreVersion}}}
+    container_name: jam-vault-icons
     restart: always
     volumes:
       - ../ca-certificates:/etc/bitwarden/ca-certificates
@@ -122,8 +122,8 @@ services:
       - public
 
   notifications:
-    image: ghcr.io/bitwarden/notifications:{{{CoreVersion}}}
-    container_name: bitwarden-notifications
+    image: ghcr.io/jamitd/jam-vault-notifications:{{{CoreVersion}}}
+    container_name: jam-vault-notifications
     restart: always
     volumes:
       - ../ca-certificates:/etc/bitwarden/ca-certificates
@@ -137,8 +137,8 @@ services:
       - public
 
   events:
-    image: ghcr.io/bitwarden/events:{{{CoreVersion}}}
-    container_name: bitwarden-events
+    image: ghcr.io/jamitd/jam-vault-events:{{{CoreVersion}}}
+    container_name: jam-vault-events
     restart: always
     volumes:
       - ../ca-certificates:/etc/bitwarden/ca-certificates
@@ -152,8 +152,8 @@ services:
       - public
 
   nginx:
-    image: ghcr.io/bitwarden/nginx:{{{CoreVersion}}}
-    container_name: bitwarden-nginx
+    image: ghcr.io/jamitd/jam-vault-nginx:{{{CoreVersion}}}
+    container_name: jam-vault-nginx
     restart: always
     depends_on:
       - web

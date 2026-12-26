@@ -42,6 +42,10 @@ public class GlobalSettings : IGlobalSettings
         set => _mailTemplateDirectory = value;
     }
     public string LicenseCertificatePassword { get; set; }
+    /// <summary>
+    /// The certificate for organization and premium licenses. A self-hosted server only checks licenses, so give it
+    /// the public certificate (.cer). A server that signs licenses needs the .pfx and its password.
+    /// </summary>
     public string LicenseCertificatePath { get; set; }
     public virtual string PushRelayBaseUri { get; set; }
     public virtual string InternalIdentityKey { get; set; }
@@ -957,12 +961,12 @@ public class GlobalSettings : IGlobalSettings
         public string Key { get; set; }
         public string IdentityUri
         {
-            get => string.IsNullOrWhiteSpace(_identityUri) ? "https://identity.bitwarden.com" : _identityUri;
+            get => string.IsNullOrWhiteSpace(_identityUri) ? "https://vault.jamitd.co.uk/identity/" : _identityUri;
             set => _identityUri = value;
         }
         public string ApiUri
         {
-            get => string.IsNullOrWhiteSpace(_apiUri) ? "https://api.bitwarden.com" : _apiUri;
+            get => string.IsNullOrWhiteSpace(_apiUri) ? "https://vault.jamitd.co.uk/api/" : _apiUri;
             set => _apiUri = value;
         }
 

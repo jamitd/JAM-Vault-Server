@@ -63,11 +63,8 @@ public class Startup
         // Settings
         var globalSettings = services.AddGlobalSettingsServices(Configuration, Environment);
         services.AddGlobalSettingsBridge();
-        if (!globalSettings.SelfHosted)
-        {
-            services.Configure<IpRateLimitOptions>(Configuration.GetSection("IpRateLimitOptions"));
-            services.Configure<IpRateLimitPolicies>(Configuration.GetSection("IpRateLimitPolicies"));
-        }
+        services.Configure<IpRateLimitOptions>(Configuration.GetSection("IpRateLimitOptions"));
+        services.Configure<IpRateLimitPolicies>(Configuration.GetSection("IpRateLimitPolicies"));
 
         // Data Protection
         services.AddCustomDataProtectionServices(Environment, globalSettings);
@@ -95,10 +92,7 @@ public class Startup
         services.AddMemoryCache();
         services.AddDistributedCache(globalSettings);
 
-        if (!globalSettings.SelfHosted)
-        {
-            services.AddIpRateLimiting(globalSettings);
-        }
+        services.AddIpRateLimiting(globalSettings);
 
         // Identity
         services.AddCustomIdentityServices(globalSettings);
@@ -261,15 +255,13 @@ public class Startup
         // Default Middleware
         app.UseDefaultMiddleware(env, globalSettings);
 
-        if (!globalSettings.SelfHosted)
-        {
-            // Rate limiting
-            app.UseMiddleware<CustomIpRateLimitMiddleware>();
-        }
-        else
+        if (globalSettings.SelfHosted)
         {
             app.UseForwardedHeaders(globalSettings);
         }
+
+        // Rate limiting. Must come after UseForwardedHeaders so that self-hosted servers count the real caller.
+        app.UseMiddleware<CustomIpRateLimitMiddleware>();
 
         // Add localization
         app.UseCoreLocalization();
