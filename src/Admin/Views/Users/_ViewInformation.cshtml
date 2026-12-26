@@ -7,7 +7,7 @@
     <dd class="col-sm-8 col-lg-9">@(Model.Premium ? "Yes" : "No")</dd>
 
     <dt class="col-sm-4 col-lg-3">Premium Expires</dt>
-    <dd class="col-sm-8 col-lg-9">@(Model.PremiumExpirationDate?.ToString() ?? "-")</dd>
+    <dd class="col-sm-8 col-lg-9">@CustomerDates.FormatDay(Model.PremiumExpirationDate)</dd>
 
     <dt class="col-sm-4 col-lg-3">Email Verified</dt>
     <dd class="col-sm-8 col-lg-9">@(Model.EmailVerified ? "Yes" : "No")</dd>
@@ -25,25 +25,25 @@
     <dd class="col-sm-8 col-lg-9">@Model.CipherCount</dd>
 
     <dt class="col-sm-4 col-lg-3">Vault Modified</dt>
-    <dd class="col-sm-8 col-lg-9">@Model.AccountRevisionDate.ToString()</dd>
+    <dd class="col-sm-8 col-lg-9">@CustomerDates.FormatDay(Model.AccountRevisionDate)</dd>
 
     <dt class="col-sm-4 col-lg-3">Created</dt>
-    <dd class="col-sm-8 col-lg-9">@Model.CreationDate.ToString()</dd>
+    <dd class="col-sm-8 col-lg-9">@CustomerDates.FormatDay(Model.CreationDate)</dd>
 
     <dt class="col-sm-4 col-lg-3">Modified</dt>
-    <dd class="col-sm-8 col-lg-9">@Model.RevisionDate.ToString()</dd>
+    <dd class="col-sm-8 col-lg-9">@CustomerDates.FormatDay(Model.RevisionDate)</dd>
 
     <dt class="col-sm-4 col-lg-3">Last Email Address Change</dt>
-    <dd class="col-sm-8 col-lg-9">@(Model.LastEmailChangeDate?.ToString() ?? "-")</dd>
+    <dd class="col-sm-8 col-lg-9">@CustomerDates.FormatDay(Model.LastEmailChangeDate)</dd>
 
     <dt class="col-sm-4 col-lg-3">Last KDF Change</dt>
-    <dd class="col-sm-8 col-lg-9">@(Model.LastKdfChangeDate?.ToString() ?? "-")</dd>
+    <dd class="col-sm-8 col-lg-9">@CustomerDates.FormatDay(Model.LastKdfChangeDate)</dd>
 
     <dt class="col-sm-4 col-lg-3">Last Key Rotation</dt>
-    <dd class="col-sm-8 col-lg-9">@(Model.LastKeyRotationDate?.ToString() ?? "-")</dd>
+    <dd class="col-sm-8 col-lg-9">@CustomerDates.FormatDay(Model.LastKeyRotationDate)</dd>
 
     <dt class="col-sm-4 col-lg-3">Last Password Change</dt>
-    <dd class="col-sm-8 col-lg-9">@(Model.LastPasswordChangeDate?.ToString() ?? "-")</dd>
+    <dd class="col-sm-8 col-lg-9">@CustomerDates.FormatDay(Model.LastPasswordChangeDate)</dd>
 
     @if (Model.Crypto != null)
     {
