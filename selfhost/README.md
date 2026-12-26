@@ -2,7 +2,8 @@
 
 > [!CAUTION]
 > Use made-up passwords only. **No real customer passwords may go in until a security review has passed and a backup
-> has been restored successfully on a second server** (step 10).
+> has been restored successfully on a second server** (step 10). The server must also not go live until its sign-in software has been
+> replaced (see [What you need](#what-you-need)).
 
 These steps work with any hosting company. The example address is `vault.jamitd.co.uk`.
 
@@ -26,9 +27,9 @@ Two more things have to be settled before you start:
 
 - **The open-source-only change must be merged first.** Until it is, the generated settings still list Bitwarden's
   commercial `sso` service. `start` never downloads images, so it stops with an error instead of fetching that one.
-- **Duende IdentityServer licence.** The sign-in service is built on this product. It runs without a key and writes a
-  reminder to the log, but Duende requires a licence for production use. Ask Duende whether JAM IT & Design qualifies
-  for the free Community edition: <https://docs.duendesoftware.com/general/licensing/>.
+- **The sign-in software must be replaced before going live.** Sign-in still runs on Duende IdentityServer, which needs a
+  paid or approved licence for production use. JAM Vault is replacing it instead of licensing it. Until the replacement
+  is merged, use this setup for private testing only, with made-up data, and do not open it to customers.
 
 ## Step 1: create the server and point the address at it
 
@@ -103,8 +104,7 @@ The installer makes its own installation ID and never contacts Bitwarden. Everyt
    ```
 
    Keep `ssl=false` for port 587, which switches to encryption after connecting. Use `true` only for port 465.
-3. If you have a Duende licence key, put it after `globalSettings__identityServer__licenseKey=`.
-4. Press **Ctrl+O**, **Enter**, then **Ctrl+X** to save and close.
+3. Press **Ctrl+O**, **Enter**, then **Ctrl+X** to save and close.
 
 ## Step 6: start it
 
