@@ -20,7 +20,7 @@ domain, email account or bought certificate.
 3. Open the new `JAM-Vault-Test` folder, and the folder inside it, until you see `1-Start`.
 4. Double-click **1-Start**. If Windows shows "Windows protected your PC", select **More info**, then **Run anyway**.
 5. Leave the black window open. The first start takes several minutes. When it is ready, your browser opens
-   <https://localhost:8787>.
+   JAM Vault. The address is <https://localhost:8787>, or has another number if Windows has set that one aside.
 6. The browser warns that the connection is not private. That is expected, because the certificate was made on your
    laptop. In Edge or Chrome select **Advanced**, then **Continue to localhost (unsafe)** or **Proceed to localhost
    (unsafe)**. Do this for this address only.
@@ -57,7 +57,7 @@ The full installation for a real server is in [`../README.md`](../README.md).
 ## If it does not start
 
 - **"Docker Desktop is not running"**: do step 1 and try again.
-- **"port is already allocated"**: another program uses port 8787. Close it, or restart the laptop.
+- **"could not start on any of the ports"**: restart the laptop and try again.
 - **Anything else**: take a screenshot of the black window. The last lines say what went wrong.
 
 ## For developers: making the download

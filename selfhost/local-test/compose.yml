@@ -7,10 +7,10 @@ services:
     pull_policy: never
     restart: on-failure
     environment:
-      JAM_VAULT_URL: https://localhost:8787
+      JAM_VAULT_URL: https://localhost:${JAM_VAULT_PORT:-8787}
     # 127.0.0.1 keeps it off the network, so nobody else can reach it
     ports:
-      - "127.0.0.1:8787:8443"
+      - "127.0.0.1:${JAM_VAULT_PORT:-8787}:8443"
     volumes:
       - data:/etc/bitwarden
       - secrets:/secrets
