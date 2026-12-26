@@ -34,7 +34,7 @@ server_download() {
     local service version
     version=$(release_field "$1" .version)
     for service in $SERVICES; do
-        docker pull --quiet "$REPOSITORY@$(release_field "$1" ".images.$service")"
+        docker pull --quiet "$REPOSITORY@$(release_field "$1" ".images.$service")" >/dev/null
         # The name that the settings of a real server use
         docker tag "$REPOSITORY@$(release_field "$1" ".images.$service")" "ghcr.io/jamitd/jam-vault-$service:$version"
     done

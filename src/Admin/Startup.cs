@@ -4,6 +4,7 @@ using Bit.Admin.Controllers;
 using Bit.Admin.Customers;
 using Bit.Admin.IdentityServer;
 using Bit.Admin.Services;
+using Bit.Admin.Updates;
 using Bit.Admin.Utilities;
 using Bit.Core.Billing.Extensions;
 using Bit.Core.Context;
@@ -99,6 +100,7 @@ public class Startup
         services.AddScoped<IAccessControlService, AccessControlService>();
         services.AddScoped<IAdminActivityLogger, AdminActivityLogger>();
         services.AddScoped<IActivityReader, ActivityReader>();
+        services.AddSingleton<IServerUpdates, ServerUpdates>();
         services.AddDistributedCache(globalSettings);
         services.AddBillingOperations(Configuration);
         services.AddPrivilegedControlsSeatAutoscaling();
@@ -122,6 +124,7 @@ public class Startup
              o.ViewLocationFormats.Add("/AdminConsole/Views/{1}/{0}.cshtml");
              o.ViewLocationFormats.Add("/Billing/Views/{1}/{0}.cshtml");
              o.ViewLocationFormats.Add("/Customers/Views/{1}/{0}.cshtml");
+             o.ViewLocationFormats.Add("/Updates/Views/{1}/{0}.cshtml");
          });
 
         // Jobs service

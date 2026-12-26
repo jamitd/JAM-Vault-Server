@@ -30,8 +30,8 @@ server_address() {
 }
 
 server_download() {
-    docker pull --quiet "$REPOSITORY@$(release_field "$1" .images.test)"
-    compose "$1" pull --quiet database
+    docker pull --quiet "$REPOSITORY@$(release_field "$1" .images.test)" >/dev/null
+    compose "$1" pull --quiet database 2>/dev/null
 }
 
 server_stop() {

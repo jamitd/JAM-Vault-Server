@@ -107,4 +107,5 @@ public record OverviewModel(
     IReadOnlyList<Customer> Invited,
     IReadOnlyList<ActivityLineModel> Recent,
     bool CanSeeActivity,
+    bool UpdateIsReady,
     DateTime Now);

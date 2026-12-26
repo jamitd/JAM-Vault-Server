@@ -18,6 +18,9 @@ public class AdminSettings
     // Leave empty to turn the check off, so the Admin Portal contacts nobody.
     public string LatestVersionUri { get; set; }
 
+    // How the Admin Portal reaches the updater. Empty when this server has none.
+    public UpdateSettings Updates { get; set; } = new UpdateSettings();
+
     // Kill switch for the email magic-link login flow. Set to false to require SSO exclusively -
     // useful in environments where the operator wants all admin access to flow through an audited IdP.
     public bool EnablePasswordlessLogin { get; set; } = true;
@@ -33,6 +36,15 @@ public class AdminSettings
         !string.IsNullOrWhiteSpace(Oidc.Authority) &&
         !string.IsNullOrWhiteSpace(Oidc.ClientId) &&
         !string.IsNullOrWhiteSpace(Oidc.ClientSecret);
+
+    public class UpdateSettings
+    {
+        // Written by the updater and read-only here.
+        public string StatusFolder { get; set; }
+
+        // Where requests for the updater are left.
+        public string RequestFolder { get; set; }
+    }
 
     public class OidcSettings
     {

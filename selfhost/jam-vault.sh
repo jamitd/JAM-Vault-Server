@@ -283,6 +283,8 @@ wait_for_services() {
                 "running healthy" | "running ") ;;
                 *) problem=$(docker inspect --format '{{.Name}}' "$container") ;;
             esac
+            [ "$(docker inspect --format '{{.RestartCount}}' "$container")" -lt 10 ] ||
+                fail "$(docker inspect --format '{{.Name}}' "$container") keeps stopping."
         done
         if [ -z "$problem" ]; then
             # The path that a browser takes, through to the services and the database

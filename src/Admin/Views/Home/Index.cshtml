@@ -28,6 +28,13 @@
         <section class="panel">
             <div class="panel-head"><h2>Needs attention</h2></div>
             <ul class="tasks">
+                @if (Model.UpdateIsReady)
+                {
+                    <li>
+                        <div>An update is ready <small>A newer version of JAM Vault can be installed</small></div>
+                        <a class="btn btn-sm btn-outline-primary" asp-controller="Updates" asp-action="Index">Open</a>
+                    </li>
+                }
                 @foreach (var customer in Model.EndingSoon)
                 {
                     <li>
@@ -53,7 +60,7 @@
                            asp-route-kind="@CustomerRoutes.GetKind(customer.Kind)" asp-route-id="@customer.Id">Open</a>
                     </li>
                 }
-                @if (Model.EndingSoon.Count == 0 && Model.Invited.Count == 0)
+                @if (Model.EndingSoon.Count == 0 && Model.Invited.Count == 0 && !Model.UpdateIsReady)
                 {
                     <li>Nothing needs you today.</li>
                 }

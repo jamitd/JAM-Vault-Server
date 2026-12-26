@@ -120,7 +120,7 @@ updater=jam-vault-variant:updater
 updater2=$(variant $updater updater2)
 app2=$(variant "$APP_IMAGE" app2)
 app3=$(variant "$APP_IMAGE" app3)
-broken=$(variant "$APP_IMAGE" broken 'ENTRYPOINT ["sleep", "infinity"]')
+broken=$(variant "$APP_IMAGE" broken 'ENTRYPOINT ["false"]')
 
 if [ -n "$OLD_IMAGE" ]; then
     git -C "$HERE" show 5617e49fd4cefe0930995b8556b79a42c61f2e5e:selfhost/local-test/compose.yml |

@@ -3,6 +3,7 @@ using Bit.Admin;
 using Bit.Admin.Controllers;
 using Bit.Admin.Customers;
 using Bit.Admin.Services;
+using Bit.Admin.Updates;
 using Bit.Core.Billing.AccountPlans.Repositories;
 using Bit.Core.Settings;
 using Bit.Test.Common.MockedHttpClient;
@@ -54,5 +55,6 @@ public class HomeControllerTests
         Substitute.For<ICustomerRepository>(),
         Substitute.For<IActivityReader>(),
         Substitute.For<IAccessControlService>(),
+        Substitute.For<IServerUpdates>(),
         TimeProvider.System);
 }

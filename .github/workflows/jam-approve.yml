@@ -1,0 +1,66 @@
+name: Approve for the live server
+
+# Pressing "Run workflow" lets the live server install a version. It does so the following night, or when someone presses
+# "Check for updates" in the Admin page. Only versions that test servers already have can be approved.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to approve, such as 2026.12.0-57. Leave as it is for the newest."
+        type: string
+        default: newest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  _PACKAGE: ghcr.io/jamitd/jam-vault
+
+jobs:
+  approve:
+    name: Approve
+    runs-on: ubuntu-24.04
+    if: ${{ github.ref == 'refs/heads/main' }}
+    timeout-minutes: 15
+    # Reviewers can be required for this in Settings > Environments
+    environment: live-server
+    permissions:
+      packages: write
+      # Lets GitHub vouch for the approval. A live server accepts no version without it.
+      id-token: write
+    steps:
+      - name: Log in to the container registry
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Approve the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9A-Za-z.-]{1,40}$ ]] || { echo "::error::That is not a version."; exit 1; }
+          tag=nightly
+          [ "$VERSION" = newest ] || tag="version-$VERSION"
+          docker pull --quiet "$_PACKAGE:$tag"
+          reference=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$_PACKAGE:$tag" |
+            grep -F "$_PACKAGE@" | head -n 1)
+
+          docker create --name cosign ghcr.io/sigstore/cosign/cosign:v3.0.4@sha256:0b015a3557a64a751712da8a6395534160018eaaa2d969882a85a336de9adb70
+          docker cp cosign:/ko-app/cosign cosign
+          ./cosign verify "$reference" --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/.github/workflows/jam-build.yml@refs/heads/main" >/dev/null
+
+          docker create --name version "$reference" none
+          docker cp version:/release/release.json release.json
+          ./cosign sign --yes "$reference"
+          docker tag "$reference" "$_PACKAGE:live"
+          docker push "$_PACKAGE:live"
+          echo "### Approved version $(jq -r .version release.json)" >> "$GITHUB_STEP_SUMMARY"
+          echo "The live server installs it tonight, or when you press **Check for updates** in its Admin page." >> "$GITHUB_STEP_SUMMARY"

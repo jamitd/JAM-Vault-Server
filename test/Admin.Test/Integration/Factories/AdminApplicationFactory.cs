@@ -35,6 +35,11 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
 {
     public const string AdminEmail = "admin@localhost";
 
+    /// <summary>
+    /// Stands in for the folders that the Admin Portal shares with the updater.
+    /// </summary>
+    public string UpdatesFolder { get; } = Directory.CreateTempSubdirectory("admin-updates-").FullName;
+
     private readonly SqliteConnection _connection;
     private readonly WebApplicationFactory<Bit.Admin.Program> _factory;
 
@@ -66,6 +71,9 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
 
                     // Permissions come from the admin's role; without one, pages render no editable fields.
                     ["adminSettings:role:owner"] = AdminEmail,
+
+                    ["adminSettings:updates:statusFolder"] = UpdatesFolder,
+                    ["adminSettings:updates:requestFolder"] = UpdatesFolder,
                 });
             });
 
@@ -237,5 +245,6 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
     {
         await _factory.DisposeAsync();
         _connection.Dispose();
+        Directory.Delete(UpdatesFolder, recursive: true);
     }
 }
