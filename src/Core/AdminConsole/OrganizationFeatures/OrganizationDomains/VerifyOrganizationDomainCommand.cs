@@ -88,6 +88,26 @@ public class VerifyOrganizationDomainCommand(
         return domainVerificationResult;
     }
 
+    public async Task<OrganizationDomain> SystemTrustOrganizationDomainAsync(OrganizationDomain organizationDomain)
+    {
+        if (organizationDomain.VerifiedDate is not null)
+        {
+            throw new ConflictException(new DomainAlreadyVerifiedError().Message);
+        }
+
+        organizationDomain.SetLastCheckedDate();
+        organizationDomain.SetVerifiedDate();
+        await EnableSingleOrganizationPolicyAsync(
+            organizationDomain.OrganizationId, new SystemUser(EventSystemUser.DomainVerification));
+        await organizationDomainRepository.ReplaceAsync(organizationDomain);
+        await eventService.LogOrganizationDomainEventAsync(organizationDomain,
+            EventType.OrganizationDomain_Verified,
+            EventSystemUser.DomainVerification);
+        await SendVerifiedDomainUserEmailAsync(organizationDomain);
+
+        return organizationDomain;
+    }
+
     private async Task<OrganizationDomain> VerifyOrganizationDomainAsync(OrganizationDomain domain, IActingUser actingUser)
     {
         domain.SetLastCheckedDate();

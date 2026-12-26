@@ -81,9 +81,11 @@ public class SingleOrgPolicyEventHandler : IPolicyValidationEvent, IOnPolicyPreU
 
         if (currentPolicy is not { Enabled: true } && policyUpdate is { Enabled: true })
         {
-            var currentUser = _currentContext.UserId ?? Guid.Empty;
-            var isOwnerOrProvider = await _currentContext.OrganizationOwner(policyUpdate.OrganizationId);
-            await RevokeNonCompliantUsersAsync(policyUpdate.OrganizationId, policyUpdate.PerformedBy ?? new StandardUser(currentUser, isOwnerOrProvider));
+            // Background jobs and the admin site have no signed-in member to ask about, and always say who is acting.
+            var performedBy = policyUpdate.PerformedBy ?? new StandardUser(
+                _currentContext.UserId ?? Guid.Empty,
+                await _currentContext.OrganizationOwner(policyUpdate.OrganizationId));
+            await RevokeNonCompliantUsersAsync(policyUpdate.OrganizationId, performedBy);
         }
     }
 

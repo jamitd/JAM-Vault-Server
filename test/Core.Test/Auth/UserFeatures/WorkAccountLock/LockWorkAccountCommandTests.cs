@@ -10,7 +10,6 @@ using Bit.Core.Models;
 using Bit.Core.Platform.Push;
 using Bit.Core.Repositories;
 using Bit.Test.Common.AutoFixture;
-using Bit.Test.Common.AutoFixture.Attributes;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using OneOf.Types;
@@ -38,7 +37,7 @@ public class LockWorkAccountCommandTests
         var result = await sutProvider.Sut.LockAsync(_member.OrganizationId, _user.Id);
 
         Assert.Equal(_user.Id, result.AsSuccess.UserId);
-        Assert.Equal(_now.UtcDateTime.AddDays(30), result.AsSuccess.DeletionDate);
+        Assert.Equal(_now.UtcDateTime.AddDays(90), result.AsSuccess.DeletionDate);
         Assert.NotEqual("old-stamp", _user.SecurityStamp);
         Received.InOrder(() =>
         {

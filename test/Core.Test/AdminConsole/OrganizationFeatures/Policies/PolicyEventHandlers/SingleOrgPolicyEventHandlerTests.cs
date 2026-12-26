@@ -1,5 +1,6 @@
 ﻿using Bit.Core.AdminConsole.Entities;
 using Bit.Core.AdminConsole.Enums;
+using Bit.Core.AdminConsole.Models.Data;
 using Bit.Core.AdminConsole.OrganizationFeatures.OrganizationDomains.Interfaces;
 using Bit.Core.AdminConsole.OrganizationFeatures.OrganizationUsers.Interfaces;
 using Bit.Core.AdminConsole.OrganizationFeatures.OrganizationUsers.Requests;
@@ -145,6 +146,22 @@ public class SingleOrgPolicyEventHandlerTests
         await sutProvider.GetDependency<IMailService>()
             .Received(1)
             .SendOrganizationUserRevokedForPolicySingleOrgEmailAsync(organization.DisplayName(), nonCompliantUser.Email);
+    }
+
+    [Theory, BitAutoData]
+    public async Task ExecutePreUpsertSideEffectAsync_ActingUserIsKnown_DoesNotAskTheCurrentContext(
+        [PolicyUpdate(PolicyType.SingleOrg)] PolicyUpdate policyUpdate,
+        [Policy(PolicyType.SingleOrg, false)] Policy policy,
+        Organization organization,
+        SutProvider<SingleOrgPolicyEventHandler> sutProvider)
+    {
+        policyUpdate = policyUpdate with { PerformedBy = new SystemUser(EventSystemUser.DomainVerification) };
+        sutProvider.GetDependency<IOrganizationRepository>()
+            .GetByIdAsync(policyUpdate.OrganizationId).Returns(organization);
+
+        await sutProvider.Sut.ExecutePreUpsertSideEffectAsync(new SavePolicyModel(policyUpdate), policy);
+
+        await sutProvider.GetDependency<ICurrentContext>().DidNotReceiveWithAnyArgs().OrganizationOwner(default);
     }
 
     [Theory, BitAutoData]
