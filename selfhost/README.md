@@ -155,7 +155,7 @@ JAM Vault accepts only licences signed with JAM's certificate. Do this on your *
 
 2. In the web vault, sign in with the test account. Then open `https://vault.jamitd.co.uk/#/settings/add-plan` in the same
    tab. This page is not in the menus, because only JAM needs it.
-3. Under **License file**, select **Choose File**, pick `jam-pilot.json`, then select **Submit**.
+3. Under **Licence file**, select **Choose File**, pick `jam-pilot.json`, then select **Submit**.
 
 Each licence works on one installation only and lasts up to 366 days. To renew, sign a new one, then open
 **Admin Console**, **Billing**, **Subscription**, and select **Update licence** **(guess: these buttons were read from the
