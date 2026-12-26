@@ -1,5 +1,7 @@
 ﻿using System.Globalization;
+using Bit.Admin.Auth.TwoStep;
 using Bit.Admin.Controllers;
+using Bit.Admin.Customers;
 using Bit.Admin.IdentityServer;
 using Bit.Admin.Services;
 using Bit.Admin.Utilities;
@@ -76,6 +78,7 @@ public class Startup
         // Identity
         services.AddPasswordlessIdentityServices<ReadOnlyEnvIdentityUserStore>(globalSettings, adminSettings);
         services.AddAdminUpstreamOidc(adminSettings);
+        services.AddAdminTwoStep();
         services.Configure<SecurityStampValidatorOptions>(options =>
         {
             // This interval defines the maximum delay in access changes 
@@ -94,6 +97,8 @@ public class Startup
         services.AddBaseServices(globalSettings);
         services.AddDefaultServices(globalSettings);
         services.AddScoped<IAccessControlService, AccessControlService>();
+        services.AddScoped<IAdminActivityLogger, AdminActivityLogger>();
+        services.AddScoped<IActivityReader, ActivityReader>();
         services.AddDistributedCache(globalSettings);
         services.AddBillingOperations(Configuration);
         services.AddPrivilegedControlsSeatAutoscaling();
@@ -116,7 +121,7 @@ public class Startup
              o.ViewLocationFormats.Add("/Auth/Views/{1}/{0}.cshtml");
              o.ViewLocationFormats.Add("/AdminConsole/Views/{1}/{0}.cshtml");
              o.ViewLocationFormats.Add("/Billing/Views/{1}/{0}.cshtml");
-             o.ViewLocationFormats.Add("/Providers/Views/{0}.cshtml");
+             o.ViewLocationFormats.Add("/Customers/Views/{1}/{0}.cshtml");
          });
 
         // Jobs service

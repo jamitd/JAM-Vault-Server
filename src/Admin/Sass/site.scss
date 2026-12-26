@@ -1,4 +1,4 @@
-﻿@import "webfonts.scss";
+@import "webfonts.scss";
 @import "bootstrap/scss/functions";
 
 // JAM IT & Design brand palette. These must come before Bootstrap's variables, which build the
@@ -34,9 +34,13 @@ $h6-font-size: 1rem;
 
 @import "bootstrap/scss/bootstrap";
 
+h1, h2 {
+    color: $plum;
+}
+
 h1 {
-    border-bottom: 1px solid $border-color;
-    margin-bottom: 20px;
+    margin-bottom: 1.25rem;
+    font-weight: 600;
 
     small {
         color: $text-muted;
@@ -45,20 +49,7 @@ h1 {
 }
 
 h2 {
-    text-transform: uppercase;
-    font-weight: bold;
-}
-
-h3 {
-    text-transform: uppercase;
-}
-
-h1, h2 {
-    color: $plum;
-}
-
-.bg-plum {
-    background-color: $plum;
+    font-weight: 600;
 }
 
 .validation-summary-valid {
@@ -94,3 +85,5 @@ a {
 .mw-768px {
     max-width: 768px;
 }
+
+@import "portal";

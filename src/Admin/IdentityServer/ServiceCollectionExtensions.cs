@@ -55,8 +55,9 @@ public static class ServiceCollectionExtensions
             // OIDC callback; Strict would break SSO. HttpOnly + Secure + Lax is the standard
             // defense-in-depth combo.
             options.Cookie.SameSite = SameSiteMode.Lax;
-            options.ExpireTimeSpan = TimeSpan.FromDays(2);
-            options.SlidingExpiration = true;
+            // One working day, however busy the admin is.
+            options.ExpireTimeSpan = TimeSpan.FromHours(12);
+            options.SlidingExpiration = false;
             options.ReturnUrlParameter = "returnUrl";
         });
 

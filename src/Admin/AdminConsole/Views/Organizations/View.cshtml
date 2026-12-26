@@ -4,20 +4,37 @@
     ViewData["Title"] = "Organization: " + Model.Organization.DisplayName();
 }
 
-<h1>Organization <small>@Model.Organization.DisplayName()</small></h1>
+<a class="back-link" asp-controller="Customers" asp-action="Details" asp-route-kind="organization" asp-route-id="@Model.Organization.Id">Back to customer</a>
+<div class="page-head">
+    <div>
+        <h1>@Model.Organization.DisplayName()</h1>
+        <p>Account details</p>
+    </div>
+</div>
 
 @if (Model.Provider != null)
 {
     <h2>Provider Relationship</h2>
     @await Html.PartialAsync("_ProviderInformation", Model.Provider)
 }
-<h2>Information</h2>
-@await Html.PartialAsync("_ViewInformation", Model)
+<section class="panel">
+    <div class="panel-head"><h2>Information</h2></div>
+    <div class="panel-body">
+        @await Html.PartialAsync("_ViewInformation", Model)
 @if(GlobalSettings.SelfHosted)
 {
     @await Html.PartialAsync("Connections", Model)
 }
-<form asp-action="Delete" asp-route-id="@Model.Organization.Id"
-      data-confirm="Are you sure you want to delete this organization?">
-    <button class="btn btn-danger" type="submit">Delete</button>
-</form>
+    </div>
+</section>
+
+<section class="panel panel-danger">
+    <div class="panel-head"><h2>Delete</h2></div>
+    <div class="panel-body">
+        <p>This deletes the shared passwords for everyone in it. JAM cannot bring them back.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Organization.Id"
+              data-confirm="Delete this account and everything in it? This cannot be undone.">
+            <button class="btn btn-outline-danger" type="submit">Delete this account</button>
+        </form>
+    </div>
+</section>

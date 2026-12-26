@@ -10,6 +10,7 @@ using Bit.Infrastructure.EntityFramework.Models;
 using Bit.Infrastructure.EntityFramework.NotificationCenter.Models;
 using Bit.Infrastructure.EntityFramework.Pam.Models;
 using Bit.Infrastructure.EntityFramework.Platform;
+using Bit.Infrastructure.EntityFramework.Platform.Models;
 using Bit.Infrastructure.EntityFramework.Providers.Models;
 using Bit.Infrastructure.EntityFramework.SecretsManager.Models;
 using Bit.Infrastructure.EntityFramework.Vault.Models;
@@ -32,6 +33,10 @@ public class DatabaseContext : DbContext
 
     public DbSet<AccountLock> AccountLocks { get; set; }
     public DbSet<AccountPlan> AccountPlans { get; set; }
+    public DbSet<AccountPlanDiscount> AccountPlanDiscounts { get; set; }
+    public DbSet<AccountInvitation> AccountInvitations { get; set; }
+    public DbSet<AdminActivity> AdminActivities { get; set; }
+    public DbSet<AdminTwoStep> AdminTwoSteps { get; set; }
     public DbSet<AccessPolicy> AccessPolicies { get; set; }
     public DbSet<UserProjectAccessPolicy> UserProjectAccessPolicy { get; set; }
     public DbSet<GroupProjectAccessPolicy> GroupProjectAccessPolicy { get; set; }

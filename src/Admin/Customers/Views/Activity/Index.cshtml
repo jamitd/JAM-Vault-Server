@@ -1,0 +1,48 @@
+@model ActivityListModel
+@{
+    ViewData["Title"] = "Activity";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Activity</h1>
+        <p>Everything that was changed here, and by whom. It cannot be edited.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>What</th>
+                <th>Who</th>
+                <th>When</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var line in Model.Lines)
+            {
+                <tr>
+                    <td><partial name="~/Customers/Views/Shared/_ActivityLine.cshtml" model="line" /></td>
+                    <td>@line.Activity.AdminEmail</td>
+                    <td>@CustomerDates.FormatTime(line.Activity.CreationDate, Model.Now)</td>
+                </tr>
+            }
+            @if (Model.Lines.Count == 0)
+            {
+                <tr><td colspan="3">No changes yet.</td></tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+<nav class="pages" aria-label="Pages">
+    @if (Model.Page > 1)
+    {
+        <a class="btn btn-outline-primary" asp-action="Index" asp-route-page="@(Model.Page - 1)">Newer</a>
+    }
+    @if (Model.HasMore)
+    {
+        <a class="btn btn-outline-primary" asp-action="Index" asp-route-page="@(Model.Page + 1)">Older</a>
+    }
+</nav>

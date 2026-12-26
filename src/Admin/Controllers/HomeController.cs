@@ -3,7 +3,12 @@
 
 using System.Diagnostics;
 using System.Text.Json;
+using Bit.Admin.Customers;
+using Bit.Admin.Enums;
 using Bit.Admin.Models;
+using Bit.Admin.Services;
+using Bit.Core.Billing.AccountPlans.Models;
+using Bit.Core.Billing.AccountPlans.Repositories;
 using Bit.Core.Settings;
 using Bitwarden.Server.Sdk.Environment;
 using Microsoft.AspNetCore.Authorization;
@@ -17,28 +22,60 @@ public class HomeController : Controller
 {
     public const string ExternalHttpClientName = "HomeControllerExternal";
 
+    private const int OverviewListLength = 6;
+
     private readonly GlobalSettings _globalSettings;
     private readonly AdminSettings _adminSettings;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<HomeController> _logger;
     private readonly IBitwardenEnvironment _bitwardenEnvironment;
+    private readonly ICustomerRepository _customerRepository;
+    private readonly IActivityReader _activityReader;
+    private readonly IAccessControlService _accessControlService;
+    private readonly TimeProvider _timeProvider;
 
     public HomeController(
         GlobalSettings globalSettings,
         IOptions<AdminSettings> adminSettings,
         IHttpClientFactory httpClientFactory,
         ILogger<HomeController> logger,
-        IBitwardenEnvironment bitwardenEnvironment)
+        IBitwardenEnvironment bitwardenEnvironment,
+        ICustomerRepository customerRepository,
+        IActivityReader activityReader,
+        IAccessControlService accessControlService,
+        TimeProvider timeProvider)
     {
         _globalSettings = globalSettings;
         _adminSettings = adminSettings.Value;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _bitwardenEnvironment = bitwardenEnvironment;
+        _customerRepository = customerRepository;
+        _activityReader = activityReader;
+        _accessControlService = accessControlService;
+        _timeProvider = timeProvider;
     }
 
     [Authorize]
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
+    {
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var canSeeActivity = _accessControlService.UserHasPermission(Permission.AdminActivity_View);
+        return View(new OverviewModel(
+            await _customerRepository.GetCountsAsync(now),
+            await SearchAsync(CustomerFilter.EndingSoon, now),
+            await SearchAsync(CustomerFilter.Invited, now),
+            canSeeActivity ? await _activityReader.ReadAsync(0, OverviewListLength) : [],
+            canSeeActivity,
+            now));
+    }
+
+    private async Task<IReadOnlyList<Customer>> SearchAsync(CustomerFilter filter, DateTime now) =>
+        (await _customerRepository.SearchAsync(new CustomerSearch(null, null, filter, now,
+            now.AddDays(CustomersController.EndingSoonDays), 0, OverviewListLength))).ToList();
+
+    [Authorize]
+    public IActionResult System()
     {
         return View(new HomeModel
         {
@@ -74,7 +111,7 @@ public class HomeController : Controller
                 {
                     ProjectType.Core => new JsonResult(latestVersions.Versions.CoreVersion),
                     ProjectType.Web => new JsonResult(latestVersions.Versions.WebVersion),
-                    _ => throw new System.NotImplementedException(),
+                    _ => throw new NotImplementedException(),
                 };
             }
         }

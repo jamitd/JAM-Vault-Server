@@ -6,6 +6,7 @@ using Bit.Core.Billing.Enums;
 using Bit.Core.Billing.Pricing;
 using Bit.Core.Billing.Pricing.NoPaymentProcessor;
 using Bit.Core.Billing.Services;
+using Bit.Core.Platform.Mail.Mailer;
 using Bit.Core.Services;
 using Bit.Core.Utilities;
 using Bit.Infrastructure.EntityFramework.Repositories;
@@ -19,6 +20,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using NSubstitute;
+using OtpNet;
 using Organization = Bit.Infrastructure.EntityFramework.AdminConsole.Models.Organization;
 using Provider = Bit.Infrastructure.EntityFramework.Providers.Models.Provider;
 using ProviderOrganization = Bit.Infrastructure.EntityFramework.Providers.Models.ProviderOrganization;
@@ -31,7 +33,7 @@ namespace Admin.Test.Integration.Factories;
 /// </summary>
 public sealed class AdminApplicationFactory : IAsyncDisposable
 {
-    private const string AdminEmail = "admin@localhost";
+    public const string AdminEmail = "admin@localhost";
 
     private readonly SqliteConnection _connection;
     private readonly WebApplicationFactory<Bit.Admin.Program> _factory;
@@ -75,6 +77,7 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
                 // The passwordless sign-in token reaches the admin only by email, so the
                 // substitute records the send for SignInAdminAsync to read.
                 services.AddSingleton(Substitute.For<IMailService>());
+                services.AddSingleton(Substitute.For<IMailer>());
 
                 // The real licensing service loads a signing certificate the test host doesn't have.
                 services.AddSingleton(Substitute.For<ILicensingService>());
@@ -96,24 +99,32 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
 
     public HttpClient CreateClient() => _factory.CreateClient();
 
+    public IServiceProvider Services => _factory.Services;
+
     /// <summary>
-    /// Signs in to the Admin portal with the passwordless flow and returns a client whose
+    /// Signs in to the Admin portal with both steps and returns a client whose
     /// cookies carry an authenticated admin session.
     /// </summary>
     public async Task<HttpClient> SignInAdminAsync()
     {
-        var client = _factory.CreateClient();
-
-        var loginPage = await client.GetAsync("/login");
-        await Assert.SuccessResponseAsync(loginPage);
-        var antiforgeryToken = ExtractAntiforgeryToken(await loginPage.Content.ReadAsStringAsync());
-
-        var loginResponse = await client.PostAsync("/login", new FormUrlEncodedContent(new Dictionary<string, string>
+        // A code works once, so every sign-in sets up a new authenticator app.
+        using (var scope = _factory.Services.CreateScope())
         {
-            { "Email", AdminEmail },
-            { "__RequestVerificationToken", antiforgeryToken },
-        }));
-        await Assert.SuccessResponseAsync(loginResponse);
+            await scope.ServiceProvider.GetRequiredService<DatabaseContext>().AdminTwoSteps.ExecuteDeleteAsync();
+        }
+
+        var client = _factory.CreateClient();
+        await SetUpTwoStepAsync(client, await OpenEmailedLinkAsync(client));
+        return client;
+    }
+
+    /// <summary>
+    /// Does the first step only, and returns the page that the emailed link leads to.
+    /// </summary>
+    public async Task<HttpResponseMessage> OpenEmailedLinkAsync(HttpClient client, string returnUrl = "/")
+    {
+        await Assert.SuccessResponseAsync(await PostFormAsync(client, "/login", "/login",
+            new Dictionary<string, string> { ["Email"] = AdminEmail }));
 
         var mailService = _factory.Services.GetRequiredService<IMailService>();
         var token = mailService.ReceivedCalls()
@@ -126,10 +137,43 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
         }
 
         var confirmResponse = await client.GetAsync(
-            $"/login/confirm?email={HttpUtility.UrlEncode(AdminEmail)}&token={HttpUtility.UrlEncode(token)}&returnUrl=%2F");
+            $"/login/confirm?email={HttpUtility.UrlEncode(AdminEmail)}&token={HttpUtility.UrlEncode(token)}" +
+            $"&returnUrl={HttpUtility.UrlEncode(returnUrl)}");
         await Assert.SuccessResponseAsync(confirmResponse);
+        return confirmResponse;
+    }
 
-        return client;
+    /// <summary>
+    /// Finishes the set-up page of the second step, and returns the page with the recovery code.
+    /// </summary>
+    public static async Task<string> SetUpTwoStepAsync(HttpClient client, HttpResponseMessage setUpPage)
+    {
+        Assert.Equal("/login/two-step/set-up", setUpPage.RequestMessage?.RequestUri?.AbsolutePath);
+        var html = await setUpPage.Content.ReadAsStringAsync();
+        var secret = Regex.Match(html, "<code>(?<secret>[A-Z2-7 ]+)</code>").Groups["secret"].Value;
+        var ticket = Regex.Match(html, "name=\"Ticket\" value=\"(?<ticket>[^\"]+)\"").Groups["ticket"].Value;
+
+        var response = await client.PostAsync("/login/two-step/set-up", new FormUrlEncodedContent(
+            new Dictionary<string, string>
+            {
+                ["Ticket"] = HttpUtility.HtmlDecode(ticket),
+                ["Code"] = new Totp(Base32Encoding.ToBytes(secret.Replace(" ", ""))).ComputeTotp(),
+                ["__RequestVerificationToken"] = ExtractAntiforgeryToken(html),
+            }));
+        await Assert.SuccessResponseAsync(response);
+        return await response.Content.ReadAsStringAsync();
+    }
+
+    /// <summary>
+    /// Posts a form the way a browser does: with the antiforgery token of the page that shows it.
+    /// </summary>
+    public static async Task<HttpResponseMessage> PostFormAsync(
+        HttpClient client, string pageUrl, string postUrl, Dictionary<string, string> fields)
+    {
+        var page = await client.GetAsync(pageUrl);
+        await Assert.SuccessResponseAsync(page);
+        fields["__RequestVerificationToken"] = ExtractAntiforgeryToken(await page.Content.ReadAsStringAsync());
+        return await client.PostAsync(postUrl, new FormUrlEncodedContent(fields));
     }
 
     /// <summary>

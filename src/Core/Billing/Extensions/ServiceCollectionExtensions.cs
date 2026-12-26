@@ -112,6 +112,13 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<IVaultWriteAccessQuery, VaultWriteAccessQuery>();
         services.TryAddScoped<ISaveAccountPlanCommand, SaveAccountPlanCommand>();
+        services.TryAddScoped<ISetAccountPlanDiscountCommand, SetAccountPlanDiscountCommand>();
+        services.TryAddScoped<IAddFreeTimeCommand, AddFreeTimeCommand>();
+        services.TryAddScoped<IAcceptAccountInvitationCommand, AcceptAccountInvitationCommand>();
+        services.TryAddScoped<IInviteIndividualCommand, InviteIndividualCommand>();
+        services.TryAddScoped<IInviteFamilyCommand, InviteFamilyCommand>();
+        services.TryAddScoped<IChangeOrganizationPlanCommand, ChangeOrganizationPlanCommand>();
+        services.TryAddScoped<IMoveAccountPlanCommand, MoveAccountPlanCommand>();
     }
 
     private static void AddPremiumQueries(this IServiceCollection services)

@@ -9,6 +9,7 @@ using Bit.Core.Billing.Constants;
 using Bit.Core.Billing.Models;
 using Bit.Core.Billing.Pricing;
 using Bit.Core.Billing.Services;
+using Bit.Core.Platform.AdminActivity;
 using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Settings;
@@ -40,6 +41,7 @@ public class UsersController : Controller
     private readonly IPricingClient _pricingClient;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<UsersController> _logger;
+    private readonly IAdminActivityLogger _activityLogger;
 
     public UsersController(
         IUserRepository userRepository,
@@ -54,7 +56,8 @@ public class UsersController : Controller
         ISubscriberService subscriberService,
         IPricingClient pricingClient,
         TimeProvider timeProvider,
-        ILogger<UsersController> logger)
+        ILogger<UsersController> logger,
+        IAdminActivityLogger activityLogger)
     {
         _userRepository = userRepository;
         _cipherRepository = cipherRepository;
@@ -69,6 +72,7 @@ public class UsersController : Controller
         _pricingClient = pricingClient;
         _timeProvider = timeProvider;
         _logger = logger;
+        _activityLogger = activityLogger;
     }
 
     [RequirePermission(Permission.User_List_View)]
@@ -242,6 +246,7 @@ public class UsersController : Controller
         }
 
         await _userRepository.ReplaceAsync(user);
+        await _activityLogger.LogAsync(AdminActivityType.AccountChanged, AdminActivityTargetType.User, id);
 
         // Clear any pending unpaid-lifecycle cancellation when re-enabling premium on a billing-disabled user
         if (!originalPremium && user.Premium)
@@ -288,9 +293,11 @@ public class UsersController : Controller
         if (user != null)
         {
             await _userRepository.DeleteAsync(user);
+            await _activityLogger.LogAsync(AdminActivityType.AccountDeleted, AdminActivityTargetType.User, id);
+            TempData["Success"] = "Account deleted.";
         }
 
-        return RedirectToAction("Index");
+        return RedirectToAction("Index", "Customers");
     }
 
     [HttpPost]

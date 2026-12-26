@@ -1,0 +1,47 @@
+<mjml>
+  <mj-head>
+    <mj-include path="../../components/head.mjml" />
+    <mj-include path="../AdminConsole/components/admin-console-head.mjml" />
+  </mj-head>
+
+  <mj-body>
+    <!-- Header Section -->
+    <mj-wrapper css-class="border-fix" padding="20px 20px 10px 20px">
+      <mj-bw-ac-hero
+        title="Set up your JAM Vault account"
+        img-src="https://assets.jamitd.co.uk/email/v1/account-fill.png"
+        button-text="Create account"
+        button-url="{{Url}}"
+      />
+    </mj-wrapper>
+
+    <!-- Main Content -->
+    <mj-wrapper padding="5px 20px 8px 20px">
+      <mj-section background-color="#fff" padding="10px 10px 16px 10px">
+        <mj-column>
+          <mj-text
+            font-size="16px"
+            line-height="24px"
+            padding="15px 15px 0px 15px"
+          >
+            <p style="margin: 0 0 16px 0">
+              JAM IT &amp; Design has set up a JAM Vault plan for you. JAM Vault
+              keeps your passwords safe and fills them in for you.
+            </p>
+            <p style="margin: 0 0 16px 0">
+              Only you will know your master password. JAM cannot see it or
+              reset it, so keep it somewhere safe.
+            </p>
+            <p style="margin: 0 0 16px 0">
+              This link works for {{DaysToAccept}} days. If you did not expect
+              this email, you can ignore it.
+            </p>
+          </mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+
+    <!-- Footer -->
+    <mj-include path="../../components/footer.mjml" />
+  </mj-body>
+</mjml>
