@@ -2,22 +2,27 @@
 #
 # Installs and runs JAM Vault on one Linux server. See README.md in this folder for the full steps.
 #
-# Everything is built on this server from the source code beside this script, so nothing is downloaded from Bitwarden.
-# Expected layout, with this script linked into the top folder:
+# The images come from JAM's own GitHub and are downloaded by the updater, or are built here with "build". Nothing is
+# downloaded from Bitwarden. Layout:
 #
-#   /opt/jam-vault/jam-vault.sh -> server/selfhost/jam-vault.sh
-#   /opt/jam-vault/server          copy of JAM-Vault-Server
-#   /opt/jam-vault/clients         copy of JAM-Vault-Clients
+#   /opt/jam-vault/jam-vault.sh    this script (the updater keeps it up to date)
 #   /opt/jam-vault/bwdata          settings, secrets and vault data (created by install)
+#   /opt/jam-vault/backups         what was saved before each update
+#   /opt/jam-vault/updates         how the Admin page and the updater talk to each other
+#   /opt/jam-vault/server          copy of JAM-Vault-Server (only for "build")
+#   /opt/jam-vault/clients         copy of JAM-Vault-Clients (only for "build")
 
 set -euo pipefail
 
 # Not resolved through the link: bwdata must stay outside the source folders, or its secrets would enter image builds.
-ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+ROOT=${JAM_VAULT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}
 SERVER="$ROOT/server"
 CLIENTS="$ROOT/clients"
 DATA="$ROOT/bwdata"
 VERSIONS="$ROOT/versions.env"
+SNAPSHOTS="$ROOT/backups/before-update"
+# Exists while the services are stopped for an update
+STOPPED="$ROOT/updates/stopped"
 
 REGISTRY=ghcr.io/jamitd
 DATABASE_CONTAINER=jam-vault-mssql
@@ -27,13 +32,13 @@ usage() {
     cat <<'USAGE'
 Usage: ./jam-vault.sh <command>
 
-  build                Build the images from the server and clients folders
+  build                Build the images from the server and clients folders, instead of using the updater
   install              Create the settings for a new installation
   start                Start JAM Vault, or restart it. Also renews a Let's Encrypt certificate that is due
   stop                 Stop JAM Vault
   status               Show the running containers
   rebuild              Apply changes made to bwdata/config.yml, or a newly added licensing.cer
-  update               Back up, then move to the images made by the last build
+  update <folder>      Back up, then move to the images made by the last build. Goes back if they do not work
   backup <folder>      Save an encrypted backup of the database, settings and attachments
   restore <file>       Restore a backup on a server that has no bwdata folder
 
@@ -157,6 +162,13 @@ create_folders() {
         logs/admin logs/api logs/events logs/icons logs/identity logs/mssql logs/nginx logs/notifications; do
         mkdir -p "$DATA/$folder"
     done
+    if [ "$(id -u)" -eq 0 ]; then
+        # The updater runs this as root, but the services do not run as root
+        # shellcheck source=/dev/null
+        . "$DATA/env/uid.env"
+        chown "$LOCAL_UID:$LOCAL_GID" "$DATA"/{ca-certificates,core,core/attachments,web,mssql,mssql/data,mssql/backups,logs} \
+            "$DATA"/logs/*
+    fi
 }
 
 start() {
@@ -167,6 +179,7 @@ start() {
     fi
     create_folders
     compose up -d --remove-orphans --pull never
+    rm -f "$STOPPED"
     run_setup -printenv 1
 }
 
@@ -184,10 +197,108 @@ rebuild() {
 update() {
     require_install
     [ $# -eq 1 ] || fail "Name a folder for the backup that is made first: ./jam-vault.sh update <folder>"
+    require_versions
+    local core=$CORE_VERSION web=$WEB_VERSION name
+    name=$(date +%Y%m%d%H%M%S)
     backup "$1"
+    snapshot "$name"
+    # As its own process, because bash ignores errors inside a function that is called from an "if"
+    if ! JAM_VAULT_ROOT=$ROOT bash "${BASH_SOURCE[0]}" switch "$core" "$web"; then
+        echo "The new version does not work. Going back." >&2
+        go_back "$name"
+        fail "The update was undone. The earlier version is running again."
+    fi
+    echo "JAM Vault is updated."
+}
+
+# Saves what an update can change, so that it can be undone. It stays on this server, so it is not a real backup.
+snapshot() {
+    require_install
+    [[ "${1:-}" =~ ^[0-9]+$ ]] || fail "Give the snapshot a number."
+    local folder="$SNAPSHOTS/$1" core web before file
+    core=$(docker inspect --format '{{.Config.Image}}' jam-vault-api)
+    web=$(docker inspect --format '{{.Config.Image}}' jam-vault-web)
+    [ "$(docker inspect --format '{{.State.Health.Status}}' "$DATABASE_CONTAINER")" = healthy ] ||
+        fail "The database is not running, so nothing can be saved."
+
+    # Nothing may change between saving and updating, or going back would lose it
+    mkdir -p "$ROOT/updates"
+    touch "$STOPPED"
+    trap 'echo "Starting the services again."; compose up -d --pull never && rm -f "$STOPPED"' EXIT
+    compose ps --services | grep -vx mssql | xargs -r docker compose --project-name jam-vault stop
+
+    umask 077
+    rm -rf "${SNAPSHOTS:?}/${1:?}"
+    mkdir -p "$folder"
+    before=$(ls "$DATA/mssql/backups")
+    docker exec "$DATABASE_CONTAINER" /backup-db.sh
+    file=$(comm -13 <(echo "$before") <(ls "$DATA/mssql/backups"))
+    [[ "$file" =~ ^[^[:space:]]+\.BAK$ ]] || fail "The database backup failed. See 'docker logs $DATABASE_CONTAINER'."
+    run_sql "RESTORE VERIFYONLY FROM DISK = N'/etc/bitwarden/mssql/backups/$file'" || fail "The database backup is damaged."
+    # Attachments are left out, because no update changes them
+    tar -C "$DATA" --exclude=./letsencrypt --exclude=./logs --exclude=./mssql --exclude=./core/attachments \
+        -czf "$folder/settings.tar.gz" .
+    echo "$file" > "$folder/database"
+    printf 'CORE_VERSION=%s\nWEB_VERSION=%s\n' "${core##*:}" "${web##*:}" > "$folder/versions.env"
+    trap - EXIT
+    echo "Saved the settings and database in $folder"
+}
+
+switch() {
+    require_install
+    [ $# -eq 2 ] || fail "Name the server version and the web version."
+    printf 'CORE_VERSION=%s\nWEB_VERSION=%s\n' "$1" "$2" > "$VERSIONS"
     rebuild
     start
-    echo "The admin service now updates the database. Allow a few minutes before signing in."
+    wait_for_services
+}
+
+go_back() {
+    require_install
+    [[ "${1:-}" =~ ^[0-9]+$ ]] || fail "Name the snapshot to go back to."
+    local folder="$SNAPSHOTS/$1" file
+    [ -s "$folder/versions.env" ] || fail "$folder is not a finished snapshot."
+    file=$(cat "$folder/database")
+    touch "$STOPPED"
+    stop
+    tar -C "$DATA" -xzpf "$folder/settings.tar.gz"
+    cp "$folder/versions.env" "$VERSIONS"
+    compose up -d --pull never mssql
+    wait_for_database
+    run_sql "IF DB_ID('vault') IS NOT NULL ALTER DATABASE [vault] SET OFFLINE WITH ROLLBACK IMMEDIATE"
+    run_sql "RESTORE DATABASE [vault] FROM DISK = N'/etc/bitwarden/mssql/backups/$file' WITH REPLACE" ||
+        fail "The database could not be restored."
+    start
+    wait_for_services
+    echo "The earlier version is running again."
+}
+
+wait_for_services() {
+    local container problem
+    for _ in $(seq 120); do
+        problem=
+        for container in $(compose ps --all --quiet); do
+            # A container without a health check only has to be running
+            case $(docker inspect --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$container") in
+                "running healthy" | "running ") ;;
+                *) problem=$(docker inspect --format '{{.Name}}' "$container") ;;
+            esac
+        done
+        if [ -z "$problem" ]; then
+            # The path that a browser takes, through to the services and the database
+            problem="the web address"
+            if page_works /api/config && page_works /identity/.well-known/openid-configuration && page_works /; then
+                return
+            fi
+        fi
+        sleep 5
+    done
+    fail "Not working after ten minutes: $problem"
+}
+
+page_works() {
+    docker exec jam-vault-nginx sh -c "wget -Y off -q -T 10 --no-check-certificate -O /dev/null https://localhost:8443$1 ||
+        wget -Y off -q -T 10 -O /dev/null http://localhost:8080$1" 2>/dev/null
 }
 
 wait_for_database() {
@@ -283,6 +394,9 @@ command=${1:-}
 [ $# -eq 0 ] || shift
 case $command in
     build | install | start | stop | rebuild | update | backup | restore) "$command" "$@" ;;
+    # The updater uses these
+    snapshot | switch) "$command" "$@" ;;
+    go-back) go_back "$@" ;;
     status) require_install && compose ps ;;
     *)
         usage

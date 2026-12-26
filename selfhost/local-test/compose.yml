@@ -1,23 +1,28 @@
-# Runs JAM Vault on this computer only, for testing with made-up data.
+# Runs JAM Vault on this computer only, for testing with made-up data. The updater starts it and sets the values.
 name: jam-vault-test
 
 services:
   app:
-    image: jam-vault-local-test:latest
-    pull_policy: never
-    restart: on-failure
+    image: ${JAM_VAULT_IMAGE:?}
+    restart: unless-stopped
     environment:
-      JAM_VAULT_URL: https://localhost:${JAM_VAULT_PORT:-8787}
+      JAM_VAULT_URL: https://localhost:${JAM_VAULT_PORT:?}
+      adminSettings__updates__statusFolder: /update-status
+      adminSettings__updates__requestFolder: /update-requests
     # 127.0.0.1 keeps it off the network, so nobody else can reach it
     ports:
-      - "127.0.0.1:${JAM_VAULT_PORT:-8787}:8443"
+      - "127.0.0.1:${JAM_VAULT_PORT:?}:8443"
     volumes:
       - data:/etc/bitwarden
       - secrets:/secrets
+      # All that the app can do to the updater is leave it a request
+      - update-status:/update-status:ro
+      - update-requests:/update-requests
 
   database:
     image: mcr.microsoft.com/mssql/server:2025-CU5-ubuntu-22.04
-    restart: on-failure
+    restart: unless-stopped
+    stop_grace_period: 60s
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Express
@@ -37,3 +42,9 @@ volumes:
   data:
   secrets:
   database:
+  update-status:
+    external: true
+    name: jam-vault-update-status
+  update-requests:
+    external: true
+    name: jam-vault-update-requests

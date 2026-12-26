@@ -1,0 +1,416 @@
+#!/usr/bin/env bash
+#
+# Checks for new versions of JAM Vault, installs them, and goes back to the old version if the new one does not work.
+#
+# The Admin page has no control over Docker. It can only leave the word "check" or "install" in /requests, and read
+# what happened from /status. Which version may be installed is decided here, from signatures made by GitHub Actions.
+
+set -euo pipefail
+shopt -s inherit_errexit
+
+HERE=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
+STATE=/state
+STATUS=/status
+REQUESTS=/requests
+RELEASES=$STATE/releases
+BACKUPS=$STATE/backups
+export HOME=$STATE/home
+
+MODE=${JAM_VAULT_MODE:-test}
+REPOSITORY=${JAM_VAULT_REPOSITORY:-ghcr.io/jamitd/jam-vault}
+SOURCE=${JAM_VAULT_SOURCE:-https://github.com/jamitd/JAM-Vault-Server}
+ISSUER=https://token.actions.githubusercontent.com
+NIGHTLY_TIME=${JAM_VAULT_NIGHTLY_TIME:-03:00}
+
+case $MODE in
+    test) CHANNEL=${JAM_VAULT_CHANNEL:-nightly} ;;
+    live) CHANNEL=${JAM_VAULT_CHANNEL:-live} ;;
+    *) echo "JAM_VAULT_MODE must be test or live." >&2; exit 1 ;;
+esac
+
+say() {
+    echo "$(date '+%d %b %H:%M') $*"
+}
+
+fail() {
+    say "Error: $*" >&2
+    exit 1
+}
+
+# For problems that may be gone later, such as no internet connection
+try_later() {
+    say "$*" >&2
+    exit 75
+}
+
+# Runs a step as its own process, because bash ignores errors inside a function that is called from an "if"
+step() {
+    "$HERE/jam-vault-updater" "$@"
+}
+
+# Writes a whole file or nothing, so that a power cut cannot leave half of one
+save() {
+    cat > "$1.new"
+    sync "$1.new"
+    mv "$1.new" "$1"
+}
+
+installed_number() {
+    cat "$STATE/installed" 2>/dev/null || echo 0
+}
+
+release_field() {
+    jq -r "$2" "$RELEASES/$1/release.json"
+}
+
+release_summary() {
+    if [ -f "$RELEASES/$1/release.json" ]; then
+        jq '{number, version, built, serverCommit, clientsCommit}' "$RELEASES/$1/release.json"
+    else
+        echo null
+    fi
+}
+
+# --- What the Admin page can see ---
+
+show_status() {
+    local installed available=0
+    installed=$(installed_number)
+    if [ -s "$STATE/available" ] && [ "$(cat "$STATE/available")" -gt "$installed" ]; then
+        available=$(cat "$STATE/available")
+    fi
+    jq -n --arg mode "$MODE" --arg state "$1" \
+        --argjson installed "$(release_summary "$installed")" \
+        --argjson available "$(release_summary "$available")" \
+        --argjson lastCheck "$(cat "$STATE/last-check.json" 2>/dev/null || echo null)" \
+        --argjson lastUpdate "$(cat "$STATE/last-update.json" 2>/dev/null || echo null)" \
+        '{format: 1, mode: $mode, state: $state, installed: $installed, available: $available,
+          lastCheck: $lastCheck, lastUpdate: $lastUpdate}' | save "$STATUS/status.json"
+    chmod 644 "$STATUS/status.json"
+}
+
+record_check() {
+    jq -n --arg result "$1" --arg at "$(date -u +%FT%TZ)" '{result: $result, at: $at}' | save "$STATE/last-check.json"
+}
+
+record_update() {
+    jq -n --arg result "$1" --arg version "$2" --arg at "$(date -u +%FT%TZ)" \
+        '{result: $result, version: $version, at: $at}' | save "$STATE/last-update.json"
+}
+
+# --- Finding and checking a version ---
+
+verify() {
+    cosign verify --certificate-oidc-issuer "$ISSUER" --certificate-identity "$SOURCE/.github/workflows/$2@refs/heads/main" \
+        "$1" >/dev/null 2>"$STATE/verify.log" ||
+        { cat "$STATE/verify.log" >&2; fail "$1 was not signed by $2 on GitHub, so it will not be used."; }
+}
+
+# Downloads the list of images for the newest version, and prints its number
+fetch_release() {
+    local reference container folder number
+    docker pull --quiet "$REPOSITORY:$CHANNEL" >/dev/null
+    # From here on the exact digest is used, so moving the tag changes nothing
+    reference=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$REPOSITORY:$CHANNEL" |
+        grep -F "$REPOSITORY@sha256:" | head -n 1)
+    verify "$reference" jam-build.yml
+    if [ "$MODE" = live ]; then
+        verify "$reference" jam-approve.yml
+    fi
+
+    folder=$(mktemp -d "$STATE/fetch.XXXXXX")
+    container=$(docker create "$reference" none)
+    docker cp --quiet "$container:/release/." "$folder"
+    docker rm "$container" >/dev/null
+
+    jq -e '.format == 1 and (.number | type == "number" and . > 0 and . == floor)
+        and (.version | test("^[0-9A-Za-z.-]{1,40}$")) and (.built | test("^[0-9TZ:-]{20}$"))
+        and (.serverCommit | test("^[0-9a-f]{40}$")) and (.clientsCommit | test("^[0-9a-f]{40}$"))
+        and (.images | length > 0 and all(.[]; test("^sha256:[0-9a-f]{64}$")))' "$folder/release.json" >/dev/null ||
+        fail "The version list is not in the expected form."
+    number=$(jq -r .number "$folder/release.json")
+    if [ -d "$RELEASES/$number" ]; then
+        rm -rf "$folder"
+    else
+        mv "$folder" "$RELEASES/$number"
+    fi
+    echo "$number"
+}
+
+check() {
+    show_status checking
+    local number installed
+    if ! number=$(step _fetch); then
+        record_check failed
+        show_status idle
+        try_later "Could not check for updates."
+    fi
+    installed=$(installed_number)
+    echo "$number" | save "$STATE/available"
+    record_check ok
+    show_status idle
+    if [ "$number" -gt "$installed" ]; then
+        say "Version $(release_field "$number" .version) is available."
+    elif [ "$number" -eq "$installed" ]; then
+        say "JAM Vault is up to date."
+    else
+        # Going to an older version could not read a database that a newer one has changed
+        say "The version on GitHub is older than the one installed, so nothing changes."
+    fi
+}
+
+# --- Installing ---
+
+journal() {
+    jq -n --arg stage "$1" --argjson to "$2" --argjson from "$3" '{stage: $stage, to: $to, from: $from}' |
+        save "$STATE/journal.json"
+}
+
+update() {
+    check
+    local number installed version
+    number=$(cat "$STATE/available")
+    installed=$(installed_number)
+    [ "$number" -gt "$installed" ] || return 0
+    version=$(release_field "$number" .version)
+    if [ "${1:-}" = nightly ] && grep -qx "$number" "$STATE/failed" 2>/dev/null; then
+        say "Version $version did not work before. Waiting for a newer one."
+        return
+    fi
+
+    journal downloading "$number" "$installed"
+    show_status installing
+    say "Downloading version $version"
+    if ! step _download "$number"; then
+        rm "$STATE/journal.json"
+        record_update download-failed "$version"
+        show_status idle
+        try_later "The download did not finish. Nothing was changed."
+    fi
+
+    journal backup "$number" "$installed"
+    say "Saving a backup"
+    if ! step _backup "$number"; then
+        rm "$STATE/journal.json"
+        record_update backup-failed "$version"
+        step _start "$installed" || true
+        show_status idle
+        fail "The backup did not work, so the update was not installed."
+    fi
+
+    journal installing "$number" "$installed"
+    say "Installing version $version"
+    if step _install "$number"; then
+        echo "$number" | save "$STATE/installed"
+        rm "$STATE/journal.json"
+        record_update installed "$version"
+        show_status idle
+        say "Version $version is installed and working."
+        step _tidy "$number" "$installed" || say "Old files could not be removed."
+        step _replace_updater "$number" || say "The updater itself could not be updated. It will try again next time."
+        return
+    fi
+    say "Version $version does not work here. Going back."
+    echo "$number" >> "$STATE/failed"
+    go_back "$number" "$installed" rolled-back
+    exit 1
+}
+
+go_back() {
+    local version
+    version=$(release_field "$1" .version)
+    journal restoring "$1" "$2"
+    show_status installing
+    if ! step _restore "$1" "$2"; then
+        # The journal stays, so this is tried again the next time the updater starts
+        record_update restore-failed "$version"
+        show_status needs-attention
+        fail "Going back did not work. The backup is kept, and nothing has been deleted."
+    fi
+    rm "$STATE/journal.json"
+    record_update "$3" "$version"
+    show_status idle
+    say "The earlier version is back, with everything that was in it before the update."
+}
+
+# The computer may have been switched off half way through
+recover() {
+    [ -s "$STATE/journal.json" ] || return 0
+    local stage to from
+    stage=$(jq -r .stage "$STATE/journal.json")
+    to=$(jq -r .to "$STATE/journal.json")
+    from=$(jq -r .from "$STATE/journal.json")
+    say "An update was interrupted ($stage)."
+    case $stage in
+        downloading | backup)
+            rm "$STATE/journal.json"
+            record_update interrupted "$(release_field "$to" .version)"
+            ;;
+        *) go_back "$to" "$from" interrupted ;;
+    esac
+}
+
+self_container() {
+    docker inspect --format "$1" "$(hostname)"
+}
+
+updater_options() {
+    local name
+    printf '%s\n' -v /var/run/docker.sock:/var/run/docker.sock -v jam-vault-updater-state:/state
+    for name in JAM_VAULT_MODE JAM_VAULT_CHANNEL JAM_VAULT_REPOSITORY JAM_VAULT_SOURCE JAM_VAULT_ROOT \
+        JAM_VAULT_NIGHTLY_TIME; do
+        [ -z "${!name:-}" ] || printf '%s\n' -e "$name=${!name}"
+    done
+}
+
+replace_updater() {
+    local digest options
+    digest=$(release_field "$1" '.images.updater // empty')
+    [ -n "$digest" ] || return 0
+    docker image inspect "$REPOSITORY@$digest" >/dev/null 2>&1 || docker pull --quiet "$REPOSITORY@$digest" >/dev/null
+    [ "$(docker image inspect --format '{{.Id}}' "$REPOSITORY@$digest")" != "$(self_container '{{.Image}}')" ] || return 0
+    say "Updating the updater"
+    mapfile -t options < <(updater_options; server_options)
+    docker rm --force jam-vault-updater-switch >/dev/null 2>&1 || true
+    # A container cannot replace itself, so the new one does it
+    docker run --detach --rm --name jam-vault-updater-switch "${options[@]}" "$REPOSITORY@$digest" bootstrap >/dev/null
+}
+
+# Starts the long-running updater from this image. An older updater is removed only once the new one is working.
+bootstrap() {
+    local image options container
+    image=$(self_container '{{.Config.Image}}')
+    mapfile -t options < <(updater_options; server_options)
+    server_prepare
+    docker rm --force jam-vault-updater-new >/dev/null 2>&1 || true
+    container=$(docker run --detach --name jam-vault-updater-new --restart unless-stopped "${options[@]}" "$image" watch)
+    for _ in $(seq 60); do
+        if [ -f "$STATE/heartbeat-${container:0:12}" ]; then
+            if docker container inspect jam-vault-updater >/dev/null 2>&1; then
+                # Taking the lock means the old one is not in the middle of anything
+                exec 9>"$STATE/lock"
+                flock 9
+                docker rm --force jam-vault-updater >/dev/null
+            fi
+            docker rename jam-vault-updater-new jam-vault-updater
+            say "The updater is running."
+            return
+        fi
+        sleep 1
+    done
+    docker logs jam-vault-updater-new >&2 || true
+    docker rm --force jam-vault-updater-new >/dev/null
+    fail "The new updater did not start."
+}
+
+# --- The part that runs all the time ---
+
+handle_request() {
+    local file=$REQUESTS/request word age
+    # The Admin page can write here, so nothing in this folder is trusted
+    [ -f "$file" ] && [ ! -L "$file" ] || return 0
+    word=$(head -c 16 "$file" | tr -cd '[:lower:]')
+    age=$(($(date +%s) - $(stat -c %Y "$file")))
+    rm -f "$file"
+    if [ "$age" -gt 600 ]; then
+        say "Ignored a request that was more than ten minutes old."
+        return
+    fi
+    case $word in
+        check) step check || true ;;
+        install) step update || true ;;
+        *) say "Ignored a request that was not understood." ;;
+    esac
+}
+
+# Once a day at the set time. A computer that was off or asleep catches up when it is next on. A live server does not,
+# because that could take it offline in the middle of the day.
+nightly() {
+    [ "$(installed_number)" -gt 0 ] || return 0
+    local now due last retry
+    now=$(date +%s)
+    due=$(date -d "today $NIGHTLY_TIME" +%s)
+    [ "$now" -ge "$due" ] || due=$(date -d "yesterday $NIGHTLY_TIME" +%s)
+    last=$(cat "$STATE/last-nightly" 2>/dev/null || echo 0)
+    retry=$(cat "$STATE/retry-after" 2>/dev/null || echo 0)
+    [ "$last" -lt "$due" ] && [ "$now" -ge "$retry" ] || return 0
+    if [ "$MODE" = live ] && [ $((now - due)) -gt 7200 ]; then
+        return
+    fi
+    say "Nightly check"
+    # Tried again in half an hour if GitHub cannot be reached, for example before Wi-Fi has connected
+    echo $((now + 1800)) | save "$STATE/retry-after"
+    local result=0
+    step update nightly || result=$?
+    if [ "$result" -ne 75 ]; then
+        echo "$now" | save "$STATE/last-nightly"
+        rm -f "$STATE/retry-after"
+    fi
+}
+
+watch() {
+    trap 'exit 0' TERM INT
+    find "$STATE" -maxdepth 1 \( -name 'heartbeat-*' -o -name 'fetch.*' \) -mmin +10 -exec rm -rf {} +
+    (
+        while true; do
+            date +%s | save "$STATUS/heartbeat"
+            chmod 644 "$STATUS/heartbeat"
+            touch "$STATE/heartbeat-$(hostname)"
+            sleep 30
+        done
+    ) &
+    step resume || true
+    while true; do
+        handle_request || true
+        nightly || true
+        sleep 3 &
+        wait $!
+    done
+}
+
+resume() {
+    recover
+    if [ "$(installed_number)" -gt 0 ]; then
+        step _start "$(installed_number)" || say "JAM Vault did not start."
+    fi
+    show_status idle
+}
+
+start() {
+    if [ "$(installed_number)" -eq 0 ]; then
+        update
+        date +%s | save "$STATE/last-nightly"
+    else
+        step _start "$(installed_number)"
+    fi
+}
+
+# shellcheck source=selfhost/updater/test-server.sh
+. "$HERE/$MODE-server.sh"
+
+mkdir -p "$RELEASES" "$BACKUPS" "$HOME"
+command=${1:-}
+[ $# -eq 0 ] || shift
+
+case $command in
+    watch | bootstrap) "$command" "$@" ;;
+    address) server_address ;;
+    # These change things, so only one runs at a time
+    check | update | start | stop | resume)
+        exec 9>"$STATE/lock"
+        flock 9
+        if [ "$command" = stop ]; then
+            server_stop
+        else
+            "$command" "$@"
+        fi
+        ;;
+    # Steps of the commands above
+    _fetch) fetch_release ;;
+    _replace_updater) replace_updater "$@" ;;
+    _download | _backup | _install | _restore | _start | _tidy) "server$command" "$@" ;;
+    *)
+        echo "Usage: jam-vault start | stop | check | update | address" >&2
+        exit 1
+        ;;
+esac

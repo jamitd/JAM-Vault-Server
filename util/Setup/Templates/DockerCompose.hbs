@@ -99,6 +99,12 @@ services:
       - ../core:/etc/bitwarden/core
       - ../ca-certificates:/etc/bitwarden/ca-certificates
       - ../logs/admin:/etc/bitwarden/logs
+      # The updater reads requests here and reports back. The Admin page has no other control over updates.
+      - ../../updates/requests:/etc/bitwarden/update-requests
+      - ../../updates/status:/update-status:ro
+    environment:
+      adminSettings__updates__requestFolder: /etc/bitwarden/update-requests
+      adminSettings__updates__statusFolder: /update-status
     env_file:
       - global.env
       - ../env/uid.env
