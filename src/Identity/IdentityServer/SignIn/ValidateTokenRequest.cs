@@ -8,7 +8,8 @@ namespace Bit.Identity.IdentityServer.SignIn;
 /// <summary>
 /// Authenticates the client, and checks that it may ask for this grant type and these scopes.
 /// </summary>
-internal sealed class ValidateTokenRequest(IClientStore clientStore) : IOpenIddictServerHandler<ValidateTokenRequestContext>
+internal sealed class ValidateTokenRequest(IClientStore clientStore, ClientAssertionValidator assertionValidator)
+    : IOpenIddictServerHandler<ValidateTokenRequestContext>
 {
     // Before every built-in check, so nothing is looked up for a client that is not known yet.
     public static OpenIddictServerHandlerDescriptor Descriptor { get; } = OpenIddictServerHandlerDescriptor
@@ -40,8 +41,7 @@ internal sealed class ValidateTokenRequest(IClientStore clientStore) : IOpenIddi
         }
 
         var client = await clientStore.FindClientByIdAsync(context.Request.ClientId, context.CancellationToken);
-        if (client is not { Enabled: true }
-            || (client.RequireClientSecret && !ClientSecretValidator.IsValid(client, state.ClientSecret)))
+        if (client is not { Enabled: true } || !await IsAuthenticAsync(client, state, context.CancellationToken))
         {
             return OidcConstants.TokenErrors.InvalidClient;
         }
@@ -50,6 +50,16 @@ internal sealed class ValidateTokenRequest(IClientStore clientStore) : IOpenIddi
         // The store may accept another spelling of the id. Tokens and grants always carry the client's own.
         context.Request.ClientId = client.ClientId;
         return null;
+    }
+
+    private async Task<bool> IsAuthenticAsync(Client client, TokenRequestState state, CancellationToken ct)
+    {
+        if (client.AssertionKeys.Count > 0)
+        {
+            return await assertionValidator.IsValidAsync(client, state.Form, ct);
+        }
+
+        return !client.RequireClientSecret || ClientSecretValidator.IsValid(client, state.ClientSecret);
     }
 
     private static string? CheckGrantType(ValidateTokenRequestContext context, Client client)

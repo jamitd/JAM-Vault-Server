@@ -11,7 +11,7 @@ namespace Bit.Identity.IdentityServer.SignIn;
 /// Keeps the form for our own validators, and leaves OpenIddict only the parameters it needs to redeem a grant.
 /// </summary>
 /// <remarks>
-/// OpenIddict logs the request it works with. It never gets the user name, password or client secret, so it cannot
+/// OpenIddict logs the request it works with. It never gets the user name, password, client secret or assertion, so it cannot
 /// log them.
 /// </remarks>
 internal sealed class ReadTokenRequest : IOpenIddictServerHandler<ExtractTokenRequestContext>
@@ -21,6 +21,8 @@ internal sealed class ReadTokenRequest : IOpenIddictServerHandler<ExtractTokenRe
         OidcConstants.TokenRequest.GrantType,
         OidcConstants.TokenRequest.ClientId,
         OidcConstants.TokenRequest.ClientSecret,
+        OidcConstants.TokenRequest.ClientAssertion,
+        OidcConstants.TokenRequest.ClientAssertionType,
         OidcConstants.TokenRequest.Scope,
         OidcConstants.TokenRequest.UserName,
         OidcConstants.TokenRequest.Password,

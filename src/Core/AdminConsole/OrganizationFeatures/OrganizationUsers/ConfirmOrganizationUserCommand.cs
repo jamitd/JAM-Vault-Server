@@ -15,6 +15,7 @@ using Bit.Core.Billing.Enums;
 using Bit.Core.Entities;
 using Bit.Core.Enums;
 using Bit.Core.Exceptions;
+using Bit.Core.Partner.Queries;
 using Bit.Core.Platform.Push;
 using Bit.Core.Repositories;
 using Bit.Core.Services;
@@ -36,6 +37,7 @@ public class ConfirmOrganizationUserCommand : IConfirmOrganizationUserCommand
     private readonly IAutomaticUserConfirmationPolicyEnforcementHandler _automaticUserConfirmationPolicyEnforcementHandler;
     private readonly ISendOrganizationConfirmationCommand _sendOrganizationConfirmationCommand;
     private readonly IDeleteEmergencyAccessCommand _deleteEmergencyAccessCommand;
+    private readonly IPartnerStudentsQuery _partnerStudentsQuery;
 
     public ConfirmOrganizationUserCommand(
         IOrganizationRepository organizationRepository,
@@ -50,7 +52,8 @@ public class ConfirmOrganizationUserCommand : IConfirmOrganizationUserCommand
         ICollectionRepository collectionRepository,
         IAutomaticUserConfirmationPolicyEnforcementHandler automaticUserConfirmationPolicyEnforcementHandler,
         ISendOrganizationConfirmationCommand sendOrganizationConfirmationCommand,
-        IDeleteEmergencyAccessCommand deleteEmergencyAccessCommand)
+        IDeleteEmergencyAccessCommand deleteEmergencyAccessCommand,
+        IPartnerStudentsQuery partnerStudentsQuery)
     {
         _organizationRepository = organizationRepository;
         _organizationUserRepository = organizationUserRepository;
@@ -65,6 +68,7 @@ public class ConfirmOrganizationUserCommand : IConfirmOrganizationUserCommand
         _automaticUserConfirmationPolicyEnforcementHandler = automaticUserConfirmationPolicyEnforcementHandler;
         _sendOrganizationConfirmationCommand = sendOrganizationConfirmationCommand;
         _deleteEmergencyAccessCommand = deleteEmergencyAccessCommand;
+        _partnerStudentsQuery = partnerStudentsQuery;
     }
     public async Task<OrganizationUser> ConfirmUserAsync(Guid organizationId, Guid organizationUserId, string key,
         Guid confirmingUserId, string defaultUserCollectionName = null)
@@ -133,6 +137,8 @@ public class ConfirmOrganizationUserCommand : IConfirmOrganizationUserCommand
         var keyedOrganizationUsers = allUsersOrgs.GroupBy(u => u.UserId.Value)
             .ToDictionary(u => u.Key, u => u.ToList());
 
+        var studentIds = await _partnerStudentsQuery.GetOrganizationUserIdsAsync(organizationId);
+
         var succeededUsers = new List<OrganizationUser>();
         var result = new List<Tuple<OrganizationUser, string>>();
 
@@ -155,6 +161,12 @@ public class ConfirmOrganizationUserCommand : IConfirmOrganizationUserCommand
                     {
                         throw new BadRequestException(new UserFreeOrgAdminLimitError().Message);
                     }
+                }
+
+                if (studentIds.Contains(orgUser.Id) && !OrganizationUser.IsValidResetPasswordKey(orgUser.ResetPasswordKey))
+                {
+                    throw new BadRequestException(
+                        "This student is not enrolled in account recovery. Remove them and invite them again.");
                 }
 
                 var userTwoFactorEnabled = usersTwoFactorEnabled.FirstOrDefault(tuple => tuple.userId == user.Id).twoFactorIsEnabled;

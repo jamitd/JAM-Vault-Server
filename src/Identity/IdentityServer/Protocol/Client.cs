@@ -25,6 +25,11 @@ public class Client
     public ICollection<Secret> ClientSecrets { get; set; } = [];
 
     /// <summary>
+    /// Public keys of a client that signs in with a signed assertion. A client that has any cannot use a secret.
+    /// </summary>
+    public ICollection<AssertionKey> AssertionKeys { get; set; } = [];
+
+    /// <summary>
     /// The only addresses that the authorize endpoint sends a code to. Compared exactly.
     /// </summary>
     public ICollection<string> RedirectUris { get; set; } = [];
@@ -67,6 +72,9 @@ public record ClientClaim(string Type, string Value, string ValueType = ClaimVal
 
 /// <param name="Value">The base64 SHA-256 hash of the secret. Never the secret itself.</param>
 public record Secret(string Value);
+
+/// <param name="Value">A public key as base64 SubjectPublicKeyInfo.</param>
+public record AssertionKey(string Value);
 
 public enum TokenExpiration
 {

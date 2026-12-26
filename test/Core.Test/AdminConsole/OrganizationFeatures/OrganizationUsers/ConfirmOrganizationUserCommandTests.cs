@@ -15,6 +15,7 @@ using Bit.Core.Entities;
 using Bit.Core.Enums;
 using Bit.Core.Exceptions;
 using Bit.Core.Models;
+using Bit.Core.Partner.Queries;
 using Bit.Core.Platform.Push;
 using Bit.Core.Repositories;
 using Bit.Core.Services;
@@ -260,6 +261,27 @@ public class ConfirmOrganizationUserCommandTests
         var exception = await Assert.ThrowsAsync<BadRequestException>(
             () => sutProvider.Sut.ConfirmUserAsync(orgUser.OrganizationId, orgUser.Id, key, confirmingUser.Id));
         Assert.Contains(new UserCannotBeConfirmedForbiddenByOtherOrg(user.Email).Message, exception.Message);
+    }
+
+    [Theory, BitAutoData]
+    public async Task ConfirmUserAsync_StudentWithoutAccountRecovery_ThrowsBadRequestException(
+        Organization org, OrganizationUser confirmingUser,
+        [OrganizationUser(OrganizationUserStatusType.Accepted)] OrganizationUser orgUser, User user,
+        string key, SutProvider<ConfirmOrganizationUserCommand> sutProvider)
+    {
+        orgUser.OrganizationId = org.Id;
+        orgUser.UserId = user.Id;
+        orgUser.ResetPasswordKey = null;
+        sutProvider.GetDependency<IOrganizationUserRepository>().GetManyAsync(default).ReturnsForAnyArgs([orgUser]);
+        sutProvider.GetDependency<IOrganizationRepository>().GetByIdAsync(org.Id).Returns(org);
+        sutProvider.GetDependency<IUserRepository>().GetManyAsync(default).ReturnsForAnyArgs([user]);
+        sutProvider.GetDependency<IPartnerStudentsQuery>()
+            .GetOrganizationUserIdsAsync(org.Id).Returns(new HashSet<Guid> { orgUser.Id });
+
+        var exception = await Assert.ThrowsAsync<BadRequestException>(
+            () => sutProvider.Sut.ConfirmUserAsync(org.Id, orgUser.Id, key, confirmingUser.Id));
+
+        Assert.Contains("not enrolled in account recovery", exception.Message);
     }
 
     [Theory, BitAutoData]

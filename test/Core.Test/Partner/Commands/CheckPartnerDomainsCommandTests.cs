@@ -84,6 +84,7 @@ public class CheckPartnerDomainsCommandTests
             Txt = "txt",
         };
         sutProvider.GetDependency<IPartnerBusinessRepository>().GetManyWaitingForDomainAsync().Returns([business]);
+        sutProvider.GetDependency<IPartnerBusinessRepository>().GetByExternalIdAsync(business.ExternalId).Returns(business);
         sutProvider.GetDependency<IOrganizationDomainRepository>()
             .GetDomainsByOrganizationIdAsync(business.OrganizationId).Returns([domain]);
         return domain;

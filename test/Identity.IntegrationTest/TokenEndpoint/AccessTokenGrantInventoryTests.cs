@@ -51,6 +51,7 @@ public class AccessTokenGrantInventoryTests
         [typeof(InternalClientProvider)] = false,
         [typeof(SecretsManagerApiKeyProvider)] = false,
         [typeof(PamAccessConnectorClientProvider)] = false,
+        [typeof(PartnerClientProvider)] = false,
     };
 
     [Fact]

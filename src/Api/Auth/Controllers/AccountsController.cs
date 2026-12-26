@@ -28,6 +28,7 @@ using Bit.Core.KeyManagement.Kdf;
 using Bit.Core.KeyManagement.Models.Data;
 using Bit.Core.KeyManagement.Queries.Interfaces;
 using Bit.Core.Models.Api.Response;
+using Bit.Core.Partner.Commands;
 using Bit.Core.Repositories;
 using Bit.Core.Services;
 using Bit.Core.Utilities;
@@ -60,6 +61,7 @@ public class AccountsController : Controller
     private readonly IUserRepository _userRepository;
     private readonly IRotateUserApiKeyCommand _rotateUserApiKeyCommand;
     private readonly ISelfServiceChangeEmailCommand _selfServiceChangeEmailCommand;
+    private readonly IChangePartnerWorkEmailCommand _changePartnerWorkEmailCommand;
     private readonly IUserVerificationOtpCommand _userVerificationOtpCommand;
     private readonly ICurrentContext _currentContext;
     private readonly ILogger<AccountsController> _logger;
@@ -84,6 +86,7 @@ public class AccountsController : Controller
         IUserRepository userRepository,
         IRotateUserApiKeyCommand rotateUserApiKeyCommand,
         ISelfServiceChangeEmailCommand selfServiceChangeEmailCommand,
+        IChangePartnerWorkEmailCommand changePartnerWorkEmailCommand,
         IUserVerificationOtpCommand userVerificationOtpCommand,
         ICurrentContext currentContext,
         ILogger<AccountsController> logger
@@ -108,6 +111,7 @@ public class AccountsController : Controller
         _userRepository = userRepository;
         _rotateUserApiKeyCommand = rotateUserApiKeyCommand;
         _selfServiceChangeEmailCommand = selfServiceChangeEmailCommand;
+        _changePartnerWorkEmailCommand = changePartnerWorkEmailCommand;
         _userVerificationOtpCommand = userVerificationOtpCommand;
         _currentContext = currentContext;
         _logger = logger;
@@ -128,6 +132,24 @@ public class AccountsController : Controller
         if (user == null)
         {
             throw new UnauthorizedAccessException();
+        }
+
+        if (await _changePartnerWorkEmailCommand.NeedsAgreementAsync(user, model.NewEmail))
+        {
+            if (!await _userService.CheckPasswordAsync(user, model.MasterPasswordHash))
+            {
+                await Task.Delay(2000);
+                throw new BadRequestException("MasterPasswordHash", "Invalid password.");
+            }
+
+            var workEmailResult = await _userService.ValidateClaimedUserDomainAsync(user, model.NewEmail);
+            if (!workEmailResult.Succeeded)
+            {
+                throw new BadRequestException(workEmailResult.Errors);
+            }
+
+            await _changePartnerWorkEmailCommand.AskAsync(user, model.NewEmail);
+            return;
         }
 
         // TODO: PM-39120 - PM30806_SelfServiceChangeEmailCommand flag cleanup, remove the flag
@@ -168,6 +190,12 @@ public class AccountsController : Controller
         if (user == null)
         {
             throw new UnauthorizedAccessException();
+        }
+
+        // A code that was sent before the work account's owner had to agree must not get around that.
+        if (await _changePartnerWorkEmailCommand.NeedsAgreementAsync(user, model.NewEmail))
+        {
+            throw new BadRequestException("Agree to the change from the email sent to your current address first.");
         }
 
         // TODO: PM-39120 - PM30806_SelfServiceChangeEmailCommand flag cleanup, remove the flag
