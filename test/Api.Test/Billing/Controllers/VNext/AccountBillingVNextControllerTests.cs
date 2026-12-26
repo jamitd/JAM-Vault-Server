@@ -396,7 +396,7 @@ public class AccountBillingVNextControllerTests
     {
         // Arrange
         var portalUrl = "https://billing.stripe.com/session/test123";
-        var expectedReturnUrl = "bitwarden://premium-upgrade-callback";
+        var expectedReturnUrl = "jamvault://premium-upgrade-callback";
 
         _currentContext.DeviceType.Returns(DeviceType.Android);
         _createBillingPortalSessionCommand.Run(user, expectedReturnUrl)
@@ -414,7 +414,7 @@ public class AccountBillingVNextControllerTests
     public async Task CreatePortalSessionAsync_NoCustomerId_ReturnsConflictAsync(User user)
     {
         // Arrange
-        var expectedReturnUrl = "bitwarden://premium-upgrade-callback";
+        var expectedReturnUrl = "jamvault://premium-upgrade-callback";
 
         _currentContext.DeviceType.Returns(DeviceType.AndroidAmazon);
         _createBillingPortalSessionCommand.Run(user, expectedReturnUrl)
@@ -432,7 +432,7 @@ public class AccountBillingVNextControllerTests
     public async Task CreatePortalSessionAsync_NoSubscriptionId_ReturnsConflictAsync(User user)
     {
         // Arrange
-        var expectedReturnUrl = "bitwarden://premium-upgrade-callback";
+        var expectedReturnUrl = "jamvault://premium-upgrade-callback";
 
         _currentContext.DeviceType.Returns(DeviceType.iOS);
         _createBillingPortalSessionCommand.Run(user, expectedReturnUrl)
@@ -450,7 +450,7 @@ public class AccountBillingVNextControllerTests
     public async Task CreatePortalSessionAsync_InvalidSubscriptionStatus_ReturnsBadRequestAsync(User user)
     {
         // Arrange
-        var expectedReturnUrl = "bitwarden://premium-upgrade-callback";
+        var expectedReturnUrl = "jamvault://premium-upgrade-callback";
 
         _currentContext.DeviceType.Returns(DeviceType.iOS);
         _createBillingPortalSessionCommand.Run(user, expectedReturnUrl)
@@ -468,7 +468,7 @@ public class AccountBillingVNextControllerTests
     public async Task CreatePortalSessionAsync_SubscriptionNotFound_ReturnsConflictAsync(User user)
     {
         // Arrange
-        var expectedReturnUrl = "bitwarden://premium-upgrade-callback";
+        var expectedReturnUrl = "jamvault://premium-upgrade-callback";
 
         _currentContext.DeviceType.Returns(DeviceType.Android);
         _createBillingPortalSessionCommand.Run(user, expectedReturnUrl)
@@ -486,7 +486,7 @@ public class AccountBillingVNextControllerTests
     public async Task CreatePortalSessionAsync_StripeException_ReturnsServerErrorAsync(User user)
     {
         // Arrange
-        var expectedReturnUrl = "bitwarden://premium-upgrade-callback";
+        var expectedReturnUrl = "jamvault://premium-upgrade-callback";
         var exception = new StripeException("Stripe API error");
 
         _currentContext.DeviceType.Returns(DeviceType.iOS);
@@ -505,7 +505,7 @@ public class AccountBillingVNextControllerTests
     public async Task CreatePortalSessionAsync_SessionWithNullUrl_ReturnsServerErrorAsync(User user)
     {
         // Arrange
-        var expectedReturnUrl = "bitwarden://premium-upgrade-callback";
+        var expectedReturnUrl = "jamvault://premium-upgrade-callback";
 
         _currentContext.DeviceType.Returns(DeviceType.Android);
         _createBillingPortalSessionCommand.Run(user, expectedReturnUrl)
@@ -523,7 +523,7 @@ public class AccountBillingVNextControllerTests
     public async Task CreatePortalSessionAsync_NullSession_ReturnsServerErrorAsync(User user)
     {
         // Arrange
-        var expectedReturnUrl = "bitwarden://premium-upgrade-callback";
+        var expectedReturnUrl = "jamvault://premium-upgrade-callback";
 
         _currentContext.DeviceType.Returns(DeviceType.iOS);
         _createBillingPortalSessionCommand.Run(user, expectedReturnUrl)

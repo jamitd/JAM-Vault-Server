@@ -14,8 +14,8 @@
     <!-- Blue Header Section -->
     <mj-wrapper css-class="border-fix" padding="20px 20px 10px 20px">
       <mj-bw-hero
-        img-src="https://assets.bitwarden.com/email/v1/spot-secure-send-round.png"
-        title="Verify your email to access this Bitwarden Send"
+        img-src="https://assets.jamitd.co.uk/email/v1/spot-secure-send-round.png"
+        title="Verify your email to access this JAM Vault Send"
       />
     </mj-wrapper>
 
@@ -38,19 +38,19 @@
         <mj-column
           css-class="send-bubble"
           width="90%"
-          inner-background-color="#DBE5F6"
+          inner-background-color="#EBDDE8"
           inner-border-radius="16px"
           padding="0px"
         >
           <mj-text line-height="24px">
             <p>
-              Bitwarden Send securely shares sensitive information. Learn more
+              JAM Vault Send securely shares sensitive information. Learn more
               about
-              <a href="https://bitwarden.com/help/send" class="link"
-                >Bitwarden Send</a
+              <a href="https://jamitd.co.uk/help/send" class="link"
+                >JAM Vault Send</a
               >
               or
-              <a href="https://bitwarden.com/signup" class="link">sign up</a>
+              <a href="https://jamitd.co.uk/signup" class="link">sign up</a>
               to try it today.
             </p>
           </mj-text>

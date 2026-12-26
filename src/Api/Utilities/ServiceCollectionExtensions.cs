@@ -26,13 +26,13 @@ public static class ServiceCollectionExtensions
         {
             config.SwaggerDoc(ApiExplorerGroupConvention.PublicGroupName, new OpenApiInfo
             {
-                Title = "Bitwarden Public API",
+                Title = "JAM Vault Public API",
                 Version = "latest",
                 Contact = new OpenApiContact
                 {
-                    Name = "Bitwarden Support",
-                    Url = new Uri("https://bitwarden.com"),
-                    Email = "support@bitwarden.com"
+                    Name = "JAM IT & Design Support",
+                    Url = new Uri("https://jamitd.co.uk"),
+                    Email = "support@jamitd.co.uk"
                 },
                 Description = """
                               This schema documents the endpoints available to the Public API, which provides
@@ -45,11 +45,11 @@ public static class ServiceCollectionExtensions
                 License = new OpenApiLicense
                 {
                     Name = "GNU Affero General Public License v3.0",
-                    Url = new Uri("https://github.com/bitwarden/server/blob/master/LICENSE.txt")
+                    Url = new Uri("https://github.com/jamitd/JAM-Vault-Server/blob/main/LICENSE.txt")
                 }
             });
 
-            config.SwaggerDoc(ApiExplorerGroupConvention.InternalGroupName, new OpenApiInfo { Title = "Bitwarden Internal API", Version = "latest" });
+            config.SwaggerDoc(ApiExplorerGroupConvention.InternalGroupName, new OpenApiInfo { Title = "JAM Vault Internal API", Version = "latest" });
 
             // Configure Bitwarden cloud servers. These will appear in the swagger.json build artifact
             // used for our help center. These are overwritten with the local server when running in self-hosted
@@ -61,7 +61,7 @@ public static class ServiceCollectionExtensions
                     serverId: $"{regionConfig.Region}_server",
                     serverUrl: regionConfig.ApiUrl,
                     identityTokenUrl: $"{regionConfig.IdentityUrl}/connect/token",
-                    serverDescription: $"{regionConfig.Region} server");
+                    serverDescription: "JAM Vault server");
             }
 
             // Security scheme for send access token endpoints (V2). The x-explicit-bearer-token

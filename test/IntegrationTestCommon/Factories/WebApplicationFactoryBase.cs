@@ -1,5 +1,6 @@
 ﻿using AspNetCoreRateLimit;
 using Bit.Core.Billing.Organizations.Services;
+using Bit.Core.Billing.Pricing;
 using Bit.Core.Billing.Services;
 using Bit.Core.Platform.Mail.Delivery;
 using Bit.Core.Platform.Push;
@@ -263,6 +264,10 @@ public abstract class WebApplicationFactoryBase<T> : WebApplicationFactory<T>
                 Replace(services, Substitute.For<IStripePaymentService>());
 
                 Replace(services, Substitute.For<IOrganizationBillingService>());
+
+                // The real pricing client calls a remote pricing service. The mock keeps the tests off
+                // the network.
+                Replace<IPricingClient, MockPricingClient>(services);
             }
         });
 

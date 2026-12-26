@@ -289,7 +289,7 @@ public class SendVerificationEmailForRegistrationCommandTests
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<BadRequestException>(() => sutProvider.Sut.Run(email, name, receiveMarketingEmails, null));
-        Assert.Equal("This email address is claimed by an organization using Bitwarden.", exception.Message);
+        Assert.Equal("This email address is claimed by an organization using JAM Vault.", exception.Message);
     }
 
     [Theory]

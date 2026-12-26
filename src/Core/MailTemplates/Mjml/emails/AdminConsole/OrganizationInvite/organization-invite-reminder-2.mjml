@@ -8,8 +8,8 @@
     <!-- Blue Header Section -->
     <mj-wrapper css-class="border-fix" padding="20px 20px 10px 20px">
       <mj-bw-ac-hero
-        img-src="https://assets.bitwarden.com/email/v1/ac-spot-enterprise.png"
-        title="{{OrganizationName}} invited you to join them on Bitwarden"
+        img-src="https://assets.jamitd.co.uk/email/v1/ac-spot-enterprise.png"
+        title="{{OrganizationName}} invited you to join them on JAM Vault"
         button-text="<b>Accept invite</b>"
         button-url="{{Url}}"
       />
@@ -19,27 +19,18 @@
     <mj-wrapper padding="5px 20px 8px 20px">
       <mj-section background-color="#fff" padding="10px 10px 16px 10px">
         <mj-column>
-          <mj-text
-            mj-class="ac-text"
-            padding="15px 15px 0px 15px"
-          >
-            It looks like you haven't joined the <b>{{OrganizationName}}</b> vault
-            on Bitwarden yet.
+          <mj-text mj-class="ac-text" padding="15px 15px 0px 15px">
+            It looks like you haven't joined the
+            <b>{{ OrganizationName }}</b> vault on JAM Vault yet.
           </mj-text>
-          <mj-text
-            mj-class="ac-text"
-            padding="15px 15px 0px 15px"
-          >
+          <mj-text mj-class="ac-text" padding="15px 15px 0px 15px">
             Accepting your invite gives you secure, encrypted access to the
-            logins and other items your team has shared with you, so you can
-            get to work without delay.
+            logins and other items your team has shared with you, so you can get
+            to work without delay.
           </mj-text>
-          <mj-text
-            mj-class="ac-text"
-            padding="15px 15px 0px 15px"
-          >
-            If you have questions about this invite, reach out to your admin
-            at {{OrganizationName}}.
+          <mj-text mj-class="ac-text" padding="15px 15px 0px 15px">
+            If you have questions about this invite, reach out to your admin at
+            {{ OrganizationName }}.
           </mj-text>
         </mj-column>
       </mj-section>

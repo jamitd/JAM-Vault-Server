@@ -87,7 +87,7 @@ public class SendVerificationEmailForRegistrationCommand : ISendVerificationEmai
             _logger.LogInformation(
                 "User registration email verification blocked by domain claim policy. Domain: {Domain}, ExcludedOrgId: {ExcludedOrgId}",
                 emailDomain, excludeOrganizationId);
-            throw new BadRequestException("This email address is claimed by an organization using Bitwarden.");
+            throw new BadRequestException("This email address is claimed by an organization using JAM Vault.");
         }
 
         // Check to see if the user already exists

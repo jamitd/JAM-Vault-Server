@@ -42,7 +42,7 @@ public class CreateBitPayInvoiceForCreditCommand(
             Currency = "USD",
             ExtendedNotifications = true,
             FullNotifications = true,
-            ItemDesc = "Bitwarden",
+            ItemDesc = "JAM Vault",
             NotificationUrl = notificationUrl,
             PosData = posData,
             Price = Convert.ToDouble(amount),

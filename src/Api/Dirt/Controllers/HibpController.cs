@@ -39,7 +39,7 @@ public class HibpController : Controller
         _userService = userService;
         _currentContext = currentContext;
         _globalSettings = globalSettings;
-        _userAgent = _globalSettings.SelfHosted ? "Bitwarden Self-Hosted" : "Bitwarden";
+        _userAgent = _globalSettings.SelfHosted ? "JAM-Vault Self-Hosted" : "JAM-Vault";
     }
 
     [HttpGet("breach")]

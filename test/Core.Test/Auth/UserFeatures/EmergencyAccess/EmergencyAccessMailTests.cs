@@ -14,7 +14,7 @@ namespace Bit.Core.Test.Auth.UserFeatures.EmergencyAccess;
 public class EmergencyAccessMailTests
 {
     // Constant values for all Emergency Access emails
-    private const string _emergencyAccessHelpUrl = "https://bitwarden.com/help/emergency-access/";
+    private const string _emergencyAccessHelpUrl = "https://jamitd.co.uk/help/emergency-access/";
     private const string _emergencyAccessMailSubject = "Emergency contacts removed";
 
     /// <summary>

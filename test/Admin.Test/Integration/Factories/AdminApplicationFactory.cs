@@ -3,6 +3,8 @@ using System.Web;
 using Bit.Admin.Jobs;
 using Bit.Core.AdminConsole.Enums.Provider;
 using Bit.Core.Billing.Enums;
+using Bit.Core.Billing.Pricing;
+using Bit.Core.Billing.Pricing.NoPaymentProcessor;
 using Bit.Core.Billing.Services;
 using Bit.Core.Services;
 using Bit.Core.Utilities;
@@ -76,6 +78,11 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
 
                 // The real licensing service loads a signing certificate the test host doesn't have.
                 services.AddSingleton(Substitute.For<ILicensingService>());
+
+                // The real pricing client calls a remote pricing service. The static catalog keeps the
+                // tests off the network.
+                services.RemoveAll<IPricingClient>();
+                services.AddSingleton<IPricingClient, StaticPricingClient>();
 
                 // The scheduled jobs are not under test. Removing them keeps them from running during a test.
                 var jobsHostedService = services.Single(sd => sd.ImplementationType == typeof(JobsHostedService));

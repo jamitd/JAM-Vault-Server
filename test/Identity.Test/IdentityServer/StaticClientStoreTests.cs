@@ -170,12 +170,12 @@ public class StaticClientStoreTests
     {
         var client = Build(NewSettings()).Clients[BitwardenClient.Desktop];
 
-        Assert.Contains("bitwarden://sso-callback", client.RedirectUris);
+        Assert.Contains("jamvault://sso-callback", client.RedirectUris);
         foreach (var port in Enumerable.Range(8065, 6))
         {
             Assert.Contains($"http://localhost:{port}", client.RedirectUris);
         }
-        Assert.Equal(new[] { "bitwarden://logged-out" }, client.PostLogoutRedirectUris);
+        Assert.Equal(new[] { "jamvault://logged-out" }, client.PostLogoutRedirectUris);
         Assert.Empty(client.AllowedCorsOrigins);
     }
 
@@ -211,7 +211,7 @@ public class StaticClientStoreTests
         var client = Build(NewSettings()).Clients[BitwardenClient.Mobile];
 
         Assert.Equal(Constants.BitwardenMobileSsoCallbackUris, client.RedirectUris);
-        Assert.Equal(new[] { "bitwarden://logged-out" }, client.PostLogoutRedirectUris);
+        Assert.Equal(new[] { "jamvault://logged-out" }, client.PostLogoutRedirectUris);
         Assert.Empty(client.AllowedCorsOrigins);
     }
 

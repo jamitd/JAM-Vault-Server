@@ -323,7 +323,7 @@ public class HandlebarsMailServiceTests
         await _mailDeliveryService.Received(1).SendEmailAsync(Arg.Is<MailMessage>(m =>
             m.MetaData != null &&
             m.ToEmails.Contains("test@example.com") &&
-            m.Subject == "Welcome to Bitwarden!" &&
+            m.Subject == "Welcome to JAM Vault!" &&
             m.Category == "Welcome"));
     }
 
@@ -345,7 +345,7 @@ public class HandlebarsMailServiceTests
         await _mailDeliveryService.Received(1).SendEmailAsync(Arg.Is<MailMessage>(m =>
             m.MetaData != null &&
             m.ToEmails.Contains("user@company.com") &&
-            m.Subject == "Welcome to Bitwarden!" &&
+            m.Subject == "Welcome to JAM Vault!" &&
             m.HtmlContent.Contains("Bitwarden Corp") &&
             m.Category == "Welcome"));
     }
@@ -368,7 +368,7 @@ public class HandlebarsMailServiceTests
         await _mailDeliveryService.Received(1).SendEmailAsync(Arg.Is<MailMessage>(m =>
             m.MetaData != null &&
             m.ToEmails.Contains("family@example.com") &&
-            m.Subject == "Welcome to Bitwarden!" &&
+            m.Subject == "Welcome to JAM Vault!" &&
             m.HtmlContent.Contains("Smith Family") &&
             m.Category == "Welcome"));
     }
@@ -451,7 +451,7 @@ public class HandlebarsMailServiceTests
             m.HtmlContent.Contains("Acme.&#8204;Corp has reached the Secrets Manager machine accounts limit of 5") &&
             m.TextContent.Contains($"Acme.{ZeroWidthNonJoiner}Corp has reached the Secrets Manager machine accounts limit of 5") &&
             !m.HtmlContent.Contains("[dot]") &&
-            m.HtmlContent.Contains("&copy; " + currentYear + " Bitwarden Inc.") &&
+            m.HtmlContent.Contains("&copy; " + currentYear + " JAM IT &amp; Design") &&
             !m.HtmlContent.Contains("Your organization has reached") &&
             m.Category == "OrganizationSmServiceAccountsMaxReached"));
     }
@@ -476,9 +476,9 @@ public class HandlebarsMailServiceTests
 
         // Assert
         await _mailDeliveryService.Received(1).SendEmailAsync(Arg.Is<MailMessage>(m =>
-            m.HtmlContent.Contains("your Bitwarden organization license for <b") &&
+            m.HtmlContent.Contains("your JAM Vault organization license for <b") &&
             m.HtmlContent.Contains("Acme.&#8204;Corp</b> has expired and must be updated for continued use") &&
-            m.TextContent.Contains($"your Bitwarden organization license for Acme.{ZeroWidthNonJoiner}Corp has expired and must be updated for continued use") &&
+            m.TextContent.Contains($"your JAM Vault organization license for Acme.{ZeroWidthNonJoiner}Corp has expired and must be updated for continued use") &&
             !m.HtmlContent.Contains("[dot]") &&
             !m.TextContent.Contains("[dot]") &&
             m.Category == "LicenseExpired"));
@@ -492,14 +492,14 @@ public class HandlebarsMailServiceTests
 
         // Assert
         await _mailDeliveryService.Received(1).SendEmailAsync(Arg.Is<MailMessage>(m =>
-            m.HtmlContent.Contains("Your Bitwarden organization, Acme.&#8204;Corp, is no longer managed by Best.&#8204;MSP.") &&
+            m.HtmlContent.Contains("Your JAM Vault organization, Acme.&#8204;Corp, is no longer managed by Best.&#8204;MSP.") &&
             !m.HtmlContent.Contains("[dot]") &&
             m.HtmlContent.Contains("going to Admin Console in the web app, then selecting your organization, Billing, and") &&
             m.HtmlContent.Contains(">Payment Details</a>") &&
             m.HtmlContent.Contains("/billing/payment-details") &&
             !m.HtmlContent.Contains("/billing/payment-method") &&
-            m.HtmlContent.Contains("https://bitwarden.com/help/update-billing-info/#update-billing-for-organizations") &&
-            m.TextContent.Contains($"Your Bitwarden organization, Acme.{ZeroWidthNonJoiner}Corp, is no longer managed by Best.{ZeroWidthNonJoiner}MSP.") &&
+            m.HtmlContent.Contains("https://jamitd.co.uk/help/update-billing-info/#update-billing-for-organizations") &&
+            m.TextContent.Contains($"Your JAM Vault organization, Acme.{ZeroWidthNonJoiner}Corp, is no longer managed by Best.{ZeroWidthNonJoiner}MSP.") &&
             !m.TextContent.Contains("[dot]") &&
             m.TextContent.Contains("Or click the following link:") &&
             m.TextContent.Contains("/billing/payment-details") &&
@@ -509,7 +509,7 @@ public class HandlebarsMailServiceTests
 
     [Theory]
     [InlineData(true, "Accept the offer to activate your complimentary plan.")]
-    [InlineData(false, "create a Bitwarden account with your personal email address")]
+    [InlineData(false, "create a JAM Vault account with your personal email address")]
     public async Task SendFamiliesForEnterpriseOfferEmailAsync_RendersUpdatedSubjectAndCopy(bool existingAccount, string expectedCopy)
     {
         // Arrange
@@ -599,10 +599,10 @@ public class HandlebarsMailServiceTests
     }
 
     [Theory]
-    [InlineData("us", "https://vault.bitwarden.com")]
-    [InlineData("eu", "https://vault.bitwarden.eu")]
-    [InlineData("gov", "https://vault.bitwarden-gov.com")]
-    public void GetCloudVaultSubscriptionUrl_ResolvesPerRegion(string cloudRegion, string expectedVaultBase)
+    [InlineData("us", "https://vault.jamitd.co.uk")]
+    [InlineData("eu", "https://vault.jamitd.co.uk")]
+    [InlineData("gov", "https://vault.jamitd.co.uk")]
+    public void GetCloudVaultSubscriptionUrl_EveryRegion_ResolvesToHostedVault(string cloudRegion, string expectedVaultBase)
     {
         // Arrange
         _globalSettings.BaseServiceUri.CloudRegion = cloudRegion;
@@ -615,7 +615,7 @@ public class HandlebarsMailServiceTests
     }
 
     [Theory]
-    [InlineData(1, "Reminder: You're invited to join Acme.Corp on Bitwarden", "OrganizationInviteReminder1View")]
+    [InlineData(1, "Reminder: You're invited to join Acme.Corp on JAM Vault", "OrganizationInviteReminder1View")]
     [InlineData(2, "Don't miss out: Your Acme.Corp invite is still waiting", "OrganizationInviteReminder2View")]
     [InlineData(3, "Last chance: Your Acme.Corp invite is about to expire", "OrganizationInviteReminder3View")]
     public async Task SendOrganizationInviteReminderEmailsAsync_SendsCorrectSubjectAndTemplate(

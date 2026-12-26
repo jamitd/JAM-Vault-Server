@@ -37,13 +37,19 @@ public abstract class BaseIdentityClientService : IDisposable
         _logger = logger;
 
         Client = _httpFactory.CreateClient("client");
-        Client.BaseAddress = new Uri(baseClientServerUri);
+        Client.BaseAddress = CreateBaseAddress(baseClientServerUri);
         Client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
         IdentityClient = _httpFactory.CreateClient("identity");
-        IdentityClient.BaseAddress = new Uri(baseIdentityServerUri);
+        IdentityClient.BaseAddress = CreateBaseAddress(baseIdentityServerUri);
         IdentityClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
     }
+
+    /// <summary>
+    /// Ensures the base address ends in a slash. Request paths are appended to it, so without one a base address
+    /// that has a path, such as https://vault.example.com/identity, would produce a broken request URL.
+    /// </summary>
+    private static Uri CreateBaseAddress(string uri) => new(uri.EndsWith('/') ? uri : $"{uri}/");
 
     protected HttpClient Client { get; private set; }
     protected HttpClient IdentityClient { get; private set; }

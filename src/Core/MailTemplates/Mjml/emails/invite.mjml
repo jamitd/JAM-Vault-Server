@@ -6,8 +6,8 @@
   <mj-body>
     <mj-wrapper css-class="border-fix" padding="20px 20px">
       <mj-bw-hero
-        img-src="https://assets.bitwarden.com/email/v1/business.png"
-        title="A Bitwarden member has invited you to Bitwarden Password Manager"
+        img-src="https://assets.jamitd.co.uk/email/v1/business.png"
+        title="A JAM Vault member has invited you to JAM Vault Password Manager"
         button-text="Finish account setup"
         button-url="#"
       />

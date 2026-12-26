@@ -1,8 +1,8 @@
 {
   "name": "bitwarden-admin",
   "version": "0.0.0",
-  "description": "Bitwarden System Admin Portal",
-  "repository": "https://github.com/bitwarden/server",
+  "description": "JAM Vault System Admin Portal",
+  "repository": "https://github.com/jamitd/JAM-Vault-Server",
   "license": "GPL-3.0",
   "scripts": {
     "build": "webpack"

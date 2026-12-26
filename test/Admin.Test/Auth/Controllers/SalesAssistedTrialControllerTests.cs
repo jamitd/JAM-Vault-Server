@@ -158,7 +158,7 @@ public class SalesAssistedTrialControllerTests
                 Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<ProductTierType>(),
                 Arg.Any<IEnumerable<ProductType>>(), Arg.Any<int>())
             .ThrowsAsync(new BadRequestException(
-                "A Bitwarden account already exists with this email address."));
+                "A JAM Vault account already exists with this email address."));
 
         var result = await sutProvider.Sut.Index(model);
 

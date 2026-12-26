@@ -3,9 +3,10 @@
     <mj-image
       align="center"
       padding="10px 25px"
-      src="https://bitwarden.com/images/logo-horizontal-blue.png"
-      width="250px"
-      height="39px"
+      src="https://assets.jamitd.co.uk/email/v1/logo-landscape-black-line.png"
+      alt="JAM IT &amp; Design"
+      width="150px"
+      height="82px"
     ></mj-image>
   </mj-column>
 </mj-section>

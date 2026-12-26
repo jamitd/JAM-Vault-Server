@@ -8,8 +8,8 @@
     <!-- Blue Header Section -->
     <mj-wrapper css-class="border-fix" padding="20px 20px 10px 20px">
       <mj-bw-ac-hero
-        img-src="https://assets.bitwarden.com/email/v1/ac-spot-enterprise.png"
-        title="{{OrganizationName}} invited you to join them on Bitwarden"
+        img-src="https://assets.jamitd.co.uk/email/v1/ac-spot-enterprise.png"
+        title="{{OrganizationName}} invited you to join them on JAM Vault"
         button-text="<b>Accept invite</b>"
         button-url="{{Url}}"
       />
@@ -19,18 +19,12 @@
     <mj-wrapper padding="5px 20px 8px 20px">
       <mj-section background-color="#fff" padding="10px 10px 16px 10px">
         <mj-column>
-          <mj-text
-            mj-class="ac-text"
-            padding="15px 15px 0px 15px"
-          >
-            <b>{{OrganizationName}}</b> invited you to join their organization vault on
-            Bitwarden, giving you secure access to shared passwords, passkeys,
-            and other sensitive items your team relies on.
+          <mj-text mj-class="ac-text" padding="15px 15px 0px 15px">
+            <b>{{ OrganizationName }}</b> invited you to join their organization
+            vault on JAM Vault, giving you secure access to shared passwords,
+            passkeys, and other sensitive items your team relies on.
           </mj-text>
-          <mj-text
-            mj-class="ac-text"
-            padding="15px 15px 0px 15px"
-          >
+          <mj-text mj-class="ac-text" padding="15px 15px 0px 15px">
             Your invite is still waiting! Accept it to get started.
           </mj-text>
         </mj-column>

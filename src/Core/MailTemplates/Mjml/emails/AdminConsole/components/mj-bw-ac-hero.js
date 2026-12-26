@@ -34,7 +34,7 @@ class MjBwAcHero extends BodyComponent {
         ? `<mj-button
             href="${this.getAttribute("button-url")}"
             background-color="#fff"
-            color="#1A41AC"
+            color="#57194B"
             border-radius="20px"
             align="left"
             inner-padding="12px 24px"
@@ -55,15 +55,16 @@ class MjBwAcHero extends BodyComponent {
       `
       <mj-section
         full-width="full-width"
-        background-color="#175ddc"
+        background-color="#57194B"
         border-radius="4px 4px 0px 0px"
       >
         <mj-column width="70%">
           <mj-image
             align="left"
-            src="https://bitwarden.com/images/logo-horizontal-white.png"
-            width="150px"
-            height="30px"
+            src="https://assets.jamitd.co.uk/email/v1/logo-landscape-white-line.png"
+            alt="JAM IT &amp; Design"
+            width="120px"
+            height="66px"
           ></mj-image>
           <mj-text color="#fff" padding-top="0" padding-bottom="0">
             <h1 style="font-weight: 400; font-size: 24px; line-height: 32px">
