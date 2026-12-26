@@ -1,11 +1,11 @@
 ﻿using System.Security.Claims;
 using System.Security.Cryptography;
+using Bit.Core.Auth.Identity;
 using Bit.Core.Auth.IdentityServer;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Configuration;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
@@ -21,7 +21,7 @@ public class ConfigureOpenIdConnectDistributedOptionsTests
     private readonly ConfigureOpenIdConnectDistributedOptions _sut = new(
         new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions())),
         new EphemeralDataProtectionProvider(),
-        new IdentityServerOptions());
+        Options.Create(new ExternalLoginCookieOptions()));
 
     [Theory]
     [InlineData(AuthenticationSchemes.IdentityExternalCookie)]
@@ -31,6 +31,7 @@ public class ConfigureOpenIdConnectDistributedOptionsTests
         var options = Configure(scheme);
 
         Assert.Equal(scheme, options.Cookie.Name);
+        Assert.Equal(SameSiteMode.None, options.Cookie.SameSite);
         Assert.IsType<DistributedCacheTicketDataFormatter>(options.TicketDataFormat);
         Assert.IsType<DistributedCacheTicketStore>(options.SessionStore);
     }

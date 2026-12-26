@@ -3,28 +3,12 @@
 
 using System.Text.Json.Serialization;
 using Bit.Core.Auth.Repositories.Cosmos;
-using Duende.IdentityServer.Models;
 
 namespace Bit.Core.Auth.Models.Data;
 
 public class GrantItem : IGrant
 {
     public GrantItem() { }
-
-    public GrantItem(PersistedGrant pGrant)
-    {
-        Key = pGrant.Key;
-        Type = pGrant.Type;
-        SubjectId = pGrant.SubjectId;
-        SessionId = pGrant.SessionId;
-        ClientId = pGrant.ClientId;
-        Description = pGrant.Description;
-        CreationDate = pGrant.CreationTime;
-        ExpirationDate = pGrant.Expiration;
-        ConsumedDate = pGrant.ConsumedTime;
-        Data = pGrant.Data;
-        SetTtl();
-    }
 
     public GrantItem(IGrant g)
     {

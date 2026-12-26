@@ -1,5 +1,5 @@
 ﻿using Bit.Identity.IdentityServer;
-using Duende.IdentityServer.Models;
+using Bit.Identity.IdentityServer.Protocol;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -130,27 +130,6 @@ public class DynamicClientStoreTests
 
         var client = await sut.FindClientByIdAsync(clientId, CancellationToken.None);
         Assert.Null(client);
-    }
-
-    [Fact]
-    public async Task GetAllClientsAsync_ReturnsEmpty_WithoutCallingProviders()
-    {
-        var fakeProvider = Substitute.For<IClientProvider>();
-        _services.AddKeyedSingleton("my-provider", fakeProvider);
-
-        var sut = _sutCreator();
-
-        var clients = await sut.GetAllClientsAsync(CancellationToken.None).ToListAsync();
-
-        Assert.Empty(clients);
-
-        await fakeProvider
-            .Received(0)
-            .GetAsync(Arg.Any<string>());
-
-        await _apiKeyProvider
-            .Received(0)
-            .GetAsync(Arg.Any<string>());
     }
 
     private class FakeClientProvider : IClientProvider

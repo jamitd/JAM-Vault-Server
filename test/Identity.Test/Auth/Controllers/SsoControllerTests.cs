@@ -1,13 +1,11 @@
 ﻿using System.Security.Claims;
+using Bit.Core.Auth.Identity;
 using Bit.Core.Auth.IdentityServer;
 using Bit.Core.Auth.Repositories;
 using Bit.Core.Entities;
 using Bit.Core.Repositories;
 using Bit.Identity.Controllers;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Configuration;
-using Duende.IdentityServer.Models;
-using Duende.IdentityServer.Services;
+using Bit.Identity.IdentityServer.SignIn;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +13,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Xunit;
-using AuthenticationOptions = Duende.IdentityServer.Configuration.AuthenticationOptions;
 
 #nullable enable
 
@@ -23,9 +20,8 @@ namespace Bit.Identity.Test.Auth.Controllers;
 
 public class SsoControllerTests
 {
-    private const string IdentityServerCookieScheme = "idsrv";
-
-    private readonly IIdentityServerInteractionService _interaction = Substitute.For<IIdentityServerInteractionService>();
+    private readonly IAuthorizationRequestValidator _authorizationRequestValidator =
+        Substitute.For<IAuthorizationRequestValidator>();
     private readonly IUserRepository _userRepository = Substitute.For<IUserRepository>();
     private readonly IAuthenticationService _authenticationService = Substitute.For<IAuthenticationService>();
     private readonly SsoController _sut;
@@ -33,24 +29,14 @@ public class SsoControllerTests
     public SsoControllerTests()
     {
         _sut = new SsoController(
-            _interaction,
+            _authorizationRequestValidator,
             Substitute.For<ILogger<SsoController>>(),
             Substitute.For<ISsoConfigRepository>(),
             _userRepository,
             Substitute.For<IHttpClientFactory>());
 
-        var schemeProvider = Substitute.For<IAuthenticationSchemeProvider>();
-        schemeProvider.GetDefaultAuthenticateSchemeAsync()
-            .Returns(new AuthenticationScheme(IdentityServerCookieScheme, IdentityServerCookieScheme,
-                typeof(IAuthenticationHandler)));
-
         var services = new ServiceCollection();
         services.AddSingleton(_authenticationService);
-        services.AddSingleton(schemeProvider);
-        services.AddSingleton(new IdentityServerOptions
-        {
-            Authentication = new AuthenticationOptions { CookieAuthenticationScheme = IdentityServerCookieScheme },
-        });
 
         _sut.ControllerContext = new ControllerContext
         {
@@ -60,8 +46,6 @@ public class SsoControllerTests
         var urlHelper = Substitute.For<IUrlHelper>();
         urlHelper.IsLocalUrl("~/").Returns(true);
         _sut.Url = urlHelper;
-
-        _interaction.GetAuthorizationContextAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns((AuthorizationRequest?)null);
     }
 
     [Theory]
@@ -83,7 +67,7 @@ public class SsoControllerTests
         Assert.Equal("~/", redirect.Url);
         await _authenticationService.Received(1).SignInAsync(
             Arg.Any<HttpContext>(),
-            IdentityServerCookieScheme,
+            AuthenticationSchemes.IdentityLoginCookie,
             Arg.Is<ClaimsPrincipal>(p => p.FindFirstValue(JwtClaimTypes.Subject) == user.Id.ToString()),
             Arg.Any<AuthenticationProperties>());
         await _authenticationService.Received(1).SignOutAsync(

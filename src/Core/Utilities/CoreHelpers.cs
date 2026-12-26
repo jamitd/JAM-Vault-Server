@@ -21,7 +21,6 @@ using Bit.Core.Billing.Enums;
 using Bit.Core.Context;
 using Bit.Core.Entities;
 using Bit.Core.Settings;
-using Duende.IdentityModel;
 using Microsoft.AspNetCore.DataProtection;
 using MimeKit;
 
@@ -777,35 +776,6 @@ public static class CoreHelpers
                 settings.BlobName, settings.CertificatePassword).GetAwaiter().GetResult();
         }
         return null;
-    }
-
-    public static Dictionary<string, object> AdjustIdentityServerConfig(Dictionary<string, object> configDict,
-        string publicServiceUri, string internalServiceUri)
-    {
-        // Remove metadata for endpoints/features we don't support
-        configDict.Remove("revocation_endpoint_auth_methods_supported");
-        configDict.Remove("introspection_endpoint_auth_methods_supported");
-        configDict.Remove("backchannel_authentication_request_signing_alg_values_supported");
-
-        var dictReplace = new Dictionary<string, object>();
-        foreach (var item in configDict)
-        {
-            if (item.Key == "authorization_endpoint" && item.Value is string val)
-            {
-                var uri = new Uri(val);
-                dictReplace.Add(item.Key, string.Concat(publicServiceUri, uri.LocalPath));
-            }
-            else if ((item.Key == "jwks_uri" || item.Key.EndsWith("_endpoint")) && item.Value is string val2)
-            {
-                var uri = new Uri(val2);
-                dictReplace.Add(item.Key, string.Concat(internalServiceUri, uri.LocalPath));
-            }
-        }
-        foreach (var replace in dictReplace)
-        {
-            configDict[replace.Key] = replace.Value;
-        }
-        return configDict;
     }
 
     public static List<KeyValuePair<string, string>> BuildIdentityClaims(User user, ICollection<CurrentContextOrganization> orgs,

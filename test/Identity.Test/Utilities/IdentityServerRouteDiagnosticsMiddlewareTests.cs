@@ -3,18 +3,11 @@ using Bit.Identity.Utilities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Xunit;
-using IdentityServerEndpoint = Duende.IdentityServer.Hosting.Endpoint;
 
 namespace Bit.Identity.Test.Utilities;
 
 public class IdentityServerRouteDiagnosticsMiddlewareTests
 {
-    private static readonly IdentityServerEndpoint[] _endpoints =
-    [
-        new("Token", "/connect/token", typeof(object)),
-        new("Discovery", "/.well-known/openid-configuration", typeof(object)),
-    ];
-
     [Fact]
     public async Task Invoke_HandledProtocolRequest_TagsActivityAndMetrics()
     {
@@ -59,7 +52,7 @@ public class IdentityServerRouteDiagnosticsMiddlewareTests
     }
 
     [Fact]
-    public async Task Invoke_RequestNotHandledByIdentityServer_DoesNotTag()
+    public async Task Invoke_RequestNotHandledBySignInService_DoesNotTag()
     {
         var (context, activity, metricsTags) = CreateContext("/connect/token");
         var sut = CreateSut(ctx => IdentityServerRouteDiagnosticsMiddleware.MarkUnhandled(ctx, _ => Task.CompletedTask));
@@ -81,7 +74,7 @@ public class IdentityServerRouteDiagnosticsMiddlewareTests
     }
 
     private static IdentityServerRouteDiagnosticsMiddleware CreateSut(RequestDelegate next)
-        => new(next, _endpoints);
+        => new(next);
 
     private static (HttpContext Context, Activity Activity, TestHttpMetricsTagsFeature MetricsTags) CreateContext(string path)
     {

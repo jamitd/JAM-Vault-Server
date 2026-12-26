@@ -7,7 +7,6 @@ using Bit.Identity.IdentityServer.RequestValidators.SendAccess;
 using Bit.Identity.IntegrationTest.Helpers;
 using Bit.IntegrationTestCommon.Factories;
 using Bit.Test.Common.Helpers;
-using Duende.IdentityModel;
 using NSubstitute;
 using Xunit;
 using static Bit.Identity.IntegrationTest.Helpers.AccessTokenAssertions;

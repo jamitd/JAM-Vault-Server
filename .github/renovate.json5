@@ -41,7 +41,8 @@
       matchPackageNames: [
         "DuoUniversal",
         "Fido2.AspNet",
-        "Duende.IdentityServer",
+        "OpenIddict.Server.AspNetCore",
+        "OpenIddict.Server.DataProtection",
         "Otp.NET",
         "Sustainsys.Saml2.AspNetCore2",
         "YubicoDotNetClient",

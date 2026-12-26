@@ -8,8 +8,7 @@ using Bit.Core.Billing.Services;
 using Bit.Core.Context;
 using Bit.Core.Repositories;
 using Bit.Core.Utilities;
-using Duende.IdentityModel;
-using Duende.IdentityServer.Models;
+using Bit.Identity.IdentityServer.Protocol;
 
 namespace Bit.Identity.IdentityServer.ClientProviders;
 
