@@ -1,13 +1,8 @@
 name: Build
 
+# Upstream's own build. It needs Bitwarden's Azure account and registries, so in this fork it never starts by itself.
+# JAM Vault images are built by jam-build.yml.
 on:
-  pull_request:
-    types: [opened, synchronize]
-  push:
-    branches:
-      - "main"
-      - "rc"
-      - "hotfix-rc"
   workflow_call:
   workflow_dispatch:
 
