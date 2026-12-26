@@ -1,4 +1,6 @@
-﻿using Bit.Core.Billing.Licenses;
+﻿using Bit.Core.Billing.AccountPlans.Commands;
+using Bit.Core.Billing.AccountPlans.Queries;
+using Bit.Core.Billing.Licenses;
 using Bit.Core.Billing.Licenses.Extensions;
 using Bit.Core.Billing.Organizations.AnnualUpgradeOffer.Commands;
 using Bit.Core.Billing.Organizations.AnnualUpgradeOffer.Queries;
@@ -56,6 +58,7 @@ public static class ServiceCollectionExtensions
         services.AddOrganizationLicenseCommandsQueries();
         services.AddPremiumCommands();
         services.AddPremiumQueries();
+        services.AddAccountPlans();
         services.AddTransient<IGetOrganizationMetadataQuery, GetOrganizationMetadataQuery>();
         services.AddTransient<IGetOrganizationWarningsQuery, GetOrganizationWarningsQuery>();
         services.AddTransient<ICountNewPamSeatsRequiredQuery, CountNewPamSeatsRequiredQuery>();
@@ -102,6 +105,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICreatePremiumSelfHostedSubscriptionCommand, CreatePremiumSelfHostedSubscriptionCommand>();
         services.AddScoped<IUpdatePremiumStorageCommand, UpdatePremiumStorageCommand>();
         services.AddScoped<IUpgradePremiumToOrganizationCommand, UpgradePremiumToOrganizationCommand>();
+    }
+
+    private static void AddAccountPlans(this IServiceCollection services)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddScoped<IVaultWriteAccessQuery, VaultWriteAccessQuery>();
+        services.TryAddScoped<ISaveAccountPlanCommand, SaveAccountPlanCommand>();
     }
 
     private static void AddPremiumQueries(this IServiceCollection services)

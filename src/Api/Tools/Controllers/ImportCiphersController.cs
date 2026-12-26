@@ -1,4 +1,5 @@
 ﻿using Bit.Api.AdminConsole.Authorization.Collections;
+using Bit.Api.Billing.Attributes;
 using Bit.Api.Tools.Models.Request.Accounts;
 using Bit.Api.Tools.Models.Request.Organizations;
 using Bit.Core.Context;
@@ -15,6 +16,7 @@ namespace Bit.Api.Tools.Controllers;
 
 [Route("ciphers")]
 [Authorize("Application")]
+[RequiresWritableVault]
 public class ImportCiphersController : Controller
 {
     private readonly IUserService _userService;

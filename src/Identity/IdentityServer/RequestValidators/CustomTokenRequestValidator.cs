@@ -47,7 +47,8 @@ public class CustomTokenRequestValidator : BaseRequestValidator<CustomTokenReque
         IUserAccountKeysQuery userAccountKeysQuery,
         IClientVersionValidator clientVersionValidator,
         IUpdateDeviceLastActivityCommand updateDeviceLastActivityCommand,
-        IIssueTwoFactorRememberTokenCommand issueTwoFactorRememberTokenCommand)
+        IIssueTwoFactorRememberTokenCommand issueTwoFactorRememberTokenCommand,
+        IAccountLockRepository accountLockRepository)
         : base(
             userManager,
             userService,
@@ -68,7 +69,8 @@ public class CustomTokenRequestValidator : BaseRequestValidator<CustomTokenReque
             userAccountKeysQuery,
             clientVersionValidator,
             updateDeviceLastActivityCommand,
-            issueTwoFactorRememberTokenCommand)
+            issueTwoFactorRememberTokenCommand,
+            accountLockRepository)
     {
         _userManager = userManager;
         _updateInstallationCommand = updateInstallationCommand;

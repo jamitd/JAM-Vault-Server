@@ -2,6 +2,8 @@
 using AutoFixture;
 using Bit.Core.AdminConsole.AbilitiesCache;
 using Bit.Core.AdminConsole.Entities;
+using Bit.Core.Billing.AccountPlans.Entities;
+using Bit.Core.Billing.AccountPlans.Repositories;
 using Bit.Core.Billing.Models.Business;
 using Bit.Core.Billing.Organizations.Models;
 using Bit.Core.Billing.Services;
@@ -152,5 +154,37 @@ public class LicensingServiceTests
             .ReplaceAsync(Arg.Is<Organization>(o => o.Id == organization.Id && !o.Enabled));
         await sutProvider.GetDependency<IOrganizationAbilityCacheService>().Received(1)
             .UpsertOrganizationAbilityAsync(Arg.Is<Organization>(o => o.Id == organization.Id && !o.Enabled));
+    }
+
+    [Theory]
+    [BitAutoData(true)]
+    [BitAutoData(false)]
+    public async Task ValidateOrganizationsAsync_NoLicenseFile_OnlyDisablesOrganizationsWithoutPlan(bool hasPlan)
+    {
+        var sutProvider = GetSutProvider();
+        var organization = new Organization { Id = Guid.NewGuid(), Enabled = true };
+        sutProvider.GetDependency<IOrganizationRepository>().GetManyByEnabledAsync().Returns([organization]);
+        sutProvider.GetDependency<IAccountPlanRepository>().GetByOrganizationIdAsync(organization.Id)
+            .Returns(hasPlan ? new AccountPlan() : null);
+
+        await sutProvider.Sut.ValidateOrganizationsAsync();
+
+        Assert.Equal(hasPlan, organization.Enabled);
+    }
+
+    [Theory]
+    [BitAutoData(true)]
+    [BitAutoData(false)]
+    public async Task ValidateUsersAsync_NoLicenseFile_OnlyRemovesPremiumFromUsersWithoutPlan(bool hasPlan)
+    {
+        var sutProvider = GetSutProvider();
+        var user = new User { Id = Guid.NewGuid(), Email = "user@example.com", Premium = true };
+        sutProvider.GetDependency<IUserRepository>().GetManyByPremiumAsync(true).Returns([user]);
+        sutProvider.GetDependency<IAccountPlanRepository>().GetByUserIdAsync(user.Id)
+            .Returns(hasPlan ? new AccountPlan() : null);
+
+        await sutProvider.Sut.ValidateUsersAsync();
+
+        Assert.Equal(hasPlan, user.Premium);
     }
 }

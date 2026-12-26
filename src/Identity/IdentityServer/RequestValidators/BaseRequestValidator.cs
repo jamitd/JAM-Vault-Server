@@ -43,6 +43,7 @@ public abstract class BaseRequestValidator<T> where T : class
     private readonly IClientVersionValidator _clientVersionValidator;
     protected readonly IUpdateDeviceLastActivityCommand _updateDeviceLastActivityCommand;
     private readonly IIssueTwoFactorRememberTokenCommand _issueTwoFactorRememberTokenCommand;
+    private readonly IAccountLockRepository _accountLockRepository;
 
     protected ICurrentContext CurrentContext { get; }
     protected Bitwarden.Server.Sdk.Features.IFeatureService _featureService { get; }
@@ -72,7 +73,8 @@ public abstract class BaseRequestValidator<T> where T : class
         IUserAccountKeysQuery userAccountKeysQuery,
         IClientVersionValidator clientVersionValidator,
         IUpdateDeviceLastActivityCommand updateDeviceLastActivityCommand,
-        IIssueTwoFactorRememberTokenCommand issueTwoFactorRememberTokenCommand
+        IIssueTwoFactorRememberTokenCommand issueTwoFactorRememberTokenCommand,
+        IAccountLockRepository accountLockRepository
     )
     {
         _userManager = userManager;
@@ -95,6 +97,7 @@ public abstract class BaseRequestValidator<T> where T : class
         _clientVersionValidator = clientVersionValidator;
         _updateDeviceLastActivityCommand = updateDeviceLastActivityCommand;
         _issueTwoFactorRememberTokenCommand = issueTwoFactorRememberTokenCommand;
+        _accountLockRepository = accountLockRepository;
     }
 
     // NOTE: Feature flags with progressive rollout (device-keyed or user-keyed) cannot be
@@ -155,6 +158,7 @@ public abstract class BaseRequestValidator<T> where T : class
                 // demonstrated ownership of the account via correct credentials) and identify if they exist by getting
                 // an error response back from the validator saying the user is not compatible with the client.
                 () => ValidateClientVersionAsync(context, validatorContext),
+                () => ValidateAccountLockAsync(context, validatorContext),
                 () => ValidateTwoFactorAsync(context, request, validatorContext),
                 () => ValidateSsoAsync(context, request, validatorContext),
                 () => ValidateNewDeviceAsync(context, request, validatorContext),
@@ -174,6 +178,7 @@ public abstract class BaseRequestValidator<T> where T : class
                 // demonstrated ownership of the account via correct credentials) and identify if they exist by getting
                 // an error response back from the validator saying the user is not compatible with the client.
                 () => ValidateClientVersionAsync(context, validatorContext),
+                () => ValidateAccountLockAsync(context, validatorContext),
                 () => ValidateSsoAsync(context, request, validatorContext),
                 () => ValidateTwoFactorAsync(context, request, validatorContext),
                 () => ValidateNewDeviceAsync(context, request, validatorContext),
@@ -239,6 +244,24 @@ public abstract class BaseRequestValidator<T> where T : class
 
         SetValidationErrorResult(context, validatorContext);
         await LogFailedLoginEvent(validatorContext.User, EventType.User_FailedLogIn);
+        return false;
+    }
+
+    /// <summary>
+    /// Refuses an account that has been locked. This runs after the credentials are checked, so that it does not
+    /// tell anyone else that the account exists.
+    /// </summary>
+    /// <returns>true if the scheme successfully passed validation, otherwise false.</returns>
+    private async Task<bool> ValidateAccountLockAsync(T context, CustomValidatorRequestContext validatorContext)
+    {
+        var user = validatorContext.User;
+        if (user == null || await _accountLockRepository.GetByUserIdAsync(user.Id) == null)
+        {
+            return true;
+        }
+
+        await BuildErrorResultAsync(
+            "This account has been locked by your organization. Contact your administrator.", false, context, user);
         return false;
     }
 

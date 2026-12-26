@@ -9,6 +9,7 @@ using Bit.Core.AdminConsole.Repositories;
 using Bit.Core.Auth.Enums;
 using Bit.Core.Auth.Models.Business.Tokenables;
 using Bit.Core.Auth.Models.Data;
+using Bit.Core.Auth.Repositories;
 using Bit.Core.Auth.UserFeatures.TwoFactorAuth;
 using Bit.Core.Auth.UserFeatures.UserMasterPassword.Data;
 using Bit.Core.Auth.UserFeatures.UserMasterPassword.Interfaces;
@@ -43,6 +44,7 @@ public class EmergencyAccessService : IEmergencyAccessService
     private readonly IRemoveOrganizationUserCommand _removeOrganizationUserCommand;
     private readonly IPolicyRequirementQuery _policyRequirementQuery;
     private readonly IRevokeTwoFactorRememberTokensCommand _revokeTwoFactorRememberTokensCommand;
+    private readonly IAccountLockRepository _accountLockRepository;
 
     public EmergencyAccessService(
         IEmergencyAccessRepository emergencyAccessRepository,
@@ -58,7 +60,8 @@ public class EmergencyAccessService : IEmergencyAccessService
         IDataProtectorTokenFactory<EmergencyAccessInviteTokenable> dataProtectorTokenizer,
         IRemoveOrganizationUserCommand removeOrganizationUserCommand,
         IPolicyRequirementQuery policyRequirementQuery,
-        IRevokeTwoFactorRememberTokensCommand revokeTwoFactorRememberTokensCommand)
+        IRevokeTwoFactorRememberTokensCommand revokeTwoFactorRememberTokensCommand,
+        IAccountLockRepository accountLockRepository)
     {
         _emergencyAccessRepository = emergencyAccessRepository;
         _organizationUserRepository = organizationUserRepository;
@@ -74,6 +77,7 @@ public class EmergencyAccessService : IEmergencyAccessService
         _removeOrganizationUserCommand = removeOrganizationUserCommand;
         _policyRequirementQuery = policyRequirementQuery;
         _revokeTwoFactorRememberTokensCommand = revokeTwoFactorRememberTokensCommand;
+        _accountLockRepository = accountLockRepository;
     }
 
     public async Task<Entities.EmergencyAccess> InviteAsync(User grantorUser, string emergencyContactEmail, EmergencyAccessType accessType, int waitTime)
@@ -335,6 +339,7 @@ public class EmergencyAccessService : IEmergencyAccessService
         {
             throw new BadRequestException("Emergency Access not valid.");
         }
+        await ThrowIfGrantorIsLockedAsync(emergencyAccess);
 
         var grantor = await _userRepository.GetByIdAsync(emergencyAccess.GrantorId);
 
@@ -356,6 +361,7 @@ public class EmergencyAccessService : IEmergencyAccessService
         {
             throw new BadRequestException("Emergency Access not valid.");
         }
+        await ThrowIfGrantorIsLockedAsync(emergencyAccess);
 
         var grantor = await _userRepository.GetByIdAsync(emergencyAccess.GrantorId);
         // TODO PM-21687
@@ -380,6 +386,7 @@ public class EmergencyAccessService : IEmergencyAccessService
         {
             throw new BadRequestException("Emergency Access not valid.");
         }
+        await ThrowIfGrantorIsLockedAsync(emergencyAccess);
 
         var grantor = await _userRepository.GetByIdAsync(emergencyAccess.GrantorId);
 
@@ -435,6 +442,7 @@ public class EmergencyAccessService : IEmergencyAccessService
         {
             throw new BadRequestException("Emergency Access not valid.");
         }
+        await ThrowIfGrantorIsLockedAsync(emergencyAccess);
 
         var grantor = await _userRepository.GetByIdAsync(emergencyAccess.GrantorId);
 
@@ -507,6 +515,7 @@ public class EmergencyAccessService : IEmergencyAccessService
         {
             throw new BadRequestException("Emergency Access not valid.");
         }
+        await ThrowIfGrantorIsLockedAsync(emergencyAccess);
 
         var ciphers = await _cipherRepository.GetManyByUserIdAsync(emergencyAccess.GrantorId, withOrganizations: false);
 
@@ -525,9 +534,19 @@ public class EmergencyAccessService : IEmergencyAccessService
         {
             throw new BadRequestException("Emergency Access not valid.");
         }
+        await ThrowIfGrantorIsLockedAsync(emergencyAccess);
 
         var cipher = await _cipherRepository.GetByIdAsync(cipherId, emergencyAccess.GrantorId);
         return await _cipherService.GetAttachmentDownloadDataAsync(cipher, attachmentId);
+    }
+
+    // Otherwise a leaver could name their own personal account as the contact and keep reading the work account.
+    private async Task ThrowIfGrantorIsLockedAsync(Entities.EmergencyAccess emergencyAccess)
+    {
+        if (await _accountLockRepository.GetByUserIdAsync(emergencyAccess.GrantorId) is not null)
+        {
+            throw new BadRequestException("Emergency Access not valid.");
+        }
     }
 
     private async Task SendInviteAsync(Entities.EmergencyAccess emergencyAccess, string invitingUsersName)

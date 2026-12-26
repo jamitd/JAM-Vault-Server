@@ -2,6 +2,7 @@
 using Bit.Core.AdminConsole.AbilitiesCache;
 using Bit.Core.AdminConsole.Entities;
 using Bit.Core.AdminConsole.Services;
+using Bit.Core.Billing.AccountPlans.Repositories;
 using Bit.Core.Billing.Licenses.Services;
 using Bit.Core.Billing.Organizations.Models;
 using Bit.Core.Billing.Services;
@@ -154,7 +155,8 @@ public sealed class LicenseSignerTests : IDisposable
             Substitute.For<ILicenseClaimsFactory<Organization>>(),
             Substitute.For<ILicenseClaimsFactory<User>>(),
             Substitute.For<IPushNotificationService>(),
-            Substitute.For<IOrganizationAbilityCacheService>());
+            Substitute.For<IOrganizationAbilityCacheService>(),
+            Substitute.For<IAccountPlanRepository>());
     }
 
     private static void AssertNoCommercialFeatures(Organization organization)

@@ -1,6 +1,7 @@
 ﻿// FIXME: Update this file to be null safe and then delete the line below
 #nullable disable
 
+using Bit.Api.Billing.Attributes;
 using Bit.Api.Models.Response;
 using Bit.Api.Vault.Models.Request;
 using Bit.Api.Vault.Models.Response;
@@ -16,6 +17,7 @@ namespace Bit.Api.Vault.Controllers;
 
 [Route("tasks")]
 [Authorize("Application")]
+[RequiresWritableVault]
 public class SecurityTaskController : Controller
 {
     private readonly IUserService _userService;
@@ -63,6 +65,7 @@ public class SecurityTaskController : Controller
     /// </summary>
     /// <param name="taskId">The unique identifier of the task to complete</param>
     [HttpPatch("{taskId:guid}/complete")]
+    [AllowWhenViewOnly]
     public async Task<IActionResult> Complete(Guid taskId)
     {
         await _markTaskAsCompleteCommand.CompleteAsync(taskId);

@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using Azure.Messaging.EventGrid;
+using Bit.Api.Billing.Attributes;
 using Bit.Api.Tools.Models.Request;
 using Bit.Api.Tools.Models.Response;
 using Bit.Api.Utilities;
@@ -24,6 +25,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Bit.Api.Tools.Controllers;
 
 [Route("sends")]
+[RequiresWritableVault]
 public class SendsController : Controller
 {
     private readonly ISendRepository _sendRepository;
@@ -312,6 +314,7 @@ public class SendsController : Controller
 
     [Authorize(Policies.Application)]
     [HttpDelete("{id}")]
+    [AllowWhenViewOnly]
     public async Task Delete(string id)
     {
         var userId = _userService.GetProperUserId(User) ?? throw new InvalidOperationException("User ID not found");

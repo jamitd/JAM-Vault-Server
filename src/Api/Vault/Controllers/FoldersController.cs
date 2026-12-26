@@ -1,6 +1,7 @@
 ﻿// FIXME: Update this file to be null safe and then delete the line below
 #nullable disable
 
+using Bit.Api.Billing.Attributes;
 using Bit.Api.Models.Response;
 using Bit.Api.Vault.Models.Request;
 using Bit.Api.Vault.Models.Response;
@@ -17,6 +18,7 @@ namespace Bit.Api.Vault.Controllers;
 
 [Route("folders")]
 [Authorize("Application")]
+[RequiresWritableVault]
 public class FoldersController : Controller
 {
     private readonly IFolderRepository _folderRepository;

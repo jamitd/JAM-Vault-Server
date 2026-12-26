@@ -4,6 +4,7 @@
 using System.Net;
 using Bit.Api.AdminConsole.Public.Models.Request;
 using Bit.Api.AdminConsole.Public.Models.Response;
+using Bit.Api.Billing.Attributes;
 using Bit.Api.Models.Public.Response;
 using Bit.Core.AdminConsole.OrganizationFeatures.Groups.Interfaces;
 using Bit.Core.AdminConsole.Repositories;
@@ -16,6 +17,7 @@ namespace Bit.Api.AdminConsole.Public.Controllers;
 
 [Route("public/groups")]
 [Authorize("Organization")]
+[RequiresWritableVault]
 public class GroupsController : Controller
 {
     private readonly IGroupRepository _groupRepository;

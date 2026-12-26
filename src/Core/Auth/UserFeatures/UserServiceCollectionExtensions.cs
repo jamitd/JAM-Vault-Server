@@ -16,6 +16,7 @@ using Bit.Core.Auth.UserFeatures.UserMasterPassword.Interfaces;
 using Bit.Core.Auth.UserFeatures.UserVerification;
 using Bit.Core.Auth.UserFeatures.WebAuthnLogin;
 using Bit.Core.Auth.UserFeatures.WebAuthnLogin.Implementations;
+using Bit.Core.Auth.UserFeatures.WorkAccountLock;
 using Bit.Core.Billing.Premium.Services;
 using Bit.Core.KeyManagement.UserKey;
 using Bit.Core.KeyManagement.UserKey.Implementations;
@@ -43,6 +44,13 @@ public static class UserServiceCollectionExtensions
         services.AddUserEmailCommands();
         services.AddUserVerificationCommands();
         services.AddSsoJitProvisionTrustedDeviceCommands();
+        services.AddWorkAccountLockCommands();
+    }
+
+    private static void AddWorkAccountLockCommands(this IServiceCollection services)
+    {
+        services.TryAddScoped<ILockWorkAccountCommand, LockWorkAccountCommand>();
+        services.TryAddScoped<IUnlockWorkAccountCommand, UnlockWorkAccountCommand>();
     }
 
     private static void AddUserVerificationCommands(this IServiceCollection services)

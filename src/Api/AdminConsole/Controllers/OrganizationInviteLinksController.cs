@@ -2,6 +2,7 @@
 using Bit.Api.AdminConsole.Authorization.Requirements;
 using Bit.Api.AdminConsole.Models.Request.Organizations;
 using Bit.Api.AdminConsole.Models.Response.Organizations;
+using Bit.Api.Billing.Attributes;
 using Bit.Api.Models.Response;
 using Bit.Core.AdminConsole.OrganizationFeatures.InviteLinks;
 using Bit.Core.AdminConsole.OrganizationFeatures.InviteLinks.Interfaces;
@@ -13,6 +14,7 @@ namespace Bit.Api.AdminConsole.Controllers;
 
 [Route("organizations/{orgId}/invite-link")]
 [Authorize("Application")]
+[RequiresWritableVault]
 public class OrganizationInviteLinksController(
     ICreateOrganizationInviteLinkCommand createOrganizationInviteLinkCommand,
     IGetOrganizationInviteLinkQuery getOrganizationInviteLinkQuery,
@@ -123,6 +125,7 @@ public class OrganizationInviteLinksController(
     }
 
     [HttpDelete("")]
+    [AllowWhenViewOnly]
     [Authorize<ManageUsersRequirement>]
     [ProducesResponseType((int)HttpStatusCode.NoContent)]
     public async Task<IResult> Delete([FromRoute] Guid orgId)

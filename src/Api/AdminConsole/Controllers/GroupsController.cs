@@ -6,6 +6,7 @@ using Bit.Api.AdminConsole.Authorization.Collections;
 using Bit.Api.AdminConsole.Authorization.Requirements;
 using Bit.Api.AdminConsole.Models.Request;
 using Bit.Api.AdminConsole.Models.Response;
+using Bit.Api.Billing.Attributes;
 using Bit.Api.Models.Response;
 using Bit.Core.AdminConsole.AbilitiesCache;
 using Bit.Core.AdminConsole.OrganizationFeatures.Groups.Interfaces;
@@ -22,6 +23,7 @@ namespace Bit.Api.AdminConsole.Controllers;
 
 [Route("organizations/{orgId}/groups")]
 [Authorize("Application")]
+[RequiresWritableVault]
 public class GroupsController : Controller
 {
     private readonly IGroupRepository _groupRepository;
@@ -245,6 +247,7 @@ public class GroupsController : Controller
     }
 
     [HttpDelete("{id}/user/{orgUserId}")]
+    [AllowWhenViewOnly]
     [Authorize<ManageGroupsRequirement>]
     public async Task DeleteUser([FromRoute] Guid orgId, Guid id, Guid orgUserId)
     {

@@ -3,10 +3,12 @@ using Bit.Core.AdminConsole.OrganizationFeatures.OrganizationUsers.Interfaces;
 using Bit.Core.AdminConsole.OrganizationFeatures.Policies;
 using Bit.Core.AdminConsole.OrganizationFeatures.Policies.PolicyRequirements;
 using Bit.Core.AdminConsole.Repositories;
+using Bit.Core.Auth.Entities;
 using Bit.Core.Auth.Enums;
 using Bit.Core.Auth.Models;
 using Bit.Core.Auth.Models.Business.Tokenables;
 using Bit.Core.Auth.Models.Data;
+using Bit.Core.Auth.Repositories;
 using Bit.Core.Auth.UserFeatures.EmergencyAccess;
 using Bit.Core.Auth.UserFeatures.TwoFactorAuth;
 using Bit.Core.Auth.UserFeatures.UserMasterPassword.Data;
@@ -2116,5 +2118,45 @@ public class EmergencyAccessServiceTests
         sutProvider.GetDependency<IMasterPasswordService>()
             .PrepareSetInitialOrUpdateExistingMasterPasswordAsync(grantor, Arg.Any<SetInitialOrUpdateExistingPasswordData>())
             .Returns(OneOf<User, IdentityError[]>.FromT0(grantor));
+    }
+
+    [Theory]
+    [BitAutoData(EmergencyAccessType.View)]
+    [BitAutoData(EmergencyAccessType.Takeover)]
+    public async Task ApprovedAccess_GrantorIsLocked_ThrowsBadRequest(
+        EmergencyAccessType type,
+        SutProvider<EmergencyAccessService> sutProvider,
+        Core.Auth.Entities.EmergencyAccess emergencyAccess,
+        User granteeUser)
+    {
+        emergencyAccess.GranteeId = granteeUser.Id;
+        emergencyAccess.Type = type;
+        emergencyAccess.Status = EmergencyAccessStatusType.RecoveryApproved;
+        sutProvider.GetDependency<IEmergencyAccessRepository>()
+            .GetByIdAsync(emergencyAccess.Id)
+            .Returns(emergencyAccess);
+        sutProvider.GetDependency<IAccountLockRepository>()
+            .GetByUserIdAsync(emergencyAccess.GrantorId)
+            .Returns(new AccountLock());
+
+        Task[] attempts = type == EmergencyAccessType.View
+            ?
+            [
+                sutProvider.Sut.ViewAsync(emergencyAccess.Id, granteeUser),
+                sutProvider.Sut.GetAttachmentDownloadAsync(emergencyAccess.Id, default, default, granteeUser),
+            ]
+            :
+            [
+                sutProvider.Sut.TakeoverAsync(emergencyAccess.Id, granteeUser),
+                sutProvider.Sut.FinishRecoveryTakeoverAsync(
+                    emergencyAccess.Id, granteeUser, BuildUnlockData(), BuildAuthData()),
+            ];
+
+        foreach (var attempt in attempts)
+        {
+            await Assert.ThrowsAsync<BadRequestException>(() => attempt);
+        }
+
+        await sutProvider.GetDependency<IUserRepository>().DidNotReceiveWithAnyArgs().ReplaceAsync(default);
     }
 }

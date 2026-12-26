@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Bit.Core.AdminConsole.Repositories;
 using Bit.Core.Auth.Identity;
+using Bit.Core.Auth.Repositories;
 using Bit.Core.Billing.Services;
 using Bit.Core.Context;
 using Bit.Core.Enums;
@@ -19,6 +20,7 @@ public class ProfileService : IProfileService
     private readonly IProviderOrganizationRepository _providerOrganizationRepository;
     private readonly ILicensingService _licensingService;
     private readonly ICurrentContext _currentContext;
+    private readonly IAccountLockRepository _accountLockRepository;
 
     public ProfileService(
         IUserService userService,
@@ -26,7 +28,8 @@ public class ProfileService : IProfileService
         IProviderUserRepository providerUserRepository,
         IProviderOrganizationRepository providerOrganizationRepository,
         ILicensingService licensingService,
-        ICurrentContext currentContext)
+        ICurrentContext currentContext,
+        IAccountLockRepository accountLockRepository)
     {
         _userService = userService;
         _organizationUserRepository = organizationUserRepository;
@@ -34,6 +37,7 @@ public class ProfileService : IProfileService
         _providerOrganizationRepository = providerOrganizationRepository;
         _licensingService = licensingService;
         _currentContext = currentContext;
+        _accountLockRepository = accountLockRepository;
     }
 
     public async Task GetProfileDataAsync(ProfileDataRequestContext context, CancellationToken ct)
@@ -107,6 +111,12 @@ public class ProfileService : IProfileService
         // an operation that we want to invalidate the refresh token.
         var securityTokenClaim = context.Subject?.Claims.FirstOrDefault(c => c.Type == Claims.SecurityStamp);
         var user = await _userService.GetUserByPrincipalAsync(context.Subject);
+
+        if (user != null && await _accountLockRepository.GetByUserIdAsync(user.Id) != null)
+        {
+            context.IsActive = false;
+            return;
+        }
 
         if (user != null && securityTokenClaim != null)
         {

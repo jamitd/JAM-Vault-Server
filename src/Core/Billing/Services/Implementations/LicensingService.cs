@@ -9,6 +9,7 @@ using System.Text.Json;
 using Bit.Core.AdminConsole.AbilitiesCache;
 using Bit.Core.AdminConsole.Entities;
 using Bit.Core.Auth.Identity;
+using Bit.Core.Billing.AccountPlans.Repositories;
 using Bit.Core.Billing.Licenses.Models;
 using Bit.Core.Billing.Licenses.Services;
 using Bit.Core.Billing.Models;
@@ -39,6 +40,7 @@ public class LicensingService : ILicensingService
     private readonly IUserRepository _userRepository;
     private readonly IOrganizationRepository _organizationRepository;
     private readonly IOrganizationAbilityCacheService _organizationAbilityCacheService;
+    private readonly IAccountPlanRepository _accountPlanRepository;
     private readonly IMailService _mailService;
     private readonly ILogger<LicensingService> _logger;
     private readonly ILicenseClaimsFactory<Organization> _organizationLicenseClaimsFactory;
@@ -57,7 +59,8 @@ public class LicensingService : ILicensingService
         ILicenseClaimsFactory<Organization> organizationLicenseClaimsFactory,
         ILicenseClaimsFactory<User> userLicenseClaimsFactory,
         IPushNotificationService pushNotificationService,
-        IOrganizationAbilityCacheService organizationAbilityCacheService)
+        IOrganizationAbilityCacheService organizationAbilityCacheService,
+        IAccountPlanRepository accountPlanRepository)
     {
         _userRepository = userRepository;
         _organizationRepository = organizationRepository;
@@ -68,6 +71,7 @@ public class LicensingService : ILicensingService
         _userLicenseClaimsFactory = userLicenseClaimsFactory;
         _pushNotificationService = pushNotificationService;
         _organizationAbilityCacheService = organizationAbilityCacheService;
+        _accountPlanRepository = accountPlanRepository;
 
 
         _verificationCertificates = [];
@@ -165,6 +169,12 @@ public class LicensingService : ILicensingService
         {
             try
             {
+                // An organization with a plan is governed by that plan instead of a license file.
+                if (await _accountPlanRepository.GetByOrganizationIdAsync(org.Id) is not null)
+                {
+                    continue;
+                }
+
                 var license = await ReadOrganizationLicenseAsync(org);
                 if (license == null)
                 {
@@ -271,6 +281,11 @@ public class LicensingService : ILicensingService
 
     private async Task<bool> ProcessUserValidationAsync(User user)
     {
+        if (await _accountPlanRepository.GetByUserIdAsync(user.Id) is not null)
+        {
+            return true;
+        }
+
         var license = ReadUserLicense(user);
         if (license == null)
         {

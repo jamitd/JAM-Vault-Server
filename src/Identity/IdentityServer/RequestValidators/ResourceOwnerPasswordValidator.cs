@@ -45,7 +45,8 @@ public class ResourceOwnerPasswordValidator : BaseRequestValidator<ResourceOwner
         IUserAccountKeysQuery userAccountKeysQuery,
         IClientVersionValidator clientVersionValidator,
         IUpdateDeviceLastActivityCommand updateDeviceLastActivityCommand,
-        IIssueTwoFactorRememberTokenCommand issueTwoFactorRememberTokenCommand)
+        IIssueTwoFactorRememberTokenCommand issueTwoFactorRememberTokenCommand,
+        IAccountLockRepository accountLockRepository)
         : base(
             userManager,
             userService,
@@ -66,7 +67,8 @@ public class ResourceOwnerPasswordValidator : BaseRequestValidator<ResourceOwner
             userAccountKeysQuery,
             clientVersionValidator,
             updateDeviceLastActivityCommand,
-            issueTwoFactorRememberTokenCommand)
+            issueTwoFactorRememberTokenCommand,
+            accountLockRepository)
     {
         _userManager = userManager;
         _currentContext = currentContext;
