@@ -1,6 +1,7 @@
 ﻿using Bit.Core;
 using Bit.Core.Dirt.Reports.Models.Data;
 using Bit.DataMigrations;
+using Bit.Infrastructure.EntityFramework.AccountDeletion;
 using Bit.Infrastructure.EntityFramework.AdminConsole.Models;
 using Bit.Infrastructure.EntityFramework.Auth.Models;
 using Bit.Infrastructure.EntityFramework.Billing.Models;
@@ -44,6 +45,7 @@ public class DatabaseContext : DbContext
     public DbSet<PartnerManualApproval> PartnerManualApprovals { get; set; }
     public DbSet<PartnerMember> PartnerMembers { get; set; }
     public DbSet<PartnerFamilyClaim> PartnerFamilyClaims { get; set; }
+    public DbSet<ScheduledDeletion> ScheduledDeletions { get; set; }
     public DbSet<PartnerSharedVault> PartnerSharedVaults { get; set; }
     public DbSet<AccessPolicy> AccessPolicies { get; set; }
     public DbSet<UserProjectAccessPolicy> UserProjectAccessPolicy { get; set; }

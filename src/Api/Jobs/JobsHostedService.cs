@@ -64,6 +64,11 @@ public class JobsHostedService : BaseJobsHostedService
             .StartNow()
             .WithCronSchedule("30 * * * * ?")
             .Build();
+        var deleteDueAccountsTrigger = TriggerBuilder.Create()
+            .WithIdentity("DeleteDueAccountsTrigger")
+            .StartNow()
+            .WithCronSchedule("0 40 * * * ?")
+            .Build();
         var updateOrgSubscriptionsTrigger = TriggerBuilder.Create()
             .WithIdentity("UpdateOrgSubscriptionsTrigger")
             .StartNow()
@@ -81,6 +86,7 @@ public class JobsHostedService : BaseJobsHostedService
             new Tuple<Type, ITrigger>(typeof(ValidateOrganizationDomainJob), validateOrganizationDomainTrigger),
             new Tuple<Type, ITrigger>(typeof(CheckPartnerDomainsJob), checkPartnerDomainsTrigger),
             new Tuple<Type, ITrigger>(typeof(SyncPartnerBusinessesJob), syncPartnerBusinessesTrigger),
+            new Tuple<Type, ITrigger>(typeof(DeleteDueAccountsJob), deleteDueAccountsTrigger),
             new (typeof(OrganizationSubscriptionUpdateJob), updateOrgSubscriptionsTrigger),
         };
 
@@ -108,6 +114,7 @@ public class JobsHostedService : BaseJobsHostedService
         services.AddTransient<ValidateOrganizationDomainJob>();
         services.AddTransient<CheckPartnerDomainsJob>();
         services.AddTransient<SyncPartnerBusinessesJob>();
+        services.AddTransient<DeleteDueAccountsJob>();
         services.AddTransient<OrganizationSubscriptionUpdateJob>();
     }
 }

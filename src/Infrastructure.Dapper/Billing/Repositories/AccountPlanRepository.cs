@@ -34,6 +34,17 @@ public class AccountPlanRepository(GlobalSettings globalSettings)
             commandType: CommandType.StoredProcedure);
     }
 
+    public async Task<ICollection<AccountPlan>> GetManyPersonalEndedBeforeAsync(DateTime date)
+    {
+        await using var connection = new SqlConnection(ConnectionString);
+
+        var results = await connection.QueryAsync<AccountPlan>(
+            "[dbo].[AccountPlan_ReadManyPersonalEndedBefore]",
+            new { Date = date },
+            commandType: CommandType.StoredProcedure);
+        return results.ToList();
+    }
+
     public async Task<ICollection<AccountPlanSource>> GetManySourcesByUserIdAsync(Guid userId)
     {
         await using var connection = new SqlConnection(ConnectionString);

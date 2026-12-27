@@ -22,4 +22,15 @@ public class AccountLockRepository(GlobalSettings globalSettings)
             new { UserId = userId },
             commandType: CommandType.StoredProcedure);
     }
+
+    public async Task<ICollection<AccountLock>> GetManyDueAsync(DateTime now)
+    {
+        await using var connection = new SqlConnection(ConnectionString);
+
+        var results = await connection.QueryAsync<AccountLock>(
+            "[dbo].[AccountLock_ReadManyDue]",
+            new { Now = now },
+            commandType: CommandType.StoredProcedure);
+        return results.ToList();
+    }
 }

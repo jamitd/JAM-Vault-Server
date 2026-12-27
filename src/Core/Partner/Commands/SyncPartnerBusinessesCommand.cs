@@ -15,8 +15,8 @@ public interface ISyncPartnerBusinessesCommand
 {
     /// <summary>
     /// Does what is due for every business: drops requests that nobody answered, sends invitations that were waiting,
-    /// locks the accounts of people whose leaving date has come, updates family vaults, tells owners about new
-    /// requests, and queues events for the portal about anything that has changed.
+    /// locks the accounts of people whose leaving date has come, tells students who are about to leave, updates family
+    /// vaults, tells owners about new requests, and queues events for the portal about anything that has changed.
     /// </summary>
     Task SyncAllAsync();
 }
@@ -156,6 +156,8 @@ public class SyncPartnerBusinessesCommand(
                 logger.LogWarning("Partner member {MemberId} could not be updated: {Reason}",
                     member.Id, error.GetType().Name);
             }
+
+            await SendLeavingEmailAsync(context, member, now);
         }
         finally
         {
@@ -166,6 +168,18 @@ public class SyncPartnerBusinessesCommand(
                 await partnerMemberRepository.ReplaceAsync(member);
             }
         }
+    }
+
+    private async Task SendLeavingEmailAsync(PartnerContext context, PartnerMember member, DateTime now)
+    {
+        if (member.GetLeavingEmailDue(now) is not { } days || context.GetOrganizationUser(member)?.UserId is null)
+        {
+            return;
+        }
+
+        await partnerMailService.SendStudentLeavingAsync(member, context.Business.Name);
+        member.LeavingEmailDays = days;
+        member.LeavingEmailLeavesAt = member.LeavesAt;
     }
 
     private async Task NotifyOwnersAsync(PartnerContext context)

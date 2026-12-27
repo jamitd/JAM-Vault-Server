@@ -22,4 +22,16 @@ public class AccountLockRepository(IServiceScopeFactory serviceScopeFactory, IMa
             .FirstOrDefaultAsync(e => e.UserId == userId);
         return Mapper.Map<CoreAccountLock>(result);
     }
+
+    public async Task<ICollection<CoreAccountLock>> GetManyDueAsync(DateTime now)
+    {
+        using var scope = ServiceScopeFactory.CreateScope();
+        var dbContext = GetDatabaseContext(scope);
+
+        var results = await dbContext.AccountLocks
+            .AsNoTracking()
+            .Where(e => e.DeletionDate <= now)
+            .ToListAsync();
+        return Mapper.Map<List<CoreAccountLock>>(results);
+    }
 }

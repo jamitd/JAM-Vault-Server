@@ -31,6 +31,9 @@ CREATE TABLE [dbo].[PartnerMember]
     [NotifiedState]         NVARCHAR(64) NOT NULL,
     [CreationDate]          DATETIME2(7) NOT NULL,
     [RevisionDate]          DATETIME2(7) NOT NULL,
+    [LeavingEmailsOff]      BIT NOT NULL CONSTRAINT [DF_PartnerMember_LeavingEmailsOff] DEFAULT (0),
+    [LeavingEmailDays]      INT NULL,
+    [LeavingEmailLeavesAt]  DATETIME2(7) NULL,
     CONSTRAINT [PK_PartnerMember] PRIMARY KEY CLUSTERED ([Id] ASC),
     CONSTRAINT [FK_PartnerMember_PartnerBusiness] FOREIGN KEY ([PartnerBusinessId]) REFERENCES [dbo].[PartnerBusiness] ([Id]) ON DELETE CASCADE
 );

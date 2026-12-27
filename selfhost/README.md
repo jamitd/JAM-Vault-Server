@@ -313,6 +313,31 @@ To change the key, put the new one after the old one with a comma between them, 
 portal uses the new key, then take the old one out and run it again. To cut the portal off at once, set
 `globalSettings__partner__enabled=false` and run `./jam-vault.sh start`.
 
+## Delete old accounts (turn on when you go live)
+
+JAM Vault promises to delete accounts that are no longer used. Nothing is deleted until you turn this on.
+
+| What | When it is deleted | Emails before that |
+|---|---|---|
+| The locked work account of someone who has left | 90 days after it was locked | None |
+| A business that has closed, with its work accounts | 90 days after it closed | 30 and 7 days before |
+| An individual or family account that nobody pays for | 12 months after its 14 extra days | 60, 30 and 7 days before |
+
+A business or a personal account is never deleted until 7 days after its last email. If it is already overdue when you
+turn this on, the emails come first and the date moves back to fit them.
+
+1. Check that JAM Vault can send email, and that you have a backup that restores.
+2. Run `nano /opt/jam-vault/bwdata/env/global.override.env` and add this line:
+
+   ```text
+   globalSettings__accountDeletion__enabled=true
+   ```
+
+3. Press **Ctrl+O**, **Enter** and **Ctrl+X**, then run `./jam-vault.sh start`.
+
+It then runs once an hour. To stop it, change `true` to `false` and do step 3 again. A deleted account can only come back
+from a backup, so backups must also be thrown away on time.
+
 ## Looking after it
 
 | Task | How |

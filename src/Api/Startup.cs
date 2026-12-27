@@ -9,6 +9,7 @@ using Bit.Api.Tools.Models.Request;
 using Bit.Api.Utilities;
 using Bit.Api.Vault.Models.Request;
 using Bit.Core;
+using Bit.Core.AccountDeletion;
 using Bit.Core.AdminConsole.OrganizationFeatures.Organizations;
 using Bit.Core.Auth.Entities;
 using Bit.Core.Auth.Identity;
@@ -196,6 +197,7 @@ public class Startup
         services.AddCoreLocalizationServices();
         services.AddBillingOperations(Configuration);
         services.AddPartnerServices(Configuration);
+        services.AddAccountDeletionServices(Configuration);
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, PartnerAuthorizationResultHandler>();
         services.AddReportingServices(globalSettings);
         services.AddImportServices();

@@ -13,6 +13,9 @@ public class PartnerBusiness : ITableObject<Guid>
 {
     public const int StudentsPerSeat = 5;
 
+    /// <summary>How long a closed business can still be opened again.</summary>
+    public const int DaysUntilDeletion = 90;
+
     public Guid Id { get; set; }
 
     /// <summary>The portal's own permanent ID. It is case-sensitive.</summary>

@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Bit.Core.Billing.AccountPlans.Enums;
 using Bit.Core.Billing.AccountPlans.Models;
 using Bit.Core.Billing.AccountPlans.Repositories;
 using Bit.Core.Enums;
@@ -34,6 +35,18 @@ public class AccountPlanRepository(IServiceScopeFactory serviceScopeFactory, IMa
             .AsNoTracking()
             .FirstOrDefaultAsync(e => e.UserId == userId);
         return Mapper.Map<CoreAccountPlan>(result);
+    }
+
+    public async Task<ICollection<CoreAccountPlan>> GetManyPersonalEndedBeforeAsync(DateTime date)
+    {
+        using var scope = ServiceScopeFactory.CreateScope();
+        var dbContext = GetDatabaseContext(scope);
+
+        var results = await dbContext.AccountPlans
+            .AsNoTracking()
+            .Where(e => e.Type != AccountPlanType.Business && e.ValidUntil <= date)
+            .ToListAsync();
+        return Mapper.Map<List<CoreAccountPlan>>(results);
     }
 
     public async Task<ICollection<AccountPlanSource>> GetManySourcesByUserIdAsync(Guid userId)

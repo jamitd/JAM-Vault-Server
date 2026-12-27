@@ -13,4 +13,7 @@ public interface IAccountPlanRepository : IRepository<AccountPlan, Guid>
     /// Returns the user's own plan, if any, and every enabled organization the user is a confirmed member of.
     /// </summary>
     Task<ICollection<AccountPlanSource>> GetManySourcesByUserIdAsync(Guid userId);
+
+    /// <summary>The individual and family plans whose paid period ended on or before the date.</summary>
+    Task<ICollection<AccountPlan>> GetManyPersonalEndedBeforeAsync(DateTime date);
 }

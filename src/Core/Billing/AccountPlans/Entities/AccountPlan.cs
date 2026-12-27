@@ -12,6 +12,9 @@ public class AccountPlan : ITableObject<Guid>
 {
     public const int GraceDays = 14;
 
+    /// <summary>How long a personal plan stays view-only before the account is deleted.</summary>
+    public const int MonthsUntilDeletion = 12;
+
     public Guid Id { get; set; }
     public Guid? OrganizationId { get; set; }
     public Guid? UserId { get; set; }
@@ -31,6 +34,13 @@ public class AccountPlan : ITableObject<Guid>
     }
 
     public AccountPlanState GetState(DateTime now) => CalculateState(Type, ValidUntil, SuspendedDate, now);
+
+    /// <returns>When an individual or family account may be deleted, or null while the plan has no end.</returns>
+    public DateTime? GetDeletionDate() => ValidUntil?.AddDays(GraceDays).AddMonths(MonthsUntilDeletion);
+
+    /// <summary>The latest end that a plan can have had, if its deletion date is on or before the date.</summary>
+    public static DateTime GetLatestEndForDeletion(DateTime deletionDate) =>
+        deletionDate.AddMonths(-MonthsUntilDeletion).AddDays(-GraceDays);
 
     public static AccountPlanState CalculateState(
         AccountPlanType type, DateTime? validUntil, DateTime? suspendedDate, DateTime now)

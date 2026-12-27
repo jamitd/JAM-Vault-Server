@@ -34,7 +34,10 @@ public class PartnerBusinessDetailsQuery(
         var students = context.CountStudents(now);
         if (context.Organization is null)
         {
-            return new PartnerBusinessDetails(business, PartnerVaultState.None, staff, students,
+            var state = business.ClosedDate?.AddDays(PartnerBusiness.DaysUntilDeletion) <= now
+                ? PartnerVaultState.Deleted
+                : PartnerVaultState.None;
+            return new PartnerBusinessDetails(business, state, staff, students,
                 [.. business.GetEmailDomains().Select(name => new PartnerDomain(name, false, null))], null, null, null);
         }
 

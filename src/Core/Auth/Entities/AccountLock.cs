@@ -16,7 +16,7 @@ public class AccountLock : ITableObject<Guid>
     /// <summary>The organization that asked for the lock.</summary>
     public Guid OrganizationId { get; set; }
 
-    /// <summary>When the account becomes due for deletion. Nothing deletes it yet.</summary>
+    /// <summary>When the account becomes due for deletion.</summary>
     public DateTime DeletionDate { get; set; }
     public DateTime CreationDate { get; set; } = DateTime.UtcNow;
 

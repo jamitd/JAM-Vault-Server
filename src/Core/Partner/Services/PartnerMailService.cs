@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using Bit.Core.Auth.Entities;
 using Bit.Core.Billing.AccountPlans.Enums;
 using Bit.Core.Billing.AccountPlans.Models;
 using Bit.Core.Entities;
@@ -30,6 +31,9 @@ public interface IPartnerMailService
         IReadOnlyList<string> requests);
 
     Task SendStatusChangedAsync(IReadOnlyList<string> ownerEmails, PartnerBusiness business);
+
+    /// <summary>Tells a student when their account will be locked, and how to save their own passwords first.</summary>
+    Task SendStudentLeavingAsync(PartnerMember member, string schoolName);
 
     /// <summary>Emails the work address a link to claim a family vault with.</summary>
     Task SendFamilyInvitationAsync(
@@ -131,6 +135,26 @@ public class PartnerMailService(
             ],
             "See your members",
             GetMembersUrl(globalSettings, business));
+    }
+
+    public Task SendStudentLeavingAsync(PartnerMember member, string schoolName)
+    {
+        var date = member.LeavesAt!.Value.ToString("d MMMM yyyy", CultureInfo.GetCultureInfo("en-GB"));
+        return SendAsync(
+            [member.Email],
+            $"Your school JAM Vault closes on {date}",
+            [
+                $"You are leaving {Show(schoolName)}, so your JAM Vault account there will be locked on {date}. " +
+                $"It will be deleted {AccountLock.DaysUntilDeletion} days later.",
+                "Before then, save any passwords of your own somewhere else. You can copy them one at a time, or sign in to " +
+                "the web vault, choose Tools and then Export vault. Keep that file private, because anyone who can open " +
+                "it may be able to read your passwords.",
+                "If an account of yours uses your school email address, change it to another address while you can still " +
+                "read your school email.",
+                "If you think this is a mistake, or you need help, ask your school.",
+            ],
+            "Sign in",
+            globalSettings.BaseServiceUri.VaultWithHash);
     }
 
     public Task SendFamilyInvitationAsync(

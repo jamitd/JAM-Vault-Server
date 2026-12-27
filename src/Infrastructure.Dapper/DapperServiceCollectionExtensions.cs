@@ -1,4 +1,5 @@
-﻿using Bit.Core.AdminConsole.Repositories;
+﻿using Bit.Core.AccountDeletion.Repositories;
+using Bit.Core.AdminConsole.Repositories;
 using Bit.Core.Auth.Repositories;
 using Bit.Core.Billing.AccountPlans.Repositories;
 using Bit.Core.Billing.Organizations.PlanMigration.Repositories;
@@ -16,6 +17,7 @@ using Bit.Core.Repositories;
 using Bit.Core.SecretsManager.Repositories;
 using Bit.Core.Tools.Repositories;
 using Bit.Core.Vault.Repositories;
+using Bit.Infrastructure.Dapper.AccountDeletion;
 using Bit.Infrastructure.Dapper.AdminConsole.Repositories;
 using Bit.Infrastructure.Dapper.Auth.Repositories;
 using Bit.Infrastructure.Dapper.Billing.Repositories;
@@ -104,6 +106,7 @@ public static class DapperServiceCollectionExtensions
         services.AddSingleton<IPartnerEventRepository, PartnerEventRepository>();
         services.AddSingleton<IPartnerManualApprovalRepository, PartnerManualApprovalRepository>();
         services.AddSingleton<IPartnerMemberRepository, PartnerMemberRepository>();
+        services.AddSingleton<IScheduledDeletionRepository, ScheduledDeletionRepository>();
         services.AddSingleton<IPartnerFamilyClaimRepository, PartnerFamilyClaimRepository>();
         services.AddSingleton<IPartnerSharedVaultRepository, PartnerSharedVaultRepository>();
         services.AddSingleton<IOrganizationInstallationRepository, OrganizationInstallationRepository>();
