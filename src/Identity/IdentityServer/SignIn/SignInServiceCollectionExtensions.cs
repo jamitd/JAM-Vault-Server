@@ -36,6 +36,7 @@ public static class SignInServiceCollectionExtensions
     {
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<AccessTokenClaimsFactory>();
+        services.TryAddSingleton<ClientAssertionValidator>();
         services.TryAddScoped<IAuthorizationRequestValidator, AuthorizationRequestValidator>();
         services.TryAddScoped(provider => new SignInGrantStore(
             CoreHelpers.SettingHasValue(globalSettings.IdentityServer.CosmosConnectionString)
@@ -68,7 +69,8 @@ public static class SignInServiceCollectionExtensions
             {
                 server.CodeChallengeMethods.Clear();
                 server.CodeChallengeMethods.Add(OidcConstants.CodeChallengeMethods.Sha256);
-                // Clients only prove who they are with a secret, and no client gets an identity token.
+                // ClientAssertionValidator checks the only client that signs in with a key, so OpenIddict offers it to
+                // nobody. No client gets an identity token.
                 server.ClientAuthenticationMethods.Remove(ClientAuthenticationMethods.PrivateKeyJwt);
                 server.ClientAssertionTypes.Clear();
                 server.Scopes.Remove(Scopes.OpenId);

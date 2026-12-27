@@ -7,6 +7,7 @@ using Bit.Core.Auth.Entities;
 using Bit.Core.Auth.Enums;
 using Bit.Core.Auth.Models.Data;
 using Bit.Core.Auth.Repositories;
+using Bit.Core.Partner.Queries;
 using Bit.Core.Test.AdminConsole.AutoFixture;
 using Bit.Test.Common.AutoFixture;
 using Bit.Test.Common.AutoFixture.Attributes;
@@ -18,6 +19,27 @@ namespace Bit.Core.Test.AdminConsole.OrganizationFeatures.Policies.PolicyEventHa
 [SutProviderCustomize]
 public class ResetPasswordPolicyEventHandlerTests
 {
+    [Theory]
+    [BitAutoData(true, false)]
+    [BitAutoData(false, true)]
+    public async Task ValidateAsync_DisablingPolicy_WithStudents_ValidationError(
+        bool policyEnabled,
+        bool autoEnrollEnabled,
+        [PolicyUpdate(PolicyType.ResetPassword)] PolicyUpdate policyUpdate,
+        [Policy(PolicyType.ResetPassword)] Policy policy,
+        Guid studentId,
+        SutProvider<ResetPasswordPolicyEventHandler> sutProvider)
+    {
+        policyUpdate.Enabled = policyEnabled;
+        policyUpdate.SetDataModel(new ResetPasswordDataModel { AutoEnrollEnabled = autoEnrollEnabled });
+        sutProvider.GetDependency<IPartnerStudentsQuery>()
+            .GetOrganizationUserIdsAsync(policyUpdate.OrganizationId).Returns(new HashSet<Guid> { studentId });
+
+        var result = await sutProvider.Sut.ValidateAsync(new SavePolicyModel(policyUpdate), policy);
+
+        Assert.Contains("while you have students", result);
+    }
+
     [Theory]
     [BitAutoData(true, false)]
     [BitAutoData(false, true)]

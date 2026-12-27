@@ -6,15 +6,14 @@ using Bit.Core.Partner.Entities;
 using Bit.Core.Partner.Enums;
 using Bit.Core.Partner.Models;
 using Bit.Core.Partner.Repositories;
-using Bit.Core.Repositories;
+using Bit.Core.Partner.Services;
 using Bit.Core.Settings;
 
 namespace Bit.Core.Partner.Queries;
 
 public class PartnerBusinessDetailsQuery(
     IPartnerBusinessRepository partnerBusinessRepository,
-    IOrganizationRepository organizationRepository,
-    IOrganizationDomainRepository organizationDomainRepository,
+    IPartnerContextQuery partnerContextQuery,
     IAccountPlanRepository accountPlanRepository,
     IGlobalSettings globalSettings,
     TimeProvider timeProvider) : IPartnerBusinessDetailsQuery
@@ -29,28 +28,27 @@ public class PartnerBusinessDetailsQuery(
 
     public async Task<PartnerBusinessDetails> GetAsync(PartnerBusiness business)
     {
-        var organization = await organizationRepository.GetByIdAsync(business.OrganizationId);
-        if (organization is null)
+        var context = await partnerContextQuery.GetAsync(business);
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var staff = context.CountStaff(now);
+        var students = context.CountStudents(now);
+        if (context.Organization is null)
         {
-            return new PartnerBusinessDetails(business, PartnerVaultState.None, 0,
-                [.. business.GetEmailDomains().Select(name => new PartnerDomain(name, false, null))], null, null);
+            return new PartnerBusinessDetails(business, PartnerVaultState.None, staff, students,
+                [.. business.GetEmailDomains().Select(name => new PartnerDomain(name, false, null))], null, null, null);
         }
-
-        var vaultState = await GetVaultStateAsync(business, organization);
-        var seatsUsed = await organizationRepository.GetOccupiedSeatCountByOrganizationIdAsync(organization.Id);
-        var domains = await organizationDomainRepository.GetDomainsByOrganizationIdAsync(organization.Id);
 
         return new PartnerBusinessDetails(
             business,
-            vaultState,
-            seatsUsed.Total,
-            [.. domains
+            await GetVaultStateAsync(business, context.Organization),
+            staff,
+            students,
+            [.. context.Domains
                 .OrderBy(d => d.DomainName, StringComparer.Ordinal)
                 .Select(d => new PartnerDomain(d.DomainName, d.VerifiedDate.HasValue, d.Txt))],
-            vaultState is PartnerVaultState.WaitingForDomain or PartnerVaultState.WaitingForOwner
-                ? null
-                : $"{globalSettings.BaseServiceUri.VaultWithHash}/organizations/{organization.Id}/members",
-            domains.Any(d => d.VerifiedDate is null)
+            context.HasOwners ? PartnerMailService.GetMembersUrl(globalSettings, business) : null,
+            context.HasOwners ? PartnerMailService.GetApprovalsUrl(globalSettings, business) : null,
+            context.Domains.Any(d => d.VerifiedDate is null)
                 ? $"{globalSettings.BaseServiceUri.Admin}/portal-domains/{business.ExternalId}"
                 : null);
     }

@@ -121,6 +121,27 @@ public class PartnerMember : ITableObject<Guid>
         PendingNotified = false;
     }
 
+    /// <summary>
+    /// Drops a request that was refused or that nobody answered, so that the person's record says what is in force.
+    /// </summary>
+    public void DropPending()
+    {
+        if (PendingChange == PartnerPendingChange.Join)
+        {
+            WorkVault = false;
+            Role = OrganizationUserType.User;
+        }
+
+        ClearPending();
+    }
+
+    public void ClearNewEmail()
+    {
+        NewEmail = null;
+        NewEmailRequestedDate = null;
+        NewEmailConfirmedDate = null;
+    }
+
     public void ClearPending()
     {
         PendingChange = null;

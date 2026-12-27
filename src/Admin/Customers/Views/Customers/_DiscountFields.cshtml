@@ -1,0 +1,20 @@
+@model DiscountFormModel
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <label class="form-label" asp-for="PercentOff">Percent off</label>
+        <input class="form-control" type="number" min="1" max="100" asp-for="PercentOff" />
+        <span class="text-danger" asp-validation-for="PercentOff"></span>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" asp-for="Duration">Applies to</label>
+        <select class="form-select" asp-for="Duration">
+            <option value="@AccountPlanDiscountDuration.NextPayment">The next payment</option>
+            <option value="@AccountPlanDiscountDuration.EveryPayment">Every payment</option>
+        </select>
+    </div>
+    <div class="col-md-5">
+        <label class="form-label" asp-for="Reason">Reason</label>
+        <input class="form-control" asp-for="Reason" />
+        <span class="text-danger" asp-validation-for="Reason"></span>
+    </div>
+</div>

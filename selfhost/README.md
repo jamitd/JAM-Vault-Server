@@ -111,7 +111,19 @@ The installer makes its own installation ID and never contacts Bitwarden. Everyt
 3. In a browser, open `https://vault.jamitd.co.uk` and select **Create account**. Make a test account.
 4. Open `https://vault.jamitd.co.uk/admin`, type the address from `adminSettings__admins` and select **Continue**. Open
    the link in the email that arrives.
-5. On the first Admin page, copy the **Installation Id**. You need it in step 8.
+5. The first time, the page shows a QR code. Scan it with an authenticator app on your phone, such as Microsoft
+   Authenticator, type the 6-digit code that the app shows and select **Finish**. From then on you need the app each
+   time you sign in.
+6. Copy the recovery code that appears, save it somewhere that is not your phone, and select **I have saved it**. It is
+   shown once.
+7. In the menu, select **System** and copy the **Installation Id**. You need it in step 8.
+
+If you lose your phone, sign in as usual and select **I cannot use my app**. If you lose the recovery code too, run this
+on the server. Everyone who uses the Admin page then sets up their app again at their next sign-in:
+
+```
+docker exec jam-vault-mssql bash -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -C -b -Q "DELETE FROM [vault].[dbo].[AdminTwoStep]"'
+```
 
 ## Step 7: create the licence certificate (once only)
 
@@ -165,7 +177,7 @@ the open-source edition.
 ## Step 9: close registration and check for outside calls
 
 1. Run `nano /opt/jam-vault/bwdata/env/global.override.env`, change `globalSettings__disableUserRegistration` to `true`,
-   and save. Run `./jam-vault.sh start`. People you invite to an organisation can still join.
+   and save. Run `./jam-vault.sh start`. People you invite to an organisation, or add on the Admin page, can still join.
 2. Check the server. Run the line below, use the web vault for ten minutes, then press **Ctrl+C**. It should print
    nothing after its first two lines.
 
@@ -266,6 +278,37 @@ new person who gets the same address: remove the account and invite the new pers
 
 Verifying a domain also turns on the **Single organization** policy. Anyone in the business who belongs to another JAM Vault
 organisation, other than owners and admins, loses access to the business until they leave the other one.
+
+## Connect the customer portal (optional)
+
+Lets JAM's customer portal add businesses and their staff. Leave it off until the security review is done. The portal's
+developers give you the values marked "from the portal".
+
+1. On your own computer or the server, create the secret that events are signed with: run
+   `echo "whsec_$(openssl rand -base64 32)"`. Give it to the portal's developers through a password manager, never by email.
+2. Run `nano /opt/jam-vault/bwdata/env/global.override.env` and add:
+
+   ```text
+   globalSettings__partner__enabled=true
+   globalSettings__partner__allowedIpAddresses=the-portal-server-address
+   globalSettings__partner__publicKeys=the-public-key-from-the-portal
+   globalSettings__partner__eventsUrl=https://the-events-address-from-the-portal
+   globalSettings__partner__eventsSecret=the-secret-from-step-1
+   ```
+
+3. Press **Ctrl+O**, **Enter** and **Ctrl+X**, then run `./jam-vault.sh start`.
+
+The portal makes its key pair with the two commands below. It keeps `portal-key.pem` to itself. The second command prints
+the public key on one line, and that line is all JAM needs.
+
+```bash
+openssl ecparam -name prime256v1 -genkey -noout -out portal-key.pem
+openssl ec -in portal-key.pem -pubout -outform DER | openssl base64 -A
+```
+
+To change the key, put the new one after the old one with a comma between them, run `./jam-vault.sh start`, wait until the
+portal uses the new key, then take the old one out and run it again. To cut the portal off at once, set
+`globalSettings__partner__enabled=false` and run `./jam-vault.sh start`.
 
 ## Looking after it
 

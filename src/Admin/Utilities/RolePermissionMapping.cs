@@ -9,6 +9,9 @@ public static class RolePermissionMapping
     {
         { "owner", new List<Permission>
             {
+                Permission.Customer_View,
+                Permission.Customer_Edit,
+                Permission.AdminActivity_View,
                 Permission.User_List_View,
                 Permission.User_UserInformation_View,
                 Permission.User_GeneralDetails_View,
@@ -42,17 +45,9 @@ public static class RolePermissionMapping
                 Permission.Org_Billing_View,
                 Permission.Org_Billing_Edit,
                 Permission.Org_Billing_LaunchGateway,
-                Permission.Org_Billing_ConvertToBusinessUnit,
-                Permission.Provider_List_View,
-                Permission.Provider_Create,
-                Permission.Provider_View,
-                Permission.Provider_Edit,
-                Permission.Provider_ResendEmailInvite,
-                Permission.Provider_CheckEnabledBox,
                 Permission.Tools_ChargeBrainTreeCustomer,
                 Permission.Tools_PromoteAdmin,
                 Permission.Tools_ConfirmPartnerDomains,
-                Permission.Tools_PromoteProviderServiceUser,
                 Permission.Tools_GenerateLicenseFile,
                 Permission.Tools_ManageTaxRates,
                 Permission.Org_InitiateSalesAssistedTrial,
@@ -61,6 +56,9 @@ public static class RolePermissionMapping
         },
         { "admin", new List<Permission>
             {
+                Permission.Customer_View,
+                Permission.Customer_Edit,
+                Permission.AdminActivity_View,
                 Permission.User_List_View,
                 Permission.User_UserInformation_View,
                 Permission.User_GeneralDetails_View,
@@ -95,17 +93,9 @@ public static class RolePermissionMapping
                 Permission.Org_Billing_View,
                 Permission.Org_Billing_Edit,
                 Permission.Org_Billing_LaunchGateway,
-                Permission.Org_Billing_ConvertToBusinessUnit,
                 Permission.Org_InitiateTrial,
-                Permission.Provider_List_View,
-                Permission.Provider_Create,
-                Permission.Provider_View,
-                Permission.Provider_Edit,
-                Permission.Provider_ResendEmailInvite,
-                Permission.Provider_CheckEnabledBox,
                 Permission.Tools_ChargeBrainTreeCustomer,
                 Permission.Tools_PromoteAdmin,
-                Permission.Tools_PromoteProviderServiceUser,
                 Permission.Tools_GenerateLicenseFile,
                 Permission.Tools_ManageTaxRates,
                 Permission.Tools_CreateEditTransaction,
@@ -117,6 +107,8 @@ public static class RolePermissionMapping
         },
         { "cs", new List<Permission>
             {
+                Permission.Customer_View,
+                Permission.Customer_Edit,
                 Permission.User_List_View,
                 Permission.User_UserInformation_View,
                 Permission.User_GeneralDetails_View,
@@ -142,13 +134,12 @@ public static class RolePermissionMapping
                 Permission.Org_Billing_View,
                 Permission.Org_Billing_LaunchGateway,
                 Permission.Org_RequestDelete,
-                Permission.Provider_List_View,
-                Permission.Provider_View,
-                Permission.Provider_CheckEnabledBox
             }
         },
         { "billing", new List<Permission>
             {
+                Permission.Customer_View,
+                Permission.Customer_Edit,
                 Permission.User_List_View,
                 Permission.User_UserInformation_View,
                 Permission.User_GeneralDetails_View,
@@ -177,12 +168,7 @@ public static class RolePermissionMapping
                 Permission.Org_Billing_View,
                 Permission.Org_Billing_Edit,
                 Permission.Org_Billing_LaunchGateway,
-                Permission.Org_Billing_ConvertToBusinessUnit,
                 Permission.Org_RequestDelete,
-                Permission.Provider_Edit,
-                Permission.Provider_View,
-                Permission.Provider_List_View,
-                Permission.Provider_CheckEnabledBox,
                 Permission.Tools_ChargeBrainTreeCustomer,
                 Permission.Tools_GenerateLicenseFile,
                 Permission.Tools_ManageTaxRates,
@@ -192,6 +178,8 @@ public static class RolePermissionMapping
         },
         { "sales", new List<Permission>
             {
+                Permission.Customer_View,
+                Permission.Customer_Edit,
                 Permission.User_List_View,
                 Permission.User_UserInformation_View,
                 Permission.User_GeneralDetails_View,
@@ -213,11 +201,6 @@ public static class RolePermissionMapping
                 Permission.Org_Plan_Edit,
                 Permission.Org_Licensing_View,
                 Permission.Org_Licensing_Edit,
-                Permission.Provider_List_View,
-                Permission.Provider_Create,
-                Permission.Provider_Edit,
-                Permission.Provider_View,
-                Permission.Provider_ResendEmailInvite,
                 Permission.Org_InitiateSalesAssistedTrial,
                 Permission.Org_ExtendTrial
             }

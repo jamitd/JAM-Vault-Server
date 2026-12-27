@@ -5,7 +5,9 @@ using Bit.Core.AdminConsole.OrganizationFeatures.Policies.PolicyRequirements;
 using Bit.Core.AdminConsole.OrganizationFeatures.Policies.PolicyUpdateEvents;
 using Bit.Core.AdminConsole.OrganizationFeatures.Policies.PolicyUpdateEvents.Interfaces;
 using Bit.Core.AdminConsole.OrganizationFeatures.Policies.PreAccess;
+using Bit.Core.Partner.Queries;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Bit.Core.AdminConsole.OrganizationFeatures.Policies;
 
@@ -22,6 +24,8 @@ public static class PolicyServiceCollectionExtensions
 
         services.AddScoped<IAutomaticUserConfirmationPolicyEnforcementHandler, AutomaticUserConfirmationPolicyEnforcementHandler>();
         services.AddScoped<IAutomaticUserConfirmationOrganizationPolicyComplianceHandler, AutomaticUserConfirmationOrganizationPolicyComplianceHandler>();
+
+        services.TryAddScoped<IPartnerStudentsQuery, PartnerStudentsQuery>();
 
         services.AddPolicyRequirements();
         services.AddPolicyUpdateEvents();

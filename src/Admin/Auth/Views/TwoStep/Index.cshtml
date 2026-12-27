@@ -1,0 +1,20 @@
+@model TwoStepCodeModel
+@{
+    ViewData["Title"] = "Enter your code";
+}
+
+<section class="panel">
+    <div class="panel-body">
+        <h1>Enter your code</h1>
+        <p>Open the authenticator app on your phone and type the 6-digit code for JAM Vault Admin.</p>
+        <form method="post" asp-action="Index">
+            <div class="mb-3">
+                <label class="form-label" asp-for="Code">Code</label>
+                <input class="form-control" asp-for="Code" autocomplete="one-time-code" inputmode="numeric" required autofocus />
+                <span class="text-danger" asp-validation-for="Code"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Sign in</button>
+        </form>
+        <p class="mt-3"><a asp-action="Recover">I cannot use my app</a></p>
+    </div>
+</section>

@@ -16,14 +16,19 @@ public class PartnerBusinessResponseModel(PartnerBusinessDetails details)
     public PartnerVaultState VaultState { get; } = details.VaultState;
     public int SeatsUsed { get; } = details.SeatsUsed;
 
-    /// <summary>Students cannot be added yet.</summary>
-    public int StudentSeatsUsed => 0;
+    public int StudentSeatsUsed { get; } = details.StudentSeatsUsed;
     public IReadOnlyList<PartnerDomain> Domains { get; } = details.Domains;
 
-    /// <summary>A change that waits for an owner. Nothing can wait yet.</summary>
+    /// <summary>A change that waits for an owner.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public object? Pending => null;
-    public PartnerBusinessLinks Links { get; } = new(details.MembersUrl, null, details.ConfirmDomainsUrl);
+    public PartnerPendingModel? Pending { get; } = details.Business.HasPending()
+        ? new PartnerPendingModel(
+            details.Business.PendingClose ? PartnerPendingChange.Closed : PartnerPendingChange.Domain,
+            details.Business.PendingClose ? PartnerPendingReason.Closing : PartnerPendingReason.NewDomain,
+            details.Business.PendingRequestedDate!.Value,
+            details.Business.PendingExpirationDate!.Value)
+        : null;
+    public PartnerBusinessLinks Links { get; } = new(details.MembersUrl, details.ApprovalsUrl, details.ConfirmDomainsUrl);
 }
 
 public record PartnerBusinessLinks(

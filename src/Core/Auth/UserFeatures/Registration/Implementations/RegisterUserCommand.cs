@@ -7,6 +7,8 @@ using Bit.Core.Auth.Enums;
 using Bit.Core.Auth.Models;
 using Bit.Core.Auth.Models.Api.Request.Accounts;
 using Bit.Core.Auth.Models.Business.Tokenables;
+using Bit.Core.Billing.AccountPlans.Commands;
+using Bit.Core.Billing.AccountPlans.Repositories;
 using Bit.Core.Billing.Enums;
 using Bit.Core.Billing.Extensions;
 using Bit.Core.Billing.Premium.Services;
@@ -51,6 +53,8 @@ public class RegisterUserCommand : IRegisterUserCommand
     private readonly IDataProtectorTokenFactory<SalesAssistedRegistrationTokenable> _salesAssistedRegistrationTokenDataFactory;
     private readonly IReversePremiumTrialEnrollment _reversePremiumTrialEnrollment;
     private readonly ICreateUserCommand _createUserCommand;
+    private readonly IAccountInvitationRepository _accountInvitationRepository;
+    private readonly IAcceptAccountInvitationCommand _acceptAccountInvitationCommand;
 
     private readonly string _disabledUserRegistrationExceptionMsg = "Open registration has been disabled by the system administrator.";
 
@@ -72,7 +76,9 @@ public class RegisterUserCommand : IRegisterUserCommand
             IDataProtectorTokenFactory<EmergencyAccessInviteTokenable> emergencyAccessInviteTokenDataFactory,
             IDataProtectorTokenFactory<SalesAssistedRegistrationTokenable> salesAssistedRegistrationTokenDataFactory,
             IReversePremiumTrialEnrollment reversePremiumTrialEnrollment,
-            ICreateUserCommand createUserCommand)
+            ICreateUserCommand createUserCommand,
+            IAccountInvitationRepository accountInvitationRepository,
+            IAcceptAccountInvitationCommand acceptAccountInvitationCommand)
     {
         _logger = logger;
         _globalSettings = globalSettings;
@@ -94,6 +100,8 @@ public class RegisterUserCommand : IRegisterUserCommand
         _salesAssistedRegistrationTokenDataFactory = salesAssistedRegistrationTokenDataFactory;
         _reversePremiumTrialEnrollment = reversePremiumTrialEnrollment;
         _createUserCommand = createUserCommand;
+        _accountInvitationRepository = accountInvitationRepository;
+        _acceptAccountInvitationCommand = acceptAccountInvitationCommand;
 
         _providerServiceDataProtector = dataProtectionProvider.CreateProtector("ProviderServiceDataProtector");
     }
@@ -275,10 +283,14 @@ public class RegisterUserCommand : IRegisterUserCommand
     public async Task<IdentityResult> RegisterUserViaEmailVerificationToken(User user, RegisterFinishData registerFinishData,
         string emailVerificationToken)
     {
-        ValidateOpenRegistrationAllowed();
-        await ValidateEmailDomainNotBlockedAsync(user.Email);
+        if (!await HasAccountInvitationAsync(emailVerificationToken, user.Email))
+        {
+            ValidateOpenRegistrationAllowed();
+        }
 
         var tokenable = ValidateRegistrationEmailVerificationTokenable(emailVerificationToken, user.Email);
+
+        await ValidateEmailDomainNotBlockedAsync(user.Email);
 
         user.EmailVerified = WasRegistrationTokenSentByEmail(tokenable);
         user.Name = tokenable.Name;
@@ -291,6 +303,7 @@ public class RegisterUserCommand : IRegisterUserCommand
         if (result == IdentityResult.Success)
         {
             _reversePremiumTrialEnrollment.RecordEnrollment(reversePremiumTrialAssignment);
+            await AcceptAccountInvitationAsync(user);
             await SendWelcomeEmailAsync(user);
         }
 
@@ -458,6 +471,34 @@ public class RegisterUserCommand : IRegisterUserCommand
         if (_globalSettings.DisableUserRegistration)
         {
             throw new BadRequestException(_disabledUserRegistrationExceptionMsg);
+        }
+    }
+
+    /// <summary>
+    /// JAM staff can invite people while open registration is off. A cancelled invitation no longer counts.
+    /// </summary>
+    private async Task<bool> HasAccountInvitationAsync(string emailVerificationToken, string userEmail) =>
+        _registrationEmailVerificationTokenDataFactory.TryUnprotect(emailVerificationToken, out var tokenable) &&
+        tokenable is { Valid: true, RegistrationSource: RegistrationSource.AccountInvitation } &&
+        tokenable.TokenIsValid(userEmail) &&
+        await _accountInvitationRepository.GetByEmailAsync(tokenable.Email) is not null;
+
+    private async Task AcceptAccountInvitationAsync(User user)
+    {
+        if (!user.EmailVerified)
+        {
+            return;
+        }
+
+        try
+        {
+            await _acceptAccountInvitationCommand.AcceptAsync(user);
+        }
+        catch (Exception exception)
+        {
+            // The account exists by now, so the sign-up must not fail. The invitation stays on the admin site,
+            // where sending it again gives the user their plan.
+            _logger.LogError(exception, "The invited plan of user {UserId} could not be saved.", user.Id);
         }
     }
 
