@@ -44,6 +44,11 @@ public class PartnerContext
     public OrganizationUserUserDetails? GetOrganizationUser(PartnerMember member) =>
         member.OrganizationUserId is { } id ? OrganizationUsers.GetValueOrDefault(id) : null;
 
+    /// <summary>
+    /// The person's role in JAM Vault, whoever gave it to them. Null when they have not been invited.
+    /// </summary>
+    public OrganizationUserType? GetRole(PartnerMember member) => GetOrganizationUser(member)?.Type;
+
     public bool IsOnVerifiedDomain(string email) =>
         Domains.Any(d => d.VerifiedDate.HasValue && PartnerBusiness.IsOnDomain(email, d.DomainName));
 
@@ -129,7 +134,7 @@ public class PartnerContext
     }
 
     public PartnerMemberDetails GetDetails(PartnerMember member, DateTime now) =>
-        new(member, GetVaultState(member, now), GetFamilyVaultState(member, now));
+        new(member, GetRole(member), GetVaultState(member, now), GetFamilyVaultState(member, now));
 
     public static bool IsSame(string? email, string? other) =>
         string.Equals(email, other, StringComparison.OrdinalIgnoreCase);
@@ -138,5 +143,9 @@ public class PartnerContext
         OrganizationUsers.Values.Any(u => u.Status != OrganizationUserStatusType.Revoked && IsSame(u.Email, member.Email));
 }
 
+/// <param name="Role">Null when the person has not been invited.</param>
 public record PartnerMemberDetails(
-    PartnerMember Member, PartnerMemberVaultState VaultState, PartnerFamilyVaultState FamilyVaultState);
+    PartnerMember Member,
+    OrganizationUserType? Role,
+    PartnerMemberVaultState VaultState,
+    PartnerFamilyVaultState FamilyVaultState);

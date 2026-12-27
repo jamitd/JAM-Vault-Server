@@ -46,6 +46,28 @@ public class PartnerStaffControllerTests(PartnerTestFactory factory) : PartnerTe
         Assert.Equal("admin_or_owner", (string?)saved["pending"]!["reason"]);
         Assert.Empty(MailTo("boss"));
         Assert.Null(await FindOrganizationUserAsync("boss"));
+        Assert.Null(saved["role"]);
+        Assert.True(saved.AsObject().ContainsKey("role"));
+    }
+
+    [Theory]
+    [InlineData(OrganizationUserType.Admin, "admin")]
+    [InlineData(OrganizationUserType.Custom, "custom")]
+    public async Task RoleGivenByHand_IsReported_WithAnEvent(OrganizationUserType type, string expected)
+    {
+        await SetUpBusinessAsync();
+        await PutStaffAsync("stf_2", Staff("alex"), HttpStatusCode.OK);
+        await JoinAsync("alex");
+        await SyncAsync();
+        await TakeEventsAsync();
+
+        var organizationUser = (await FindOrganizationUserAsync("alex"))!;
+        organizationUser.Type = type;
+        await _factory.GetService<IOrganizationUserRepository>().ReplaceAsync(organizationUser);
+        await SyncAsync();
+
+        Assert.Equal(expected, (string?)(await GetStaffAsync("stf_2"))["role"]);
+        Assert.Equal(["stf_2"], await TakeEventsAsync());
     }
 
     [Fact]
@@ -59,6 +81,7 @@ public class PartnerStaffControllerTests(PartnerTestFactory factory) : PartnerTe
 
         Assert.Equal("role", (string?)saved["pending"]!["change"]);
         Assert.Equal("ready", State(saved));
+        Assert.Equal("user", (string?)saved["role"]);
         Assert.Equal(OrganizationUserType.User, (await FindOrganizationUserAsync("alex"))!.Type);
 
         // Asking for the present role again takes the request back.
