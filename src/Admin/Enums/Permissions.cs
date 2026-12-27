@@ -53,4 +53,5 @@ public enum Permission
     Tools_ManagePlanMigrationCohorts,
     Tools_ManageServerUpdates,
     Tools_ConfirmPartnerDomains,
+    Tools_ApprovePartnerRequests,
 }

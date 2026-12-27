@@ -1,0 +1,75 @@
+@using Bit.Core.Partner.Commands
+@model PartnerRequestsModel
+@{
+    ViewData["Title"] = "Customer approvals";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Customer approvals</h1>
+        <p>
+            The customer portal asked for these changes, and an owner of the business has to approve them in JAM Vault.
+            Approve one here only if no owner can be reached. A request that nobody answers is dropped after 7 days.
+        </p>
+    </div>
+</div>
+
+<div class="alert alert-warning">
+    <strong>Before you approve, check that:</strong>
+    <ul class="mb-0">
+        <li>you have tried every owner</li>
+        <li>you phoned the business on a number you already had, not one from an email or from this request</li>
+        <li>the person you spoke to may decide this for the business</li>
+    </ul>
+</div>
+
+@if (Model.Businesses.Count == 0)
+{
+    <section class="panel"><div class="panel-body"><p>Nothing is waiting for approval.</p></div></section>
+}
+
+@foreach (var business in Model.Businesses)
+{
+    <h2 class="h4 mt-4">@business.BusinessName <small class="text-muted">@business.BusinessExternalId</small></h2>
+    <p>Owners: @(business.OwnerEmails.Count == 0 ? "none" : string.Join(", ", business.OwnerEmails))</p>
+    @foreach (var item in business.Requests)
+    {
+        <section class="panel">
+            <div class="panel-body">
+                <ul>
+                    @foreach (var line in item.Description)
+                    {
+                        <li>@line</li>
+                    }
+                </ul>
+                <p class="text-muted">
+                    Asked for on @CustomerDates.FormatDay(item.RequestedDate). Dropped on
+                    @CustomerDates.FormatDay(item.ExpirationDate) if nobody answers.
+                </p>
+                @if (item.Problem is not null)
+                {
+                    <div class="alert alert-danger">The last approval could not be carried out: @item.Problem</div>
+                }
+                @if (item.ApprovedBy is not null)
+                {
+                    <p class="mb-0"><strong>Approved by @item.ApprovedBy.</strong> It will be done within a minute.</p>
+                }
+                else
+                {
+                    var inputId = $"reason-{business.BusinessExternalId}-{item.Id}";
+                    <form asp-action="Approve" asp-route-businessId="@business.BusinessExternalId"
+                          asp-route-requestId="@item.Id" method="post"
+                          data-confirm="Approve this for @business.BusinessName?">
+                        <input type="hidden" name="version" value="@item.Version" />
+                        <label class="form-label" for="@inputId">How did you check this with the business?</label>
+                        <textarea class="form-control mb-2" id="@inputId" name="reason" rows="2" required
+                                  minlength="@ApprovePartnerRequestByHandCommand.MinReasonLength"
+                                  maxlength="@ApprovePartnerRequestByHandCommand.MaxReasonLength"
+                                  placeholder="Who you spoke to, when, and on which number"></textarea>
+                        <button type="submit" class="btn btn-primary">Approve</button>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+}

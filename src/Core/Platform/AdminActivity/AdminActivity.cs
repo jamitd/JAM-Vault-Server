@@ -50,6 +50,7 @@ public enum AdminActivityType : byte
     MovedToFamily = 19,
     MovedToIndividual = 20,
     DomainConfirmed = 21,
+    PortalRequestApproved = 22,
 
     AccountChanged = 30,
     AccountDeleted = 31,

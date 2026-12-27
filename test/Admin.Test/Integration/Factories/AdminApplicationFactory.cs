@@ -269,6 +269,27 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
             });
     }
 
+    /// <summary>
+    /// Stores a business from the customer portal that waits for an owner to approve closing it.
+    /// </summary>
+    public async Task<PartnerBusiness> CreateBusinessWaitingForApprovalAsync(string name)
+    {
+        var business = await CreateBusinessWaitingForDomainAsync(name, $"{Guid.NewGuid():N}.example");
+        business.PendingClose = true;
+        business.PendingRequestedDate = DateTime.UtcNow;
+        business.PendingExpirationDate = DateTime.UtcNow.AddDays(7);
+        using var scope = _factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IPartnerBusinessRepository>().ReplaceAsync(business);
+        return business;
+    }
+
+    public async Task<IReadOnlyList<PartnerManualApproval>> GetManualApprovalsAsync(PartnerBusiness business)
+    {
+        using var scope = _factory.Services.CreateScope();
+        return [.. await scope.ServiceProvider.GetRequiredService<IPartnerManualApprovalRepository>()
+            .GetManyByPartnerBusinessIdAsync(business.Id)];
+    }
+
     /// <returns>
     /// Whether the domain is trusted, whether the policy that comes with it is on, and who at JAM confirmed it.
     /// </returns>

@@ -13,6 +13,9 @@ namespace Bit.Core.Partner;
 /// </summary>
 public static class PartnerRequestText
 {
+    public static IReadOnlyList<string> Describe(PartnerContext context, PartnerRequest request) =>
+        request.Member is null ? Describe(context.Business) : Describe(context, request.Member);
+
     public static IReadOnlyList<string> Describe(PartnerBusiness business)
     {
         var requests = new List<string>();
