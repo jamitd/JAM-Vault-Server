@@ -43,7 +43,10 @@ such as <https://localhost:8787/admin> and <https://localhost:8787/inbox>.
 
 1. Open the `/admin` address. Type `admin@example.com` and select **Continue**.
 2. Open the `/inbox` address in a new tab. Select the email called **[Admin] Continue Logging In**.
-3. Select **Log In Now** in the email. The Admin page opens in a new tab.
+3. Select **Log In Now** in the email. A new tab opens.
+4. The first time, it shows a QR code. Scan it with an authenticator app on your phone, such as Microsoft Authenticator,
+   and type the 6-digit code. Save the recovery code it shows, in case you lose the phone.
+5. After that, it asks for a code from the app each time.
 
 Emails about new devices and password hints also arrive in the test inbox. Nothing is sent to real addresses.
 
