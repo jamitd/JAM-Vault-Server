@@ -13,6 +13,9 @@ using Bit.Core.Auth.Models.Api.Request.Accounts;
 using Bit.Core.Auth.Models.Business.Tokenables;
 using Bit.Core.Auth.UserFeatures.Registration;
 using Bit.Core.Auth.UserFeatures.Registration.Implementations;
+using Bit.Core.Billing.AccountPlans.Commands;
+using Bit.Core.Billing.AccountPlans.Entities;
+using Bit.Core.Billing.AccountPlans.Repositories;
 using Bit.Core.Billing.Enums;
 using Bit.Core.Billing.Premium.Services;
 using Bit.Core.Entities;
@@ -33,6 +36,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 using OneOf.Types;
 using Xunit;
 using EmergencyAccessEntity = Bit.Core.Auth.Entities.EmergencyAccess;
@@ -770,6 +774,65 @@ public class RegisterUserCommandTests
         await sutProvider.GetDependency<ICreateUserCommand>()
             .Received(1)
             .CreateAsync(Arg.Is<User>(u => u.EmailVerified == expectedEmailVerified), registerFinishData);
+    }
+
+    [Theory]
+    [BitAutoData(false)]
+    [BitAutoData(true)]
+    public async Task RegisterUserViaEmailVerificationToken_AccountInvitation_WorksWhileRegistrationIsOff(
+        bool acceptFails, SutProvider<RegisterUserCommand> sutProvider, User user,
+        RegisterFinishData registerFinishData, string emailVerificationToken, AccountInvitation invitation)
+    {
+        SetUpAccountInvitation(sutProvider, user, registerFinishData, emailVerificationToken, invitation,
+            RegistrationSource.AccountInvitation);
+        if (acceptFails)
+        {
+            sutProvider.GetDependency<IAcceptAccountInvitationCommand>().AcceptAsync(user)
+                .ThrowsAsync(new InvalidOperationException());
+        }
+
+        var result = await sutProvider.Sut.RegisterUserViaEmailVerificationToken(
+            user, registerFinishData, emailVerificationToken);
+
+        Assert.True(result.Succeeded);
+        Assert.True(user.EmailVerified);
+        await sutProvider.GetDependency<IAcceptAccountInvitationCommand>().Received(1).AcceptAsync(user);
+    }
+
+    [Theory]
+    [BitAutoData(RegistrationSource.AccountInvitation, false)]
+    [BitAutoData(RegistrationSource.Standard, true)]
+    public async Task RegisterUserViaEmailVerificationToken_CancelledOrOrdinaryLink_IsRefusedWhileRegistrationIsOff(
+        RegistrationSource source, bool invitationExists, SutProvider<RegisterUserCommand> sutProvider, User user,
+        RegisterFinishData registerFinishData, string emailVerificationToken, AccountInvitation invitation)
+    {
+        SetUpAccountInvitation(sutProvider, user, registerFinishData, emailVerificationToken,
+            invitationExists ? invitation : null, source);
+
+        await Assert.ThrowsAsync<BadRequestException>(() => sutProvider.Sut.RegisterUserViaEmailVerificationToken(
+            user, registerFinishData, emailVerificationToken));
+
+        await sutProvider.GetDependency<ICreateUserCommand>().DidNotReceiveWithAnyArgs()
+            .CreateAsync(default!, default(RegisterFinishData)!);
+    }
+
+    private static void SetUpAccountInvitation(
+        SutProvider<RegisterUserCommand> sutProvider, User user, RegisterFinishData registerFinishData,
+        string token, AccountInvitation? invitation, RegistrationSource source)
+    {
+        user.Email = $"test+{Guid.NewGuid()}@example.com";
+        sutProvider.GetDependency<IGlobalSettings>().DisableUserRegistration.Returns(true);
+        sutProvider.GetDependency<IAccountInvitationRepository>().GetByEmailAsync(user.Email).Returns(invitation);
+        sutProvider.GetDependency<IDataProtectorTokenFactory<RegistrationEmailVerificationTokenable>>()
+            .TryUnprotect(token, out Arg.Any<RegistrationEmailVerificationTokenable>())
+            .Returns(callInfo =>
+            {
+                callInfo[1] = RegistrationEmailVerificationTokenTestHelper.Create(
+                    user.Email, emailSent: true, registrationSource: source);
+                return true;
+            });
+        sutProvider.GetDependency<ICreateUserCommand>().CreateAsync(user, registerFinishData)
+            .Returns(IdentityResult.Success);
     }
 
     [Theory]

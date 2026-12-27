@@ -1,6 +1,10 @@
 ﻿using System.Net;
 using Bit.Admin;
 using Bit.Admin.Controllers;
+using Bit.Admin.Customers;
+using Bit.Admin.Services;
+using Bit.Core.Billing.AccountPlans.Repositories;
+using Bit.Core.Partner.Queries;
 using Bit.Core.Settings;
 using Bit.Test.Common.MockedHttpClient;
 using Bitwarden.Server.Sdk.Environment;
@@ -47,5 +51,10 @@ public class HomeControllerTests
         Options.Create(new AdminSettings { LatestVersionUri = latestVersionUri }),
         _httpClientFactory,
         Substitute.For<ILogger<HomeController>>(),
-        Substitute.For<IBitwardenEnvironment>());
+        Substitute.For<IBitwardenEnvironment>(),
+        Substitute.For<ICustomerRepository>(),
+        Substitute.For<IActivityReader>(),
+        Substitute.For<IPartnerWaitingDomainsQuery>(),
+        Substitute.For<IAccessControlService>(),
+        TimeProvider.System);
 }

@@ -1,0 +1,13 @@
+@model ActivityLineModel
+@CustomerText.GetActivity(Model.Activity)@(string.IsNullOrEmpty(Model.Activity.Detail) ? "" : $": {Model.Activity.Detail}")
+@if (Model.Target is { Name: not null } target)
+{
+    <br />
+    <a asp-controller="Customers" asp-action="Details" asp-route-kind="@CustomerRoutes.GetKind(target.Type)"
+       asp-route-id="@target.Id">@target.Name</a>
+}
+else if (Model.Target is not null)
+{
+    <br />
+    <span class="text-body-secondary">No longer here (@Model.Target.Id)</span>
+}

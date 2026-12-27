@@ -1342,6 +1342,17 @@
           "Microsoft.IdentityModel.Logging": "8.23.0"
         }
       },
+      "Microsoft.IdentityModel.Validators": {
+        "type": "Transitive",
+        "resolved": "8.23.0",
+        "contentHash": "bjZw3bQaHTKVCZfl8tYqDLEFpHUIKKwJrcfqM6UXrK7hI1JCA+BXNk+TPE5njIQHNBmV6Ro8Q+hzihSoLIlzRQ==",
+        "dependencies": {
+          "Microsoft.IdentityModel.Protocols": "8.23.0",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.23.0",
+          "Microsoft.IdentityModel.Tokens": "8.23.0",
+          "System.IdentityModel.Tokens.Jwt": "8.23.0"
+        }
+      },
       "Microsoft.NET.StringTools": {
         "type": "Transitive",
         "resolved": "17.11.4",
@@ -2049,6 +2060,7 @@
           "Bitwarden.Server.Sdk.Features": "[1.5.0, )",
           "Bitwarden.Server.Sdk.WebEssentials": "[0.5.0, )",
           "Core": "[2026.12.0, )",
+          "Microsoft.IdentityModel.Validators": "[8.23.0, 8.23.0]",
           "OpenIddict.Server.AspNetCore": "[7.10.1, 7.10.1]",
           "OpenIddict.Server.DataProtection": "[7.10.1, 7.10.1]",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.19.1, )",

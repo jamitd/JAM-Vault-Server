@@ -1,7 +1,9 @@
 ﻿using System.Net;
 using System.Text.RegularExpressions;
 using Admin.Test.Integration.Factories;
+using Bit.Core.Platform.AdminActivity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Admin.Test.Integration.Partner;
 
@@ -25,6 +27,9 @@ public class PartnerRequestsTests(AdminApplicationFactory factory) : IClassFixtu
 
         var approved = await PostAsync(client, business.ExternalId, page, reason: "Phoned Sam on the office number.");
         Assert.Contains($"Approved by {AdminApplicationFactory.AdminEmail}", approved);
+        var activity = Assert.Single(await factory.Services.GetRequiredService<IAdminActivityRepository>()
+            .GetManyAsync(business.OrganizationId, 0, 10));
+        Assert.Equal(AdminActivityType.PortalRequestApproved, activity.Type);
         await PostAsync(client, business.ExternalId, page, reason: "Phoned Sam on the office number, again.");
 
         var approval = Assert.Single(await factory.GetManualApprovalsAsync(business));

@@ -1,8 +1,11 @@
 ﻿using Bit.Admin.Enums;
 using Bit.Admin.Models;
+using Bit.Admin.Services;
 using Bit.Admin.Utilities;
 using Bit.Core.Partner.Commands;
 using Bit.Core.Partner.Queries;
+using Bit.Core.Partner.Repositories;
+using Bit.Core.Platform.AdminActivity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,7 +18,9 @@ namespace Bit.Admin.Controllers;
 [Route("portal-requests")]
 public class PartnerRequestsController(
     IPartnerWaitingRequestsQuery waitingRequestsQuery,
-    IApprovePartnerRequestByHandCommand approveByHandCommand) : Controller
+    IApprovePartnerRequestByHandCommand approveByHandCommand,
+    IPartnerBusinessRepository partnerBusinessRepository,
+    IAdminActivityLogger activityLogger) : Controller
 {
     [HttpGet("")]
     [RequirePermission(Permission.Tools_ApprovePartnerRequests)]
@@ -35,6 +40,9 @@ public class PartnerRequestsController(
         }
         else
         {
+            var business = await partnerBusinessRepository.GetByExternalIdAsync(businessId);
+            await activityLogger.LogAsync(
+                AdminActivityType.PortalRequestApproved, AdminActivityTargetType.Organization, business?.OrganizationId);
             TempData["Success"] = "Approved. It will be done within a minute, and every owner will get an email about it.";
         }
 

@@ -17,6 +17,7 @@ using Bit.Core.Auth.UserFeatures.UserVerification;
 using Bit.Core.Auth.UserFeatures.WebAuthnLogin;
 using Bit.Core.Auth.UserFeatures.WebAuthnLogin.Implementations;
 using Bit.Core.Auth.UserFeatures.WorkAccountLock;
+using Bit.Core.Billing.AccountPlans.Commands;
 using Bit.Core.Billing.Premium.Services;
 using Bit.Core.KeyManagement.UserKey;
 using Bit.Core.KeyManagement.UserKey.Implementations;
@@ -111,6 +112,10 @@ public static class UserServiceCollectionExtensions
         // RegisterUserCommand depends on it, so it is registered wherever the command is.
         services.TryAddSingleton<ReversePremiumTrialEnrollmentMetrics>();
         services.TryAddScoped<IReversePremiumTrialEnrollment, ReversePremiumTrialEnrollment>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddScoped<ISaveAccountPlanCommand, SaveAccountPlanCommand>();
+        services.TryAddScoped<ISetAccountPlanDiscountCommand, SetAccountPlanDiscountCommand>();
+        services.TryAddScoped<IAcceptAccountInvitationCommand, AcceptAccountInvitationCommand>();
     }
 
     private static void AddWebAuthnLoginCommands(this IServiceCollection services)

@@ -23,4 +23,9 @@ public enum RegistrationSource : byte
     /// Signup that started from a paid-plan trial page (Families, Teams or Enterprise).
     /// </summary>
     PaidPlanTrial = 3,
+
+    /// <summary>
+    /// Invitation from JAM staff, sent from the admin site.
+    /// </summary>
+    AccountInvitation = 4,
 }

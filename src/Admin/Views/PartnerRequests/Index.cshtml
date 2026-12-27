@@ -4,12 +4,16 @@
     ViewData["Title"] = "Customer approvals";
 }
 
-<h1>Customer approvals</h1>
+<div class="page-head">
+    <div>
+        <h1>Customer approvals</h1>
+        <p>
+            The customer portal asked for these changes, and an owner of the business has to approve them in JAM Vault.
+            Approve one here only if no owner can be reached. A request that nobody answers is dropped after 7 days.
+        </p>
+    </div>
+</div>
 
-<p>
-    The customer portal asked for these changes, and an owner of the business has to approve them in JAM Vault. Approve one
-    here only if no owner can be reached. A request that nobody answers is dropped after 7 days.
-</p>
 <div class="alert alert-warning">
     <strong>Before you approve, check that:</strong>
     <ul class="mb-0">
@@ -21,7 +25,7 @@
 
 @if (Model.Businesses.Count == 0)
 {
-    <p>Nothing is waiting for approval.</p>
+    <section class="panel"><div class="panel-body"><p>Nothing is waiting for approval.</p></div></section>
 }
 
 @foreach (var business in Model.Businesses)
@@ -30,8 +34,8 @@
     <p>Owners: @(business.OwnerEmails.Count == 0 ? "none" : string.Join(", ", business.OwnerEmails))</p>
     @foreach (var item in business.Requests)
     {
-        <div class="card mb-3">
-            <div class="card-body">
+        <section class="panel">
+            <div class="panel-body">
                 <ul>
                     @foreach (var line in item.Description)
                     {
@@ -39,8 +43,8 @@
                     }
                 </ul>
                 <p class="text-muted">
-                    Asked for on @item.RequestedDate?.ToString("d MMM yyyy"). Dropped on
-                    @item.ExpirationDate?.ToString("d MMM yyyy") if nobody answers.
+                    Asked for on @CustomerDates.FormatDay(item.RequestedDate). Dropped on
+                    @CustomerDates.FormatDay(item.ExpirationDate) if nobody answers.
                 </p>
                 @if (item.Problem is not null)
                 {
@@ -66,6 +70,6 @@
                     </form>
                 }
             </div>
-        </div>
+        </section>
     }
 }

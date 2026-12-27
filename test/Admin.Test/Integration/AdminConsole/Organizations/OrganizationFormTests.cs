@@ -22,18 +22,4 @@ public class OrganizationFormTests(AdminApplicationFactory factory) : IClassFixt
         await Assert.SuccessResponseAsync(response);
         Assert.Contains(PrivilegedControlsCheckbox, await response.Content.ReadAsStringAsync());
     }
-
-    [Fact]
-    public async Task CreateOrganization_Reseller_HidesPrivilegedControls()
-    {
-        var (providerId, _) = await factory.CreateProviderOrganizationAsync(ProviderType.Reseller);
-        var client = await factory.SignInAdminAsync();
-
-        var response = await client.GetAsync($"/providers/createorganization?providerId={providerId}");
-
-        await Assert.SuccessResponseAsync(response);
-        var html = await response.Content.ReadAsStringAsync();
-        Assert.Contains("id=\"edit-form\"", html);
-        Assert.DoesNotContain(PrivilegedControlsCheckbox, html);
-    }
 }

@@ -5,6 +5,7 @@ using System.Security.Claims;
 using Bit.Admin.Auth.Filters;
 using Bit.Admin.Auth.IdentityServer;
 using Bit.Admin.Auth.Models;
+using Bit.Admin.Auth.TwoStep;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -74,8 +75,8 @@ public class LoginController : Controller
     [RequirePasswordlessLogin]
     public async Task<IActionResult> Confirm(string email, string token, string returnUrl)
     {
-        var result = await _signInManager.PasswordlessSignInAsync(email, token, true);
-        if (!result.Succeeded)
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user == null || !(await _signInManager.CheckPasswordlessSignInAsync(user, token)).Succeeded)
         {
             return RedirectToAction("Index", new
             {
@@ -83,12 +84,8 @@ public class LoginController : Controller
             });
         }
 
-        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
-        {
-            return Redirect(returnUrl);
-        }
-
-        return RedirectToAction("Index", "Home");
+        await new TwoStepSession(user.Email, returnUrl, IsPersistent: true, IdToken: null).SaveAsync(HttpContext);
+        return RedirectToAction("Index", "TwoStep");
     }
 
     [HttpGet("login/sso")]
@@ -155,32 +152,12 @@ public class LoginController : Controller
 
         // Set IsPersistent = false, so SSO sessions die when the browser closes.
         // The passwordless flow uses IsPersistent = true and survives a browser restart.
-        var props = new AuthenticationProperties { IsPersistent = false };
-
-        // Store id_token on the cookie. Two purposes:
-        //   1. It's the value we'll attach as id_token_hint on RP-initiated logout so the
-        //      upstream IdP can identify the client and honor the app-level Allowed Logout
-        //      URLs list.
-        //   2. Its presence at logout time is what tells Logout() this was an SSO session -
-        //      the passwordless flow never stores tokens, so no separate marker is needed.
-        // Only id_token is stored; access/refresh tokens are unused by the Admin app and
-        // would be unnecessary attack surface if the cookie were ever exfiltrated.
         var idToken = external.Properties?.GetTokenValue("id_token");
-        if (!string.IsNullOrEmpty(idToken))
-        {
-            props.StoreTokens([new AuthenticationToken { Name = "id_token", Value = idToken }]);
-        }
-
-        await _signInManager.SignInWithClaimsAsync(user, props, Array.Empty<Claim>());
+        await new TwoStepSession(user.Email, returnUrl, IsPersistent: false, idToken).SaveAsync(HttpContext);
         await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
-        _logger.LogInformation("SSO sign-in succeeded.");
+        _logger.LogInformation("SSO sign-in accepted. The second step is next.");
 
-        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
-        {
-            return Redirect(returnUrl);
-        }
-
-        return RedirectToAction("Index", "Home");
+        return RedirectToAction("Index", "TwoStep");
     }
 
     [HttpPost]
@@ -223,12 +200,13 @@ public class LoginController : Controller
     {
         return messageCode switch
         {
-            1 => "You have been logged out.",
+            1 => "You have been signed out.",
             2 => "This login confirmation link is invalid. Try logging in again.",
             3 => "If a valid admin user with this email address exists, " +
                 "we've sent you an email with a secure link to log in.",
             4 => "Access denied. Please log in.",
             5 => "SSO sign-in failed. Try again or use the email link.",
+            6 => "Your sign-in took too long or was not finished. Please start again.",
             _ => null,
         };
     }

@@ -3,6 +3,7 @@
 
 using System.Net;
 using Bit.Admin.AdminConsole.Models;
+using Bit.Admin.Customers;
 using Bit.Admin.Enums;
 using Bit.Admin.Services;
 using Bit.Admin.Utilities;
@@ -14,7 +15,6 @@ using Bit.Core.AdminConsole.OrganizationFeatures.Organizations.Interfaces;
 using Bit.Core.AdminConsole.OrganizationFeatures.OrganizationUsers.AutoConfirmUser;
 using Bit.Core.AdminConsole.OrganizationFeatures.OrganizationUsers.InviteUsers;
 using Bit.Core.AdminConsole.OrganizationFeatures.Policies.Enforcement.AutoConfirm;
-using Bit.Core.AdminConsole.Providers.Interfaces;
 using Bit.Core.AdminConsole.Repositories;
 using Bit.Core.AdminConsole.Utilities;
 using Bit.Core.AdminConsole.Utilities.v2;
@@ -36,6 +36,7 @@ using Bit.Core.Dirt.Enums;
 using Bit.Core.Enums;
 using Bit.Core.Models.OrganizationConnectionConfigs;
 using Bit.Core.OrganizationFeatures.OrganizationSponsorships.FamiliesForEnterprise.Interfaces;
+using Bit.Core.Platform.AdminActivity;
 using Bit.Core.Repositories;
 using Bit.Core.SecretsManager.Repositories;
 using Bit.Core.Services;
@@ -49,6 +50,7 @@ using Stripe;
 namespace Bit.Admin.AdminConsole.Controllers;
 
 [Authorize]
+[PortalManaged]
 public class OrganizationsController : Controller
 {
     private readonly IOrganizationRepository _organizationRepository;
@@ -68,8 +70,6 @@ public class OrganizationsController : Controller
     private readonly ISecretRepository _secretRepository;
     private readonly IProjectRepository _projectRepository;
     private readonly IServiceAccountRepository _serviceAccountRepository;
-    private readonly IProviderOrganizationRepository _providerOrganizationRepository;
-    private readonly IRemoveOrganizationFromProviderCommand _removeOrganizationFromProviderCommand;
     private readonly IProviderBillingService _providerBillingService;
     private readonly IOrganizationInitiateDeleteCommand _organizationInitiateDeleteCommand;
     private readonly IPricingClient _pricingClient;
@@ -84,6 +84,7 @@ public class OrganizationsController : Controller
     private readonly Bitwarden.Server.Sdk.Features.IFeatureService _featureService;
     private readonly IGetOrganizationTrialQuery _getOrganizationTrialQuery;
     private readonly IStripeAdapter _stripeAdapter;
+    private readonly IAdminActivityLogger _activityLogger;
 
     public OrganizationsController(
         IOrganizationRepository organizationRepository,
@@ -103,8 +104,6 @@ public class OrganizationsController : Controller
         ISecretRepository secretRepository,
         IProjectRepository projectRepository,
         IServiceAccountRepository serviceAccountRepository,
-        IProviderOrganizationRepository providerOrganizationRepository,
-        IRemoveOrganizationFromProviderCommand removeOrganizationFromProviderCommand,
         IProviderBillingService providerBillingService,
         IOrganizationInitiateDeleteCommand organizationInitiateDeleteCommand,
         IPricingClient pricingClient,
@@ -118,7 +117,8 @@ public class OrganizationsController : Controller
         IOrganizationPlanMigrationCohortAssignmentRepository organizationPlanMigrationCohortAssignmentRepository,
         Bitwarden.Server.Sdk.Features.IFeatureService featureService,
         IGetOrganizationTrialQuery getOrganizationTrialQuery,
-        IStripeAdapter stripeAdapter)
+        IStripeAdapter stripeAdapter,
+        IAdminActivityLogger activityLogger)
     {
         _organizationRepository = organizationRepository;
         _organizationUserRepository = organizationUserRepository;
@@ -137,8 +137,6 @@ public class OrganizationsController : Controller
         _secretRepository = secretRepository;
         _projectRepository = projectRepository;
         _serviceAccountRepository = serviceAccountRepository;
-        _providerOrganizationRepository = providerOrganizationRepository;
-        _removeOrganizationFromProviderCommand = removeOrganizationFromProviderCommand;
         _providerBillingService = providerBillingService;
         _organizationInitiateDeleteCommand = organizationInitiateDeleteCommand;
         _pricingClient = pricingClient;
@@ -153,6 +151,7 @@ public class OrganizationsController : Controller
         _featureService = featureService;
         _getOrganizationTrialQuery = getOrganizationTrialQuery;
         _stripeAdapter = stripeAdapter;
+        _activityLogger = activityLogger;
     }
 
     private bool CanManagePlanMigrationCohortAssignment() =>
@@ -520,6 +519,7 @@ public class OrganizationsController : Controller
             model);
 
         await _organizationRepository.ReplaceAsync(organization);
+        await _activityLogger.LogAsync(AdminActivityType.AccountChanged, AdminActivityTargetType.Organization, id);
 
         if (cohortResolution.ShouldWrite)
         {
@@ -679,8 +679,10 @@ public class OrganizationsController : Controller
         await _organizationRepository.DeleteAndCreateDeleteTasksAsync(
             organization, [OrganizationDeleteTaskType.EventsCleanup]);
         await _organizationAbilityCacheService.DeleteOrganizationAbilityAsync(organization.Id);
+        await _activityLogger.LogAsync(AdminActivityType.AccountDeleted, AdminActivityTargetType.Organization, id);
+        TempData["Success"] = "Account deleted.";
 
-        return RedirectToAction("Index");
+        return RedirectToAction("Index", "Customers");
     }
 
     [HttpPost]
@@ -763,36 +765,6 @@ public class OrganizationsController : Controller
             await _resendOrganizationInviteCommand.ResendInviteAsync(id, null, organizationUser.Id, true,
                 EventSystemUser.BitwardenPortal);
         }
-
-        return Json(null);
-    }
-
-    [HttpPost]
-    [RequirePermission(Permission.Provider_Edit)]
-    public async Task<IActionResult> UnlinkOrganizationFromProviderAsync(Guid id)
-    {
-        var organization = await _organizationRepository.GetByIdAsync(id);
-        if (organization is null)
-        {
-            return RedirectToAction("Index");
-        }
-
-        var provider = await _providerRepository.GetByOrganizationIdAsync(id);
-        if (provider is null)
-        {
-            return RedirectToAction("Edit", new { id });
-        }
-
-        var providerOrganization = await _providerOrganizationRepository.GetByOrganizationId(id);
-        if (providerOrganization is null)
-        {
-            return RedirectToAction("Edit", new { id });
-        }
-
-        await _removeOrganizationFromProviderCommand.RemoveOrganizationFromProvider(
-            provider,
-            providerOrganization,
-            organization);
 
         return Json(null);
     }

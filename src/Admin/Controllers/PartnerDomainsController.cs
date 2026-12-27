@@ -1,8 +1,11 @@
 ﻿using Bit.Admin.Enums;
 using Bit.Admin.Models;
+using Bit.Admin.Services;
 using Bit.Admin.Utilities;
 using Bit.Core.Partner.Commands;
 using Bit.Core.Partner.Queries;
+using Bit.Core.Partner.Repositories;
+using Bit.Core.Platform.AdminActivity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,7 +18,9 @@ namespace Bit.Admin.Controllers;
 [Route("portal-domains")]
 public class PartnerDomainsController(
     IPartnerWaitingDomainsQuery waitingDomainsQuery,
-    IConfirmPartnerDomainCommand confirmDomainCommand) : Controller
+    IConfirmPartnerDomainCommand confirmDomainCommand,
+    IPartnerBusinessRepository partnerBusinessRepository,
+    IAdminActivityLogger activityLogger) : Controller
 {
     [HttpGet("{businessId?}")]
     [RequirePermission(Permission.Tools_ConfirmPartnerDomains)]
@@ -34,6 +39,9 @@ public class PartnerDomainsController(
         }
         else
         {
+            var business = await partnerBusinessRepository.GetByExternalIdAsync(businessId);
+            await activityLogger.LogAsync(
+                AdminActivityType.DomainConfirmed, AdminActivityTargetType.Organization, business?.OrganizationId);
             TempData["Success"] = "Domain confirmed. Any waiting invitations will be sent automatically.";
         }
 

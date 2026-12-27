@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using System.Linq.Expressions;
+using System.Security.Claims;
 using Bit.Admin;
 using Bit.Admin.Auth.Controllers;
 using Bit.Admin.Auth.IdentityServer;
@@ -210,7 +211,7 @@ public class LoginControllerTests
         // Verifies the security-weakening branch of IsEmailVerified: with
         // RequireEmailVerifiedClaim=false, an absent email_verified claim is allowed.
         // This is the only path where an operator flag reduces posture; pin the contract.
-        var controller = BuildController(oidcEnabled: true, out var signInManager, out var userManager,
+        var controller = BuildController(oidcEnabled: true, out _, out var userManager,
             requireEmailVerified: false);
         var authService = AttachAuthenticationServices(controller);
         var user = new IdentityUser { Email = "you@example.com" };
@@ -219,9 +220,8 @@ public class LoginControllerTests
 
         var result = await controller.SsoSignIn();
 
-        Assert.IsType<RedirectToActionResult>(result);
-        await signInManager.Received(1).SignInWithClaimsAsync(
-            user, Arg.Any<AuthenticationProperties>(), Arg.Any<IEnumerable<Claim>>());
+        AssertSecondStep(result);
+        await AssertFirstStepSavedAsync(authService, _ => true);
     }
 
     [Fact]
@@ -282,11 +282,11 @@ public class LoginControllerTests
     }
 
     [Fact]
-    public async Task SsoSignIn_StoresIdTokenOnAppCookie_OnSuccess()
+    public async Task SsoSignIn_KeepsIdTokenForTheSecondStep_OnSuccess()
     {
         // Presence of id_token on the app cookie is both (a) the marker that this is an SSO
         // session, so Logout will trigger RP-initiated logout, and (b) the value used as
-        // id_token_hint on the end-session request. Assert it lands on the sign-in props.
+        // id_token_hint on the end-session request. Assert that the second step can pass it on.
         var controller = BuildController(oidcEnabled: true, out var signInManager, out var userManager);
         var authService = AttachAuthenticationServices(controller);
         var user = new IdentityUser { Email = "you@example.com" };
@@ -300,29 +300,10 @@ public class LoginControllerTests
 
         var result = await controller.SsoSignIn();
 
-        Assert.IsType<RedirectToActionResult>(result);
-        await signInManager.Received(1).SignInWithClaimsAsync(
-            user,
-            Arg.Is<AuthenticationProperties>(p => p.GetTokenValue("id_token") == "the-id-token"),
-            Arg.Any<IEnumerable<Claim>>());
-    }
-
-    [Fact]
-    public async Task SsoSignIn_RedirectsToLocalReturnUrl_WhenLocal()
-    {
-        var controller = BuildController(oidcEnabled: true, out _, out var userManager);
-        var authService = AttachAuthenticationServices(controller);
-        controller.Url.IsLocalUrl("/dashboard").Returns(true);
-        var user = new IdentityUser { Email = "you@example.com" };
-        StubExternalPrincipal(authService,
-            new Claim("email", "you@example.com"),
-            new Claim("email_verified", "true"));
-        userManager.FindByEmailAsync("you@example.com").Returns(user);
-
-        var result = await controller.SsoSignIn(returnUrl: "/dashboard");
-
-        var redirect = Assert.IsType<RedirectResult>(result);
-        Assert.Equal("/dashboard", redirect.Url);
+        AssertSecondStep(result);
+        await AssertFirstStepSavedAsync(authService, p => p.GetTokenValue("id_token") == "the-id-token");
+        await signInManager.DidNotReceive().SignInWithClaimsAsync(
+            Arg.Any<IdentityUser>(), Arg.Any<AuthenticationProperties>(), Arg.Any<IEnumerable<Claim>>());
     }
 
     [Fact]
@@ -338,24 +319,19 @@ public class LoginControllerTests
         Assert.Contains(AdminAuthenticationSchemes.UpstreamOidc, challenge.AuthenticationSchemes);
     }
 
-    [Fact]
-    public async Task SsoSignIn_RedirectsToHome_WhenReturnUrlNotLocal()
+    private static void AssertSecondStep(IActionResult result)
     {
-        var controller = BuildController(oidcEnabled: true, out _, out var userManager);
-        var authService = AttachAuthenticationServices(controller);
-        controller.Url.IsLocalUrl("https://evil.example.com").Returns(false);
-        var user = new IdentityUser { Email = "you@example.com" };
-        StubExternalPrincipal(authService,
-            new Claim("email", "you@example.com"),
-            new Claim("email_verified", "true"));
-        userManager.FindByEmailAsync("you@example.com").Returns(user);
-
-        var result = await controller.SsoSignIn(returnUrl: "https://evil.example.com");
-
         var redirect = Assert.IsType<RedirectToActionResult>(result);
-        Assert.Equal("Index", redirect.ActionName);
-        Assert.Equal("Home", redirect.ControllerName);
+        Assert.Equal("TwoStep", redirect.ControllerName);
     }
+
+    private static Task AssertFirstStepSavedAsync(
+        IAuthenticationService authService, Expression<Predicate<AuthenticationProperties>> properties) =>
+        authService.Received(1).SignInAsync(
+            Arg.Any<HttpContext>(),
+            IdentityConstants.TwoFactorUserIdScheme,
+            Arg.Is<ClaimsPrincipal>(p => p.FindFirstValue(ClaimTypes.Email) == "you@example.com"),
+            Arg.Is(properties));
 
     private static LoginController BuildController(bool oidcEnabled) =>
         BuildController(oidcEnabled, out _, out _);

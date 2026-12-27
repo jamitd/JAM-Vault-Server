@@ -1,0 +1,16 @@
+@model RecoveryCodeModel
+@{
+    ViewData["Title"] = "Save your recovery code";
+}
+
+<section class="panel">
+    <div class="panel-body">
+        <h1>Save your recovery code</h1>
+        <p>
+            You are signed in. If you ever lose your phone, this code is the only way back in. It is shown once, so save
+            it somewhere safe that is not your phone.
+        </p>
+        <p class="recovery-code">@Model.RecoveryCode</p>
+        <a class="btn btn-primary" href="@Model.ContinueUrl">I have saved it</a>
+    </div>
+</section>
