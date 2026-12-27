@@ -1,0 +1,90 @@
+@model AddCustomerModel
+@{
+    ViewData["Title"] = "Add customer";
+    var extraMembers = AccountPlanPrices.FamilyMembersMaximum - AccountPlanPrices.FamilyMembersIncluded;
+}
+
+<a class="back-link" asp-action="Index">Back to customers</a>
+<div class="page-head">
+    <div>
+        <h1>Add customer</h1>
+        <p>They get an email and choose their own master password. JAM never sees it.</p>
+    </div>
+</div>
+
+<div class="notice">Businesses are added in the customer portal, which also bills them.</div>
+
+<form method="post" asp-action="Add" class="panel">
+    <div class="panel-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <h2 class="mb-3">Plan</h2>
+        <div class="choices mb-2">
+            <label>
+                <input type="radio" name="Plan" value="@AccountPlanType.Individual" required
+                       checked="@(Model.Plan == AccountPlanType.Individual)" />
+                Individual
+                <small>1 person, @CustomerText.GetPrice(AccountPlanPrices.Individual) a year</small>
+            </label>
+            <label>
+                <input type="radio" name="Plan" value="@AccountPlanType.Family" required
+                       checked="@(Model.Plan == AccountPlanType.Family)" />
+                Family
+                <small>
+                    @AccountPlanPrices.FamilyMembersIncluded people, @CustomerText.GetPrice(AccountPlanPrices.Family) a year.
+                    Up to @extraMembers more at @CustomerText.GetPrice(AccountPlanPrices.ExtraFamilyMember) each
+                </small>
+            </label>
+        </div>
+        <span class="text-danger" asp-validation-for="Plan"></span>
+
+        <div class="row g-3 mt-1 mb-4">
+            <div class="col-md-6">
+                <label class="form-label" asp-for="Email">Their email</label>
+                <input class="form-control" type="email" asp-for="Email" required autocomplete="off" />
+                <span class="text-danger" asp-validation-for="Email"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" asp-for="LastDay">Last day of the plan</label>
+                <input class="form-control" type="date" asp-for="LastDay" />
+                <div class="form-text">Leave empty for no end date.</div>
+                <span class="text-danger" asp-validation-for="LastDay"></span>
+            </div>
+            <div class="col-md-6" data-family>
+                <label class="form-label" asp-for="FamilyName">Family name</label>
+                <input class="form-control" asp-for="FamilyName" />
+                <span class="text-danger" asp-validation-for="FamilyName"></span>
+            </div>
+            <div class="col-md-6" data-family>
+                <label class="form-label" asp-for="Members">People</label>
+                <select class="form-select" asp-for="Members">
+                    @for (var members = AccountPlanPrices.FamilyMembersIncluded; members <= AccountPlanPrices.FamilyMembersMaximum; members++)
+                    {
+                        <option value="@members">@members</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <h2 class="mb-3">Discount</h2>
+        <p>Leave this empty for full price.</p>
+        <partial name="_DiscountFields" model="Model" />
+
+        <button type="submit" class="btn btn-primary">Send invitation</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (() => {
+            const plans = document.querySelectorAll('input[name="Plan"]');
+            const update = () => {
+                const family = document.querySelector('input[name="Plan"]:checked')?.value === '@AccountPlanType.Family';
+                document.querySelectorAll('[data-family]').forEach((field) => field.classList.toggle('d-none', !family));
+                document.getElementById('FamilyName').required = family;
+            };
+            plans.forEach((plan) => plan.addEventListener('change', update));
+            update();
+        })();
+    </script>
+}

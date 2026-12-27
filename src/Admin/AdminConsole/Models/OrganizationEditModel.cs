@@ -27,16 +27,6 @@ public class OrganizationEditModel : OrganizationViewModel, IValidatableObject
 
     public OrganizationEditModel() { }
 
-    public OrganizationEditModel(Provider provider, List<Plan> plans)
-    {
-        Provider = provider;
-        BillingEmail = provider.Type == ProviderType.Reseller ? provider.BillingEmail : string.Empty;
-        PlanType = Core.Billing.Enums.PlanType.TeamsMonthly;
-        Plan = Core.Billing.Enums.PlanType.TeamsMonthly.GetDisplayAttribute()?.GetName();
-        LicenseKey = RandomLicenseKey;
-        _plans = plans;
-    }
-
     public OrganizationEditModel(
         Organization org,
         Provider provider,
@@ -344,12 +334,6 @@ public class OrganizationEditModel : OrganizationViewModel, IValidatableObject
                 };
                 return plan;
             });
-
-    public Organization CreateOrganization(Provider provider)
-    {
-        BillingEmail = provider.BillingEmail;
-        return ToOrganization(new Organization());
-    }
 
     public Organization ToOrganization(Organization existingOrganization)
     {

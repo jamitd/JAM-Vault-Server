@@ -1,7 +1,9 @@
 ﻿using System.Net;
 using System.Text.RegularExpressions;
 using Admin.Test.Integration.Factories;
+using Bit.Core.Platform.AdminActivity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Admin.Test.Integration.Partner;
 
@@ -29,6 +31,9 @@ public class PartnerDomainsTests(AdminApplicationFactory factory) : IClassFixtur
         Assert.True(trusted);
         Assert.True(singleOrganization);
         Assert.Equal([AdminApplicationFactory.AdminEmail], confirmedBy);
+        var activity = Assert.Single(await factory.Services.GetRequiredService<IAdminActivityRepository>()
+            .GetManyAsync(business.OrganizationId, 0, 10));
+        Assert.Equal(AdminActivityType.DomainConfirmed, activity.Type);
     }
 
     [Fact]

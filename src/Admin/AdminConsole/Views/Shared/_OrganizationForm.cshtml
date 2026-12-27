@@ -26,7 +26,7 @@
     var showPam = Model.Organization != null;
 }
 
-<form method="post" id="edit-form" asp-route-providerId="@Model.Provider?.Id">
+<form method="post" id="edit-form">
     <input asp-for="SalesAssistedTrialStarted" type="hidden">
     @if (canViewGeneralDetails)
     {
@@ -55,7 +55,7 @@
                             <input type="email" class="form-control" asp-for="Owners" required>
                             <span asp-validation-for="Owners" class="invalid-feedback"></span>
                         }
-                        <div class="form-text mt-0">This user should be independent of the Provider. If the Provider is disassociated with the organization, this user will maintain ownership of the organization.</div>
+                        <div class="form-text mt-0">This user keeps ownership of the organization if its provider is removed.</div>
                     </div>
                 </div>
             </div>

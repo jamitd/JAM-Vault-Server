@@ -2,15 +2,18 @@
 using System.Web;
 using Bit.Admin.Jobs;
 using Bit.Core.Services;
+using Bit.Infrastructure.EntityFramework.Repositories;
 using Bit.IntegrationTestCommon;
 using Bit.Test.Common.Helpers;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NSubstitute;
+using OtpNet;
 
 namespace Bit.Billing.IntegrationTest;
 
@@ -94,12 +97,13 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
     public IServiceProvider Services => _factory.Services;
 
     /// <summary>
-    /// Signs into the Admin Portal using the passwordless flow and returns a
-    /// client whose cookies carry an authenticated admin session.
+    /// Signs into the Admin Portal with the emailed link and an authenticator app code, and
+    /// returns a client whose cookies carry an authenticated admin session.
     /// </summary>
     public async Task<HttpClient> SignInAdminAsync()
     {
         const string Email = "admin@localhost";
+        await ResetTwoStepAsync();
         var client = _factory.CreateClient();
         var mailService = _factory.Services.GetRequiredService<IMailService>();
 
@@ -131,8 +135,44 @@ public sealed class AdminApplicationFactory : IAsyncDisposable
         var confirmResponse = await client.GetAsync(
             $"/login/confirm?email={HttpUtility.UrlEncode(Email)}&token={HttpUtility.UrlEncode(token)}&returnUrl=%2F");
         await Assert.SuccessResponseAsync(confirmResponse);
+        await SetUpTwoStepAsync(client, confirmResponse);
 
         return client;
+    }
+
+    /// <summary>
+    /// Removes earlier authenticator apps, because a code works only once. Tests that run the Admin
+    /// host on its own have no other host to create the tables, so this creates them when missing.
+    /// </summary>
+    private async Task ResetTwoStepAsync()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        await context.Database.EnsureCreatedAsync();
+        await context.AdminTwoSteps.ExecuteDeleteAsync();
+    }
+
+    private static async Task SetUpTwoStepAsync(HttpClient client, HttpResponseMessage setUpPage)
+    {
+        Assert.Equal("/login/two-step/set-up", setUpPage.RequestMessage?.RequestUri?.AbsolutePath);
+        var html = await setUpPage.Content.ReadAsStringAsync();
+        var secret = Regex.Match(html, "<code>(?<secret>[A-Z2-7 ]+)</code>").Groups["secret"].Value;
+        var ticket = Regex.Match(html, "name=\"Ticket\" value=\"(?<ticket>[^\"]+)\"").Groups["ticket"].Value;
+
+        var form = new Dictionary<string, string>
+        {
+            { "Ticket", HttpUtility.HtmlDecode(ticket) },
+            { "Code", new Totp(Base32Encoding.ToBytes(secret.Replace(" ", ""))).ComputeTotp() },
+        };
+        var antiforgeryToken = ExtractAntiforgeryToken(html);
+        if (!string.IsNullOrEmpty(antiforgeryToken))
+        {
+            form.Add("__RequestVerificationToken", antiforgeryToken);
+        }
+
+        var response = await client.PostAsync("/login/two-step/set-up", new FormUrlEncodedContent(form));
+        await Assert.SuccessResponseAsync(response);
+        Assert.Contains("recovery-code", await response.Content.ReadAsStringAsync());
     }
 
     /// <summary>

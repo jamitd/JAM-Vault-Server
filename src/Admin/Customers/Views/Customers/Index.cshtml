@@ -1,0 +1,92 @@
+@model CustomerListModel
+@{
+    ViewData["Title"] = "Customers";
+    var filters = new Dictionary<CustomerFilter, string>
+    {
+        [CustomerFilter.All] = "Everyone",
+        [CustomerFilter.Invited] = "Invited, not joined",
+        [CustomerFilter.EndingSoon] = "Ending soon",
+        [CustomerFilter.ViewOnly] = "View only",
+        [CustomerFilter.NoPlan] = "No plan",
+    };
+}
+
+<div class="page-head">
+    <div>
+        <h1>Customers</h1>
+        <p>Businesses, families and individuals.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Add">Add customer</a>
+</div>
+
+<section class="panel">
+    <form class="filters" method="get" asp-action="Index">
+        <input type="search" class="form-control" name="search" value="@Model.Search" aria-label="Name or email"
+               placeholder="Name or email" />
+        <select class="form-select" name="plan" aria-label="Plan">
+            <option value="">Every plan</option>
+            @foreach (var plan in Enum.GetValues<AccountPlanType>())
+            {
+                <option value="@plan" selected="@(Model.Plan == plan)">@plan</option>
+            }
+        </select>
+        <select class="form-select" name="show" aria-label="Status">
+            @foreach (var (filter, label) in filters)
+            {
+                <option value="@filter" selected="@(Model.Show == filter)">@label</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Plan</th>
+                    <th>Last day</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var customer in Model.Customers)
+                {
+                    var status = CustomerText.GetStatus(
+                        customer.Type, customer.ValidUntil, customer.SuspendedDate, customer.Invited, Model.Now);
+                    var name = CustomerText.GetName(customer);
+                    <tr>
+                        <td>
+                            <a asp-action="Details" asp-route-kind="@CustomerRoutes.GetKind(customer.Kind)"
+                               asp-route-id="@customer.Id">@name</a>
+                            @if (name != customer.Email)
+                            {
+                                <br />
+                                <span class="text-body-secondary">@customer.Email</span>
+                            }
+                        </td>
+                        <td>@CustomerText.GetPlan(customer.Type)@(customer.Seats is null ? "" : $", {customer.Seats} people")</td>
+                        <td>@(customer.Type is null ? "" : CustomerDates.FormatLastDay(customer.ValidUntil))</td>
+                        <td><span class="status status-@status.Style">@status.Label</span></td>
+                    </tr>
+                }
+                @if (Model.Customers.Count == 0)
+                {
+                    <tr><td colspan="4">No customers match.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<nav class="pages" aria-label="Pages">
+    @if (Model.Page > 1)
+    {
+        <a class="btn btn-outline-primary" asp-action="Index" asp-route-search="@Model.Search"
+           asp-route-plan="@Model.Plan" asp-route-show="@Model.Show" asp-route-page="@(Model.Page - 1)">Previous</a>
+    }
+    @if (Model.HasMore)
+    {
+        <a class="btn btn-outline-primary" asp-action="Index" asp-route-search="@Model.Search"
+           asp-route-plan="@Model.Plan" asp-route-show="@Model.Show" asp-route-page="@(Model.Page + 1)">Next</a>
+    }
+</nav>

@@ -7,7 +7,6 @@ using Bit.Admin.Enums;
 using Bit.Admin.Models;
 using Bit.Admin.Utilities;
 using Bit.Core.AdminConsole.Entities;
-using Bit.Core.AdminConsole.Repositories;
 using Bit.Core.Billing.Organizations.Queries;
 using Bit.Core.Billing.Services;
 using Bit.Core.Entities;
@@ -32,7 +31,6 @@ public class ToolsController : Controller
     private readonly ITransactionRepository _transactionRepository;
     private readonly IInstallationRepository _installationRepository;
     private readonly IOrganizationUserRepository _organizationUserRepository;
-    private readonly IProviderUserRepository _providerUserRepository;
     private readonly IStripeAdapter _stripeAdapter;
     private readonly IWebHostEnvironment _environment;
 
@@ -44,7 +42,6 @@ public class ToolsController : Controller
         ITransactionRepository transactionRepository,
         IInstallationRepository installationRepository,
         IOrganizationUserRepository organizationUserRepository,
-        IProviderUserRepository providerUserRepository,
         IStripeAdapter stripeAdapter,
         IWebHostEnvironment environment)
     {
@@ -55,7 +52,6 @@ public class ToolsController : Controller
         _transactionRepository = transactionRepository;
         _installationRepository = installationRepository;
         _organizationUserRepository = organizationUserRepository;
-        _providerUserRepository = providerUserRepository;
         _stripeAdapter = stripeAdapter;
         _environment = environment;
     }
@@ -219,44 +215,6 @@ public class ToolsController : Controller
         user.Type = Core.Enums.OrganizationUserType.Owner;
         await _organizationUserRepository.ReplaceAsync(user);
         return RedirectToAction("Edit", "Organizations", new { id = model.OrganizationId.Value });
-    }
-
-    [RequirePermission(Permission.Tools_PromoteProviderServiceUser)]
-    public IActionResult PromoteProviderServiceUser()
-    {
-        return View();
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [RequirePermission(Permission.Tools_PromoteProviderServiceUser)]
-    public async Task<IActionResult> PromoteProviderServiceUser(PromoteProviderServiceUserModel model)
-    {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var providerUsers = await _providerUserRepository.GetManyByProviderAsync(
-            model.ProviderId.Value, null);
-        var serviceUser = providerUsers.FirstOrDefault(u => u.UserId == model.UserId.Value);
-        if (serviceUser == null)
-        {
-            ModelState.AddModelError(nameof(model.UserId), "Service User Id not found in this provider.");
-        }
-        else if (serviceUser.Type != Core.AdminConsole.Enums.Provider.ProviderUserType.ServiceUser)
-        {
-            ModelState.AddModelError(nameof(model.UserId), "User is not a service user of this provider.");
-        }
-
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        serviceUser.Type = Core.AdminConsole.Enums.Provider.ProviderUserType.ProviderAdmin;
-        await _providerUserRepository.ReplaceAsync(serviceUser);
-        return RedirectToAction("Edit", "Providers", new { id = model.ProviderId.Value });
     }
 
     [RequirePermission(Permission.Tools_GenerateLicenseFile)]
