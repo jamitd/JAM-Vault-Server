@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
-# Builds the laptop test download: one zip that holds the image and the Windows start and stop files.
-# Needs Docker, the .NET SDK, Node.js, zip, and a web vault already built with "npm run build:oss:selfhost:prod".
+# Builds the image of the laptop test, which holds every service. GitHub Actions runs this for each version.
+# Needs Docker, the .NET SDK, Node.js, and a web vault already built with "npm run build:oss:selfhost:prod".
 
 set -euo pipefail
 
-[ $# -eq 2 ] || { echo "Usage: build.sh <clients folder>/apps/web/build <output folder>" >&2; exit 1; }
+[ $# -eq 2 ] || { echo "Usage: build.sh <clients folder>/apps/web/build <image name>" >&2; exit 1; }
 WEB=$(realpath "$1")
-OUTPUT=$(realpath "$2")
+IMAGE=$2
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 [ -f "$WEB/index.html" ] || { echo "$WEB is not a built web vault." >&2; exit 1; }
@@ -31,15 +31,6 @@ mkdir "$work/context/nginx"
 cp "$ROOT"/util/Nginx/{mime.types,proxy.conf,security-headers.conf} "$HERE/nginx.conf" "$work/context/nginx/"
 cp "$HERE"/{Dockerfile,entrypoint.sh} "$work/context/"
 
-# Each download has its own image name, so that 1-Start loads the new image when an older one is already there
-IMAGE="jam-vault-local-test:$(git -C "$ROOT" rev-parse --short=10 HEAD)"
 docker build --platform linux/amd64 ${DOCKER_BUILD_OPTIONS:-} -t "$IMAGE" \
     --label "org.opencontainers.image.revision=$(git -C "$ROOT" rev-parse HEAD)" "$work/context"
-
-mkdir "$work/JAM-Vault-Test"
-docker save "$IMAGE" | gzip > "$work/JAM-Vault-Test/jam-vault-image.tar.gz"
-cp "$HERE/compose.yml" "$HERE"/windows/*.cmd "$work/JAM-Vault-Test/"
-sed -i "s/jam-vault-local-test:latest/$IMAGE/" "$work"/JAM-Vault-Test/{compose.yml,1-Start.cmd}
-rm -f "$OUTPUT/JAM-Vault-Test.zip"
-(cd "$work" && zip -q -r "$OUTPUT/JAM-Vault-Test.zip" JAM-Vault-Test)
-echo "Created $OUTPUT/JAM-Vault-Test.zip"
+echo "Built $IMAGE"

@@ -53,4 +53,7 @@ public enum AdminActivityType : byte
 
     AccountChanged = 30,
     AccountDeleted = 31,
+
+    ServerUpdateCheckRequested = 40,
+    ServerUpdateRequested = 41,
 }

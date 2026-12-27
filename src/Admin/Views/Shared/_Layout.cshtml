@@ -12,6 +12,7 @@
 @{
     var isSignedIn = TwoStepPolicy.IsSatisfiedBy(User);
     var canViewCustomers = AccessControlService.UserHasPermission(Permission.Customer_View);
+    var canManageUpdates = AccessControlService.UserHasPermission(Permission.Tools_ManageServerUpdates);
     var canConfirmPartnerDomains = AccessControlService.UserHasPermission(Permission.Tools_ConfirmPartnerDomains);
     var canViewActivity = AccessControlService.UserHasPermission(Permission.AdminActivity_View);
     var canChargeBraintree = AccessControlService.UserHasPermission(Permission.Tools_ChargeBrainTreeCustomer);
@@ -75,6 +76,12 @@
                     <li active-controller="Home" active-action="System">
                         <a asp-controller="Home" asp-action="System"><i class="fa fa-cog"></i>System</a>
                     </li>
+                    @if (canManageUpdates)
+                    {
+                        <li active-controller="Updates">
+                            <a asp-controller="Updates" asp-action="Index"><i class="fa fa-refresh"></i>Server updates</a>
+                        </li>
+                    }
                     @if (!GlobalSettings.SelfHosted)
                     {
                         @if (canCreateTransaction && enablePersonalDiscounts)

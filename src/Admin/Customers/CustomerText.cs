@@ -69,6 +69,8 @@ public static class CustomerText
         AdminActivityType.MovedToIndividual => "Moved to an individual plan",
         AdminActivityType.AccountChanged => "Changed the account",
         AdminActivityType.AccountDeleted => "Deleted the account",
+        AdminActivityType.ServerUpdateCheckRequested => "Checked for server updates",
+        AdminActivityType.ServerUpdateRequested => "Started a server update",
         _ => activity.Type.ToString(),
     };
 }

@@ -7,6 +7,7 @@ using Bit.Admin.Customers;
 using Bit.Admin.Enums;
 using Bit.Admin.Models;
 using Bit.Admin.Services;
+using Bit.Admin.Updates;
 using Bit.Core.Billing.AccountPlans.Models;
 using Bit.Core.Billing.AccountPlans.Repositories;
 using Bit.Core.Partner.Queries;
@@ -34,6 +35,7 @@ public class HomeController : Controller
     private readonly IActivityReader _activityReader;
     private readonly IPartnerWaitingDomainsQuery _waitingDomainsQuery;
     private readonly IAccessControlService _accessControlService;
+    private readonly IServerUpdates _serverUpdates;
     private readonly TimeProvider _timeProvider;
 
     public HomeController(
@@ -46,6 +48,7 @@ public class HomeController : Controller
         IActivityReader activityReader,
         IPartnerWaitingDomainsQuery waitingDomainsQuery,
         IAccessControlService accessControlService,
+        IServerUpdates serverUpdates,
         TimeProvider timeProvider)
     {
         _globalSettings = globalSettings;
@@ -57,6 +60,7 @@ public class HomeController : Controller
         _activityReader = activityReader;
         _waitingDomainsQuery = waitingDomainsQuery;
         _accessControlService = accessControlService;
+        _serverUpdates = serverUpdates;
         _timeProvider = timeProvider;
     }
 
@@ -74,6 +78,8 @@ public class HomeController : Controller
                 : [],
             canSeeActivity ? await _activityReader.ReadAsync(0, OverviewListLength) : [],
             canSeeActivity,
+            _accessControlService.UserHasPermission(Permission.Tools_ManageServerUpdates)
+                && (await _serverUpdates.GetStatusAsync())?.Available is not null,
             now));
     }
 

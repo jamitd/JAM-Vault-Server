@@ -1,0 +1,162 @@
+@model ServerUpdatesModel
+@{
+    ViewData["Title"] = "Server updates";
+    var status = Model.Status;
+    var isLive = status?.Mode == "live";
+    var waitingFrom = TempData["WaitingFrom"] as string;
+    var waiting = waitingFrom is not null || status?.IsBusy == true;
+    string FormatTime(DateTime at) => CustomerDates.FormatTime(at.ToUniversalTime(), Model.Now);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Server updates</h1>
+        <p>
+            @(isLive
+                ? "Checked every night. Only versions approved on GitHub are installed."
+                : "The newest version is installed every night.")
+        </p>
+    </div>
+    @if (status is not null)
+    {
+        var (style, label) = ServerUpdateText.GetState(status);
+        <span class="status status-@style">@label</span>
+    }
+</div>
+
+@if (status is null)
+{
+    <section class="panel">
+        <div class="panel-head"><h2>Automatic updates are not set up</h2></div>
+        <div class="panel-body">
+            <p class="mb-0">This server has no updater, or it has not started yet. The setup guide explains how to add it.</p>
+        </div>
+    </section>
+}
+else
+{
+    <div class="notice" id="update-wait" role="status" @(waiting ? "" : "hidden")>
+        <strong id="update-wait-text">Working on it.</strong>
+        This page shows the result by itself. During an update JAM Vault is away for a few minutes.
+    </div>
+
+    <section class="panel">
+        <div class="panel-head"><h2>@(status.Available is null ? "Installed version" : "An update is ready")</h2></div>
+        <div class="panel-body">
+            <dl class="facts mb-3">
+                @if (status.Available is { } available)
+                {
+                    <dt>New version</dt>
+                    <dd>@available.Version, made @FormatTime(available.Built)</dd>
+                    @if (status.Installed is { } current)
+                    {
+                        <dt>What changed</dt>
+                        <dd>
+                            <a href="https://github.com/jamitd/JAM-Vault-Server/compare/@current.ServerCommit...@available.ServerCommit"
+                               target="_blank" rel="noreferrer">Server</a>,
+                            <a href="https://github.com/jamitd/JAM-Vault-Clients/compare/@current.ClientsCommit...@available.ClientsCommit"
+                               target="_blank" rel="noreferrer">web vault</a>
+                        </dd>
+                    }
+                }
+                @if (status.Installed is { } installed)
+                {
+                    <dt>Installed</dt>
+                    <dd>@installed.Version, made @FormatTime(installed.Built)</dd>
+                }
+                <dt>Last check</dt>
+                <dd>
+                    @(status.LastCheck is { } check
+                        ? $"{ServerUpdateText.GetCheck(check.Result)}, {FormatTime(check.At)}"
+                        : "Not yet")
+                </dd>
+                @if (status.LastUpdate is { } update)
+                {
+                    <dt>Last update</dt>
+                    <dd>@ServerUpdateText.GetUpdate(update), @FormatTime(update.At)</dd>
+                }
+            </dl>
+            <div class="actions">
+                @if (status.Available is not null)
+                {
+                    <form method="post" asp-action="Install"
+                          data-confirm="Install version @status.Available.Version now? JAM Vault is away for a few minutes. A backup is made first.">
+                        <button type="submit" class="btn btn-primary" disabled="@(waiting || !status.IsRunning)">
+                            Install version @status.Available.Version
+                        </button>
+                    </form>
+                }
+                <form method="post" asp-action="Check">
+                    <button type="submit" class="btn @(status.Available is null ? "btn-primary" : "btn-outline-primary")"
+                            disabled="@(waiting || !status.IsRunning)">
+                        Check for updates
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head"><h2>How updates work</h2></div>
+        <div class="panel-body">
+            <p>
+                A backup is made before every update. If the new version does not work, the backup and the old version are put
+                back.
+            </p>
+            <p class="mb-0">
+                @if (isLive)
+                {
+                    <text>
+                        To approve a version, open
+                        <a href="https://github.com/jamitd/JAM-Vault-Server/actions/workflows/jam-approve.yml" target="_blank"
+                           rel="noreferrer">Approve for the live server</a>
+                        on GitHub and select <strong>Run workflow</strong>. Then check for updates here, or wait for the night.
+                    </text>
+                }
+                else
+                {
+                    <text>New versions are made on GitHub after each change, which takes about half an hour.</text>
+                }
+            </p>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        (() => {
+            const waiting = @Json.Serialize(waiting);
+            if (!waiting) {
+                return;
+            }
+            const before = @Json.Serialize(waitingFrom ?? ServerUpdateText.GetStamp(status));
+            const text = document.getElementById('update-wait-text');
+            const started = Date.now();
+
+            const look = async () => {
+                try {
+                    const response = await fetch('@Url.Action("Status")', { cache: 'no-store' });
+                    if (response.redirected) {
+                        // Signed out while waiting
+                        location.reload();
+                        return;
+                    }
+                    if (response.ok) {
+                        const status = await response.json();
+                        if (!status.busy && status.stamp !== before) {
+                            location.reload();
+                            return;
+                        }
+                        if (!status.busy && Date.now() - started > 60000) {
+                            text.textContent = 'The updater has not answered. Load this page again in a minute.';
+                        }
+                    }
+                } catch {
+                    text.textContent = 'JAM Vault is restarting.';
+                }
+                setTimeout(look, 3000);
+            };
+            setTimeout(look, 2000);
+        })();
+    </script>
+}

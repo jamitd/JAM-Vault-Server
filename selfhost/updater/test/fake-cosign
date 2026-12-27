@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Stands in for cosign in the automatic tests, where nothing can be signed by GitHub. An image counts as signed by a
+# workflow when its "signed-by" label names it.
+set -euo pipefail
+while [ $# -gt 1 ]; do
+    [ "$1" != --certificate-identity ] || identity=$2
+    shift
+done
+signed=$(docker image inspect --format '{{index .Config.Labels "signed-by"}}' "$1")
+grep -qw "$(basename "${identity%@refs/heads/main}")" <<<"$signed" || { echo "no matching signatures" >&2; exit 1; }

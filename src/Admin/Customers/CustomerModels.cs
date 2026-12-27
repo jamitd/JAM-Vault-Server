@@ -112,4 +112,5 @@ public record OverviewModel(
     IReadOnlyList<PartnerWaitingDomain> WaitingDomains,
     IReadOnlyList<ActivityLineModel> Recent,
     bool CanSeeActivity,
+    bool UpdateIsReady,
     DateTime Now);
