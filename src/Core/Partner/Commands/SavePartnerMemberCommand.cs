@@ -14,6 +14,7 @@ namespace Bit.Core.Partner.Commands;
 
 /// <param name="WorkEmail">In lower case.</param>
 /// <param name="SharedVaultIds">Null leaves the person's shared vaults as they are.</param>
+/// <param name="LeavingEmails">Whether a student is told in advance. Null leaves this as it is.</param>
 public record SavePartnerMemberRequest(
     string BusinessExternalId,
     string ExternalId,
@@ -26,7 +27,8 @@ public record SavePartnerMemberRequest(
     IReadOnlyList<Guid>? SharedVaultIds,
     PartnerMemberStatus Status,
     DateTime? LeavesAt,
-    bool StartAgain);
+    bool StartAgain,
+    bool? LeavingEmails);
 
 public interface ISavePartnerMemberCommand
 {
@@ -218,6 +220,10 @@ public class SavePartnerMemberCommand(
         member.ClearPending();
         member.Name = request.Name;
         member.Type = request.Type;
+        if (request.LeavingEmails is { } leavingEmails)
+        {
+            member.LeavingEmailsOff = !leavingEmails;
+        }
 
         if (request.StartAgain && member.LockedDate is not null && context.GetOrganizationUser(member) is null)
         {

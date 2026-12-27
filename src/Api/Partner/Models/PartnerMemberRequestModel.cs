@@ -47,6 +47,8 @@ public class PartnerMemberRequestModel : IValidatableObject
 
     public bool? StartAgain { get; set; }
 
+    public bool? LeavingEmails { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (WorkVault == true && Role is null)
@@ -68,6 +70,11 @@ public class PartnerMemberRequestModel : IValidatableObject
         {
             yield return new ValidationResult("startAgain can only be true.", [nameof(StartAgain)]);
         }
+
+        if (LeavingEmails is not null && Type != PartnerMemberType.Student)
+        {
+            yield return new ValidationResult("leavingEmails is only for students.", [nameof(LeavingEmails)]);
+        }
     }
 
     public SavePartnerMemberRequest ToRequest(string businessId, string staffId) => new(
@@ -87,5 +94,6 @@ public class PartnerMemberRequestModel : IValidatableObject
         SharedVaultIds,
         Status!.Value,
         LeavesAt?.UtcDateTime,
-        StartAgain == true);
+        StartAgain == true,
+        LeavingEmails);
 }

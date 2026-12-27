@@ -42,6 +42,9 @@ public class PartnerMemberRepositoryTests
         member.PendingLeavesAt = _now.AddDays(5);
         member.PendingNotified = true;
         member.NotifiedState = "state";
+        member.LeavingEmailsOff = true;
+        member.LeavingEmailDays = 30;
+        member.LeavingEmailLeavesAt = _now.AddDays(3);
         await repository.ReplaceAsync(member);
 
         var actual = await repository.GetByExternalIdAsync(business.Id, "stf_1");

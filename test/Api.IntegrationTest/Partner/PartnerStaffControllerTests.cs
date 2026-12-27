@@ -264,6 +264,66 @@ public class PartnerStaffControllerTests(PartnerTestFactory factory) : PartnerTe
     }
 
     [Fact]
+    public async Task StudentLeaving_IsEmailedThirtyAndSevenDaysBefore_UnlessTheSchoolTurnsItOff()
+    {
+        await SetUpBusinessAsync(seats: 5, studentSeats: 5);
+        foreach (var (id, name) in new[] { ("stu_1", "jo"), ("stu_2", "kim") })
+        {
+            await AddByHandAsync(name, OrganizationUserType.User);
+            await PutStaffAsync(id, Student(name), HttpStatusCode.OK);
+        }
+
+        var quiet = Student("kim", DateTime.UtcNow.AddDays(20));
+        quiet["leavingEmails"] = false;
+        await PutStaffAsync("stu_2", quiet, HttpStatusCode.OK);
+        await PutStaffAsync("stu_1", Student("jo", DateTime.UtcNow.AddDays(31)), HttpStatusCode.OK);
+        await SyncAsync();
+        Assert.Empty(LeavingMail("jo"));
+
+        var date = DateTime.UtcNow.AddDays(20);
+        await PutStaffAsync("stu_1", Student("jo", date), HttpStatusCode.OK);
+        await SyncAsync();
+        await SyncAsync();
+        Assert.Single(LeavingMail("jo"));
+
+        // The same date, seen two weeks later.
+        await ChangeMemberAsync("stu_1", member =>
+        {
+            member.LeavesAt = DateTime.UtcNow.AddDays(6);
+            member.LeavingEmailLeavesAt = member.LeavesAt;
+        });
+        await SyncAsync();
+        await SyncAsync();
+        Assert.Equal(2, LeavingMail("jo").Count());
+
+        // Leaving the field out keeps the school's choice.
+        await PutStaffAsync("stu_2", Student("kim", DateTime.UtcNow.AddDays(5)), HttpStatusCode.OK);
+        await SyncAsync();
+        Assert.Empty(LeavingMail("kim"));
+
+        var staff = Staff("alex");
+        staff["leavingEmails"] = false;
+        await AssertErrorAsync("stf_9", staff, HttpStatusCode.BadRequest, "invalid_request");
+    }
+
+    private JsonObject Student(string name, DateTime? leavesAt = null)
+    {
+        var body = Staff(name);
+        body["type"] = "student";
+        if (leavesAt is not null)
+        {
+            body["status"] = "left";
+            body["leavesAt"] = leavesAt.Value.ToString("O");
+        }
+
+        return body;
+    }
+
+    private IEnumerable<string> LeavingMail(string name) => _factory.Mail
+        .Where(m => m.ToEmails.Contains(Email(name)) && m.Subject.StartsWith("Your school JAM Vault closes on"))
+        .Select(m => m.TextContent);
+
+    [Fact]
     public async Task Join_BeforeSetupIsFinished_WaitsAndTakesASeat()
     {
         await CreateBusinessAsync(seats: 2, studentSeats: 0);

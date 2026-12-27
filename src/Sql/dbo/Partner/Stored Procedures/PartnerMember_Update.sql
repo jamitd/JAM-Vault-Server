@@ -29,7 +29,10 @@ CREATE PROCEDURE [dbo].[PartnerMember_Update]
     @PendingNotified       BIT,
     @NotifiedState         NVARCHAR(64),
     @CreationDate          DATETIME2(7),
-    @RevisionDate          DATETIME2(7)
+    @RevisionDate          DATETIME2(7),
+    @LeavingEmailsOff      BIT = 0,
+    @LeavingEmailDays      INT = NULL,
+    @LeavingEmailLeavesAt  DATETIME2(7) = NULL
 AS
 BEGIN
     SET NOCOUNT ON
@@ -66,7 +69,10 @@ BEGIN
         [PendingNotified] = @PendingNotified,
         [NotifiedState] = @NotifiedState,
         [CreationDate] = @CreationDate,
-        [RevisionDate] = @RevisionDate
+        [RevisionDate] = @RevisionDate,
+        [LeavingEmailsOff] = @LeavingEmailsOff,
+        [LeavingEmailDays] = @LeavingEmailDays,
+        [LeavingEmailLeavesAt] = @LeavingEmailLeavesAt
     WHERE
         [Id] = @Id
 END

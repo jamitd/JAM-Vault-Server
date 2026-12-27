@@ -13,6 +13,8 @@ namespace Bit.Core.Partner.Entities;
 /// </summary>
 public class PartnerMember : ITableObject<Guid>
 {
+    private static readonly int[] _leavingEmailDays = [30, 7];
+
     public Guid Id { get; set; }
     public Guid PartnerBusinessId { get; set; }
 
@@ -86,6 +88,15 @@ public class PartnerMember : ITableObject<Guid>
     public DateTime CreationDate { get; set; } = DateTime.UtcNow;
     public DateTime RevisionDate { get; set; } = DateTime.UtcNow;
 
+    /// <summary>Whether the school has asked for a student not to be told in advance that they are leaving.</summary>
+    public bool LeavingEmailsOff { get; set; }
+
+    /// <summary>The last email about leaving that was sent, as the number of days it was due before.</summary>
+    public int? LeavingEmailDays { get; set; }
+
+    /// <summary>The leaving date that the email gave.</summary>
+    public DateTime? LeavingEmailLeavesAt { get; set; }
+
     public void SetNewId()
     {
         Id = CoreHelpers.GenerateComb();
@@ -95,6 +106,20 @@ public class PartnerMember : ITableObject<Guid>
     public bool ShouldHaveVault(DateTime now) => WorkVault && !HasLeft(now);
 
     public bool HasLeft(DateTime now) => Status == PartnerMemberStatus.Left && (LeavesAt is null || LeavesAt <= now);
+
+    /// <returns>The email that a student should get now about leaving, or null when none is due.</returns>
+    public int? GetLeavingEmailDue(DateTime now)
+    {
+        if (Type != PartnerMemberType.Student || Status != PartnerMemberStatus.Left || LeavingEmailsOff ||
+            LockedDate is not null || !(LeavesAt > now))
+        {
+            return null;
+        }
+
+        var due = _leavingEmailDays.Where(days => LeavesAt <= now.AddDays(days)).ToList();
+        var sent = LeavingEmailLeavesAt == LeavesAt ? LeavingEmailDays : null;
+        return due.Count > 0 && due.Min() < (sent ?? int.MaxValue) ? due.Min() : null;
+    }
 
     /// <summary>Whether the person takes up a seat although they have not been invited yet.</summary>
     public bool IsWaitingForInvitation(DateTime now) =>
