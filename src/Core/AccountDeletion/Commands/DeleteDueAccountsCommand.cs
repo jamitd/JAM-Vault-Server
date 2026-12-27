@@ -130,10 +130,22 @@ public class DeleteDueAccountsCommand(
         }
 
         // This is what tells the portal that their work vaults have been deleted.
-        foreach (var member in context.Members.Where(m => m.OrganizationUserId is not null && m.LockedDate is null))
+        foreach (var member in context.Members.Where(m => m.LockedDate is null))
         {
-            member.LockedDate = schedule.Now;
+            if (member.OrganizationUserId is not null)
+            {
+                member.LockedDate = schedule.Now;
+            }
+            else
+            {
+                // Someone who was never invited would otherwise hold a seat when the business comes back.
+                member.WorkVault = false;
+            }
+
             member.RoleApproved = false;
+            member.SharedVaults = "[]";
+            member.ClearPending();
+            member.ClearNewEmail();
             member.RevisionDate = schedule.Now;
             await partnerMemberRepository.ReplaceAsync(member);
         }

@@ -91,6 +91,48 @@ public class DeleteDueAccountsTests(PartnerTestFactory factory) : PartnerTestBas
     }
 
     [Fact]
+    public async Task ClosedBusiness_ComesBackWithoutSeats_ThenNamesItsFirstOwner_AndAddsPeopleBack()
+    {
+        var organizationId = await SetUpBusinessAsync();
+        await PutStaffAsync("stf_1", Staff("owner", "owner"), HttpStatusCode.OK);
+        await PutStaffAsync("stf_2", Staff("alex"), HttpStatusCode.OK);
+        await JoinAsync("alex");
+        await PutStaffAsync("stf_3", Staff("boss", "admin"), HttpStatusCode.Accepted);
+        await CloseAsync(70);
+        await RunAsync();
+        await MakeDueAsync(organizationId);
+        await CloseAsync(98);
+        await RunAsync();
+        Assert.Equal("none", State(await GetStaffAsync("stf_3")));
+
+        var returning = Business(2, seats: 0);
+        returning.Remove("firstOwner");
+        var business = await PutBusinessAsync(returning, HttpStatusCode.OK);
+        Assert.Equal("none", (string?)business["vaultState"]);
+        Assert.Equal("active", (string?)business["status"]);
+        Assert.Equal(0, (int?)business["seatsUsed"]);
+
+        returning = Business(3);
+        returning["firstOwner"]!["workEmail"] = Email("chosen");
+        business = await PutBusinessAsync(returning, HttpStatusCode.OK);
+        Assert.Equal("waiting_for_domain", (string?)business["vaultState"]);
+        await FinishSetupAsync("chosen");
+
+        await AssertErrorAsync("stf_1", Staff("chosen", "owner"), HttpStatusCode.Conflict, "already_deleted");
+        foreach (var (staffId, name, role, state) in new[]
+        {
+            ("stf_1", "chosen", "owner", "ready"), ("stf_2", "alex", "user", "invited"), ("stf_3", "boss", "user", "invited"),
+        })
+        {
+            var again = Staff(name, role);
+            again["startAgain"] = true;
+            var saved = await PutStaffAsync(staffId, again, HttpStatusCode.OK);
+            Assert.Equal(state, State(saved));
+            Assert.Equal(role, (string?)saved["role"]);
+        }
+    }
+
+    [Fact]
     public async Task ClosedBusiness_OpenedAgain_IsKept_AndForgetsTheWarning()
     {
         var organizationId = await SetUpBusinessAsync();

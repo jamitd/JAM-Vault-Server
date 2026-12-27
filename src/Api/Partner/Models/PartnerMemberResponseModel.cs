@@ -1,4 +1,5 @@
 ﻿using System.Text.Json.Serialization;
+using Bit.Core.Enums;
 using Bit.Core.Partner.Entities;
 using Bit.Core.Partner.Enums;
 using Bit.Core.Partner.Models;
@@ -16,6 +17,11 @@ public class PartnerMemberResponseModel(PartnerMemberDetails details)
 
     /// <summary>The address in force, which may not be the one the portal last sent.</summary>
     public string WorkEmail { get; } = details.Member.Email;
+
+    /// <summary>The role in force, so that the portal can tell whether a change of role was approved.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    [JsonConverter(typeof(PartnerEnumConverter<OrganizationUserType>))]
+    public OrganizationUserType? Role { get; } = details.Role;
 
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public string? EmailChange { get; } = details.Member.NewEmail is null ? null : "waiting_for_person";

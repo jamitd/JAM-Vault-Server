@@ -151,12 +151,12 @@ public abstract class PartnerTestBase : IClassFixture<PartnerTestFactory>
         return organizationId;
     }
 
-    protected async Task FinishSetupAsync()
+    protected async Task FinishSetupAsync(string owner = "owner")
     {
         await TrustDomainAsync();
         var business = await _factory.GetService<IPartnerBusinessRepository>().GetByExternalIdAsync(_businessId);
 
-        await JoinAsync("owner");
+        await JoinAsync(owner);
         var organizationRepository = _factory.GetService<IOrganizationRepository>();
         var organization = (await organizationRepository.GetByIdAsync(business!.OrganizationId))!;
         organization.Status = OrganizationStatusType.Created;

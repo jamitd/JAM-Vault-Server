@@ -238,6 +238,7 @@ public class SyncPartnerBusinessesCommand(
             {
                 VaultState = context.GetVaultState(member, now),
                 FamilyVaultState = context.GetFamilyVaultState(member, now),
+                Role = context.GetRole(member),
                 member.Email,
                 member.NewEmail,
                 member.PendingRequestedDate,

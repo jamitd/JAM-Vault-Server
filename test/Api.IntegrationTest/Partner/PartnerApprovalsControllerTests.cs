@@ -30,6 +30,7 @@ public class PartnerApprovalsControllerTests(PartnerTestFactory factory) : Partn
         Assert.True(await ApproveAsync(owner, request));
 
         Assert.Equal("invited", State(await GetStaffAsync("stf_2")));
+        Assert.Equal("admin", (string?)(await GetStaffAsync("stf_2"))["role"]);
         Assert.Equal(OrganizationUserType.Admin, (await FindOrganizationUserAsync("boss"))!.Type);
         Assert.Single(MailTo("boss"));
         Assert.Contains("approved these changes", _factory.Mail.Last(m => m.ToEmails.Contains(Email("owner"))).TextContent);
@@ -45,6 +46,7 @@ public class PartnerApprovalsControllerTests(PartnerTestFactory factory) : Partn
 
         Assert.True(await ApproveAsync(owner, await GetOnlyRequestAsync(owner)));
         Assert.Equal(OrganizationUserType.Owner, (await FindOrganizationUserAsync("alex"))!.Type);
+        Assert.Equal("owner", (string?)(await GetStaffAsync("stf_2"))["role"]);
 
         await PutStaffAsync("stf_2", Staff("alex"), HttpStatusCode.Accepted);
         Assert.True(await ApproveAsync(owner, await GetOnlyRequestAsync(owner), codeOffset: 1));
