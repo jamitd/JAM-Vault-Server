@@ -3364,6 +3364,60 @@ namespace Bit.SqliteMigrations.Migrations
                     b.ToTable("PartnerEvent", (string)null);
                 });
 
+            modelBuilder.Entity("Bit.Infrastructure.EntityFramework.Partner.PartnerFamilyClaim", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ClaimedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("EndedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("InvitationCode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("InvitationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("InvitationsSent")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<byte>("Offer")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("OrganizationId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("PaidUntil")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("PartnerMemberId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PersonalEmailsSent")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("RevisionDate")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId")
+                        .IsUnique()
+                        .HasAnnotation("SqlServer:Clustered", false);
+
+                    b.HasIndex("PartnerMemberId")
+                        .IsUnique()
+                        .HasAnnotation("SqlServer:Clustered", false);
+
+                    b.ToTable("PartnerFamilyClaim", (string)null);
+                });
+
             modelBuilder.Entity("Bit.Infrastructure.EntityFramework.Partner.PartnerManualApproval", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5029,6 +5083,15 @@ namespace Bit.SqliteMigrations.Migrations
                     b.HasOne("Bit.Infrastructure.EntityFramework.Partner.PartnerBusiness", null)
                         .WithMany()
                         .HasForeignKey("PartnerBusinessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bit.Infrastructure.EntityFramework.Partner.PartnerFamilyClaim", b =>
+                {
+                    b.HasOne("Bit.Infrastructure.EntityFramework.Partner.PartnerMember", null)
+                        .WithMany()
+                        .HasForeignKey("PartnerMemberId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -16,6 +16,7 @@ public interface IPartnerContextQuery
 public class PartnerContextQuery(
     IPartnerMemberRepository partnerMemberRepository,
     IPartnerSharedVaultRepository partnerSharedVaultRepository,
+    IPartnerFamilyClaimRepository partnerFamilyClaimRepository,
     IOrganizationRepository organizationRepository,
     IOrganizationUserRepository organizationUserRepository,
     IOrganizationDomainRepository organizationDomainRepository,
@@ -24,6 +25,8 @@ public class PartnerContextQuery(
     public async Task<PartnerContext> GetAsync(PartnerBusiness business)
     {
         var members = await partnerMemberRepository.GetManyByPartnerBusinessIdAsync(business.Id);
+        var familyClaims = (await partnerFamilyClaimRepository.GetManyByPartnerBusinessIdAsync(business.Id))
+            .ToDictionary(c => c.PartnerMemberId);
         var organization = await organizationRepository.GetByIdAsync(business.OrganizationId);
         if (organization is null)
         {
@@ -35,6 +38,7 @@ public class PartnerContextQuery(
                 OrganizationUsers = [],
                 Domains = [],
                 SharedVaults = [],
+                FamilyClaims = familyClaims,
                 ReadyForStudents = false,
             };
         }
@@ -49,6 +53,7 @@ public class PartnerContextQuery(
             OrganizationUsers = organizationUsers.ToDictionary(u => u.Id),
             Domains = await organizationDomainRepository.GetDomainsByOrganizationIdAsync(organization.Id),
             SharedVaults = await partnerSharedVaultRepository.GetManyByOrganizationIdAsync(organization.Id),
+            FamilyClaims = familyClaims,
             ReadyForStudents = recovery.Enabled &&
                 recovery.Data is not null && recovery.GetDataModel<ResetPasswordDataModel>().AutoEnrollEnabled,
         };

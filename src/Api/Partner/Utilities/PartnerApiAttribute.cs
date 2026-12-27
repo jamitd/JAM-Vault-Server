@@ -64,6 +64,8 @@ public class PartnerApiAttribute : Attribute, IAsyncActionFilter, IOrderedFilter
     {
         PartnerInvalidRequest e => CreateResult(httpContext, StatusCodes.Status400BadRequest, e.Code, e.Message),
         PartnerNotFound e => CreateResult(httpContext, StatusCodes.Status404NotFound, e.Code, e.Message),
+        PartnerTooManyInvitations e =>
+            CreateResult(httpContext, StatusCodes.Status429TooManyRequests, e.Code, e.Message),
         PartnerError e => CreateResult(httpContext, StatusCodes.Status409Conflict, e.Code, e.Message),
         _ => throw new InvalidOperationException($"{error.GetType().Name} is not an error the portal can be told about."),
     };

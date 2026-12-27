@@ -15,8 +15,8 @@ public interface ISyncPartnerBusinessesCommand
 {
     /// <summary>
     /// Does what is due for every business: drops requests that nobody answered, sends invitations that were waiting,
-    /// locks the accounts of people whose leaving date has come, tells owners about new requests, and queues events
-    /// for the portal about anything that has changed.
+    /// locks the accounts of people whose leaving date has come, updates family vaults, tells owners about new
+    /// requests, and queues events for the portal about anything that has changed.
     /// </summary>
     Task SyncAllAsync();
 }
@@ -31,6 +31,7 @@ public class SyncPartnerBusinessesCommand(
     IApplyPartnerMemberCommand applyPartnerMemberCommand,
     IApprovePartnerRequestsCommand approvePartnerRequestsCommand,
     IInvitePartnerFirstOwnerCommand inviteFirstOwnerCommand,
+    ISyncPartnerFamiliesCommand syncFamiliesCommand,
     IPartnerMailService partnerMailService,
     PartnerBusinessLock partnerBusinessLock,
     IOptions<PartnerSettings> settings,
@@ -89,6 +90,7 @@ public class SyncPartnerBusinessesCommand(
             }
         }
 
+        await syncFamiliesCommand.SyncAsync(context);
         await NotifyOwnersAsync(context);
         await QueueEventsAsync(context, now);
     }

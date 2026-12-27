@@ -3376,6 +3376,60 @@ namespace Bit.MySqlMigrations.Migrations
                     b.ToTable("PartnerEvent", (string)null);
                 });
 
+            modelBuilder.Entity("Bit.Infrastructure.EntityFramework.Partner.PartnerFamilyClaim", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("ClaimedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("EndedDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("InvitationCode")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("InvitationDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("InvitationsSent")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Offer")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<Guid?>("OrganizationId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("PaidUntil")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("PartnerMemberId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("PersonalEmailsSent")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RevisionDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId")
+                        .IsUnique()
+                        .HasAnnotation("SqlServer:Clustered", false);
+
+                    b.HasIndex("PartnerMemberId")
+                        .IsUnique()
+                        .HasAnnotation("SqlServer:Clustered", false);
+
+                    b.ToTable("PartnerFamilyClaim", (string)null);
+                });
+
             modelBuilder.Entity("Bit.Infrastructure.EntityFramework.Partner.PartnerManualApproval", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5042,6 +5096,15 @@ namespace Bit.MySqlMigrations.Migrations
                     b.HasOne("Bit.Infrastructure.EntityFramework.Partner.PartnerBusiness", null)
                         .WithMany()
                         .HasForeignKey("PartnerBusinessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bit.Infrastructure.EntityFramework.Partner.PartnerFamilyClaim", b =>
+                {
+                    b.HasOne("Bit.Infrastructure.EntityFramework.Partner.PartnerMember", null)
+                        .WithMany()
+                        .HasForeignKey("PartnerMemberId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

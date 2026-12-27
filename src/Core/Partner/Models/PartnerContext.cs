@@ -21,6 +21,9 @@ public class PartnerContext
     public required ICollection<OrganizationDomain> Domains { get; init; }
     public required ICollection<PartnerSharedVault> SharedVaults { get; init; }
 
+    /// <summary>By the ID of the member.</summary>
+    public required Dictionary<Guid, PartnerFamilyClaim> FamilyClaims { get; init; }
+
     /// <summary>Whether an owner has turned on account recovery with automatic enrolment, which students need.</summary>
     public required bool ReadyForStudents { get; init; }
 
@@ -105,11 +108,25 @@ public class PartnerContext
         };
     }
 
-    public PartnerFamilyVaultState GetFamilyVaultState(PartnerMember member, DateTime now) =>
+    /// <summary>The family offer that the person has now. A suspended business's staff keep theirs.</summary>
+    public PartnerFamilyOffer GetFamilyOffer(PartnerMember member, DateTime now) =>
         member.Type == PartnerMemberType.Staff && !member.HasLeft(now) &&
-        Business.FamilyOffer != PartnerFamilyOffer.None && Business.Status != PartnerBusinessStatus.Closed
+        Business.Status != PartnerBusinessStatus.Closed
+            ? Business.FamilyOffer
+            : PartnerFamilyOffer.None;
+
+    /// <summary>All that the portal may know. After the offer ends, that is not even whether there is a vault.</summary>
+    public PartnerFamilyVaultState GetFamilyVaultState(PartnerMember member, DateTime now)
+    {
+        if (GetFamilyOffer(member, now) == PartnerFamilyOffer.None)
+        {
+            return PartnerFamilyVaultState.NotEligible;
+        }
+
+        return FamilyClaims.GetValueOrDefault(member.Id)?.ClaimedDate is null
             ? PartnerFamilyVaultState.NotClaimed
-            : PartnerFamilyVaultState.NotEligible;
+            : PartnerFamilyVaultState.Claimed;
+    }
 
     public PartnerMemberDetails GetDetails(PartnerMember member, DateTime now) =>
         new(member, GetVaultState(member, now), GetFamilyVaultState(member, now));

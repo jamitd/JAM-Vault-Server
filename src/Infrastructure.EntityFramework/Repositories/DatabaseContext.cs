@@ -43,6 +43,7 @@ public class DatabaseContext : DbContext
     public DbSet<PartnerEvent> PartnerEvents { get; set; }
     public DbSet<PartnerManualApproval> PartnerManualApprovals { get; set; }
     public DbSet<PartnerMember> PartnerMembers { get; set; }
+    public DbSet<PartnerFamilyClaim> PartnerFamilyClaims { get; set; }
     public DbSet<PartnerSharedVault> PartnerSharedVaults { get; set; }
     public DbSet<AccessPolicy> AccessPolicies { get; set; }
     public DbSet<UserProjectAccessPolicy> UserProjectAccessPolicy { get; set; }
