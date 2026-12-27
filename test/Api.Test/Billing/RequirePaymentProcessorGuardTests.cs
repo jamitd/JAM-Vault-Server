@@ -19,6 +19,7 @@ public class RequirePaymentProcessorGuardTests
             .Where(type => type is { IsClass: true, IsAbstract: false }
                            && typeof(ControllerBase).IsAssignableFrom(type)
                            && IsInBillingControllersNamespace(type)
+                           && type != typeof(AccountPlansController)
                            && type != typeof(PlansController)
                            && type != typeof(OrganizationMetadataController));
 
@@ -37,6 +38,13 @@ public class RequirePaymentProcessorGuardTests
     {
         Assert.True(controller.IsDefined(typeof(RequirePaymentProcessorAttribute), inherit: true),
             $"{controller.Name} is missing [RequirePaymentProcessor]");
+    }
+
+    // Account plans are kept by the server itself, so they can be read without a payment processor.
+    [Fact]
+    public void AccountPlansController_IsNotGuarded()
+    {
+        Assert.False(typeof(AccountPlansController).IsDefined(typeof(RequirePaymentProcessorAttribute), inherit: true));
     }
 
     [Fact]

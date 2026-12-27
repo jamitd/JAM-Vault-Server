@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Text.Json;
 using Bit.Api.IntegrationTest.Factories;
 using Bit.Api.IntegrationTest.Helpers;
 using Bit.Api.Vault.Models.Request;
@@ -93,6 +94,31 @@ public class AccountPlanTests : IClassFixture<ApiApplicationFactory>, IAsyncLife
         Assert.Equal(HttpStatusCode.Unauthorized, (await _client.GetAsync("/sync")).StatusCode);
     }
 
+    [Fact]
+    public async Task GetPlans_ReturnsTheUsersOwnPlanAndTheirOrganizations()
+    {
+        var validUntil = new DateTime(2099, 7, 1, 0, 0, 0, DateTimeKind.Utc);
+        await CreateOrganizationItemAsync(suspended: false);
+        await SavePlanAsync(suspended: false, validUntil);
+
+        var response = await _client.GetFromJsonAsync<JsonElement>("/account/plans");
+
+        var plans = response.GetProperty("data").EnumerateArray().ToList();
+        Assert.Equal(2, plans.Count);
+        var own = Assert.Single(plans, p => p.GetProperty("organizationId").ValueKind == JsonValueKind.Null);
+        Assert.Equal((int)AccountPlanType.Individual, own.GetProperty("type").GetInt32());
+        Assert.Equal((int)AccountPlanState.Active, own.GetProperty("state").GetInt32());
+        Assert.Equal(validUntil, own.GetProperty("validUntil").GetDateTime());
+    }
+
+    [Fact]
+    public async Task GetPlans_SignedOut_IsRefused()
+    {
+        using var signedOut = _factory.CreateClient();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await signedOut.GetAsync("/account/plans")).StatusCode);
+    }
+
     private async Task<Guid> CreateOrganizationItemAsync(bool suspended)
     {
         var organization = await _factory.GetService<IOrganizationRepository>().CreateAsync(new Organization
@@ -125,10 +151,10 @@ public class AccountPlanTests : IClassFixture<ApiApplicationFactory>, IAsyncLife
         return cipher.Id;
     }
 
-    private async Task SavePlanAsync(bool suspended)
+    private async Task SavePlanAsync(bool suspended, DateTime? validUntil = null)
     {
         var result = await _factory.GetService<ISaveAccountPlanCommand>().SaveAsync(
-            new SaveAccountPlanRequest(AccountPlanType.Individual, _userId, null, suspended));
+            new SaveAccountPlanRequest(AccountPlanType.Individual, _userId, validUntil, suspended));
         Assert.True(result.IsSuccess);
     }
 
