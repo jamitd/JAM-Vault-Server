@@ -26,6 +26,12 @@ public static class PartnerServiceCollectionExtensions
                 PartnerEmailChangeTokenable.DataProtectorPurpose,
                 provider.GetDataProtectionProvider(),
                 provider.GetRequiredService<ILogger<DataProtectorTokenFactory<PartnerEmailChangeTokenable>>>()));
+        services.TryAddSingleton<IDataProtectorTokenFactory<PartnerFamilyTokenable>>(provider =>
+            new DataProtectorTokenFactory<PartnerFamilyTokenable>(
+                PartnerFamilyTokenable.ClearTextPrefix,
+                PartnerFamilyTokenable.DataProtectorPurpose,
+                provider.GetDataProtectionProvider(),
+                provider.GetRequiredService<ILogger<DataProtectorTokenFactory<PartnerFamilyTokenable>>>()));
         services.TryAddScoped<IPartnerMailService, PartnerMailService>();
         services.TryAddScoped<IPartnerContextQuery, PartnerContextQuery>();
         services.TryAddScoped<IPartnerMemberQuery, PartnerMemberQuery>();
@@ -46,6 +52,10 @@ public static class PartnerServiceCollectionExtensions
         services.TryAddScoped<IAnswerPartnerRequestsCommand, AnswerPartnerRequestsCommand>();
         services.TryAddScoped<IShowPartnerSharedVaultCommand, ShowPartnerSharedVaultCommand>();
         services.TryAddScoped<IChangePartnerWorkEmailCommand, ChangePartnerWorkEmailCommand>();
+        services.TryAddScoped<IInvitePartnerFamilyCommand, InvitePartnerFamilyCommand>();
+        services.TryAddScoped<IClaimPartnerFamilyCommand, ClaimPartnerFamilyCommand>();
+        services.TryAddScoped<ISetPartnerFamilyTermsCommand, SetPartnerFamilyTermsCommand>();
+        services.TryAddScoped<ISyncPartnerFamiliesCommand, SyncPartnerFamiliesCommand>();
         services.TryAddScoped<ISyncPartnerBusinessesCommand, SyncPartnerBusinessesCommand>();
         services.TryAddScoped<IDeliverPartnerEventsCommand, DeliverPartnerEventsCommand>();
         services.AddHttpClient(DeliverPartnerEventsCommand.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))

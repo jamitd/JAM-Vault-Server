@@ -18,6 +18,7 @@ namespace Bit.Api.Partner.Controllers;
 public class PartnerStaffController(
     ISavePartnerMemberCommand savePartnerMemberCommand,
     IPartnerMemberQuery partnerMemberQuery,
+    IInvitePartnerFamilyCommand invitePartnerFamilyCommand,
     ILogger<PartnerStaffController> logger) : Controller
 {
     [HttpGet("staff")]
@@ -70,6 +71,20 @@ public class PartnerStaffController(
             details => StatusCode(
                 details.Member.PendingChange is null ? StatusCodes.Status200OK : StatusCodes.Status202Accepted,
                 new PartnerMemberResponseModel(details)));
+    }
+
+    [HttpPost("staff/{staffId}/family-invitation")]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    public async Task<IActionResult> InviteFamilyAsync(string businessId, string staffId)
+    {
+        if (!PartnerId.IsValid(businessId) || !PartnerId.IsValid(staffId))
+        {
+            return NotFoundResult();
+        }
+
+        var result = await invitePartnerFamilyCommand.InviteAsync(businessId, staffId);
+        return result.Match<IActionResult>(
+            error => PartnerApiAttribute.CreateResult(HttpContext, error), _ => Accepted());
     }
 
     [HttpGet("shared-vaults")]

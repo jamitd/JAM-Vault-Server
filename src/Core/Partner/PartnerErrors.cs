@@ -59,6 +59,24 @@ public record PartnerRequestAboutYou()
 public record PartnerLinkExpired()
     : PartnerError("link_expired", "This link has expired or has already been used, or the change was replaced.");
 
+public record PartnerNotEligible()
+    : PartnerError("not_eligible", "No family offer applies to this person.");
+
+public record PartnerTooManyInvitations()
+    : PartnerError("rate_limited", "This person has had 3 invitations today. Try again tomorrow.");
+
+public record PartnerFamilyWorkEmail()
+    : PartnerError("work_email", "Use your own personal email address, not one that belongs to a business.");
+
+public record PartnerFamilyPaymentNotReady()
+    : PartnerError("payment_not_ready", "Paying for a family vault is not possible yet. Please try again later.");
+
+public record PartnerFamilyTooManyEmails()
+    : PartnerError("too_many_emails", "This link has sent too many emails. Ask for a new link in the customer portal.");
+
+public record PartnerFamilyCannotUse()
+    : PartnerError("cannot_use", "This family vault already has an offer, or does not need one.");
+
 public record PartnerDomainHasAccounts()
     : PartnerError("domain_has_accounts", "Accounts still use one of the domains that this request leaves out.");
 

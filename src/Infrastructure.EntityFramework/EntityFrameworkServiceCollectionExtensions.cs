@@ -143,6 +143,7 @@ public static class EntityFrameworkServiceCollectionExtensions
         services.AddSingleton<IPartnerEventRepository, PartnerEventRepository>();
         services.AddSingleton<IPartnerManualApprovalRepository, PartnerManualApprovalRepository>();
         services.AddSingleton<IPartnerMemberRepository, PartnerMemberRepository>();
+        services.AddSingleton<IPartnerFamilyClaimRepository, PartnerFamilyClaimRepository>();
         services.AddSingleton<IPartnerSharedVaultRepository, PartnerSharedVaultRepository>();
         services.AddSingleton<IOrganizationInstallationRepository, OrganizationInstallationRepository>();
         services.AddSingleton<IOrganizationPlanMigrationCohortRepository, OrganizationPlanMigrationCohortRepository>();

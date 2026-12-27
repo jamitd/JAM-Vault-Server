@@ -3381,6 +3381,60 @@ namespace Bit.PostgresMigrations.Migrations
                     b.ToTable("PartnerEvent", (string)null);
                 });
 
+            modelBuilder.Entity("Bit.Infrastructure.EntityFramework.Partner.PartnerFamilyClaim", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ClaimedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("EndedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("InvitationCode")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("InvitationDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("InvitationsSent")
+                        .HasColumnType("integer");
+
+                    b.Property<byte>("Offer")
+                        .HasColumnType("smallint");
+
+                    b.Property<Guid?>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("PaidUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PartnerMemberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("PersonalEmailsSent")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("RevisionDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId")
+                        .IsUnique()
+                        .HasAnnotation("SqlServer:Clustered", false);
+
+                    b.HasIndex("PartnerMemberId")
+                        .IsUnique()
+                        .HasAnnotation("SqlServer:Clustered", false);
+
+                    b.ToTable("PartnerFamilyClaim", (string)null);
+                });
+
             modelBuilder.Entity("Bit.Infrastructure.EntityFramework.Partner.PartnerManualApproval", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5046,6 +5100,15 @@ namespace Bit.PostgresMigrations.Migrations
                     b.HasOne("Bit.Infrastructure.EntityFramework.Partner.PartnerBusiness", null)
                         .WithMany()
                         .HasForeignKey("PartnerBusinessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bit.Infrastructure.EntityFramework.Partner.PartnerFamilyClaim", b =>
+                {
+                    b.HasOne("Bit.Infrastructure.EntityFramework.Partner.PartnerMember", null)
+                        .WithMany()
+                        .HasForeignKey("PartnerMemberId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

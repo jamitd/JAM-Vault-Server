@@ -1,4 +1,9 @@
-﻿using Bit.Core.Partner.Entities;
+﻿using System.Globalization;
+using Bit.Core.Billing.AccountPlans.Enums;
+using Bit.Core.Billing.AccountPlans.Models;
+using Bit.Core.Entities;
+using Bit.Core.Partner.Entities;
+using Bit.Core.Partner.Enums;
 using Bit.Core.Partner.Mail;
 using Bit.Core.Partner.Models;
 using Bit.Core.Platform.Mail.Mailer;
@@ -25,11 +30,32 @@ public interface IPartnerMailService
         IReadOnlyList<string> requests);
 
     Task SendStatusChangedAsync(IReadOnlyList<string> ownerEmails, PartnerBusiness business);
+
+    /// <summary>Emails the work address a link to claim a family vault with.</summary>
+    Task SendFamilyInvitationAsync(
+        PartnerMember member, PartnerFamilyClaim claim, string businessName, PartnerFamilyOffer offer);
+
+    Task SendFamilyAlreadyClaimedAsync(PartnerMember member, string businessName);
+
+    /// <summary>Emails a personal address a link to use the offer for the family vault that it already owns.</summary>
+    Task SendUseFamilyOfferAsync(
+        User user, PartnerFamilyClaim claim, Guid familyId, string businessName, PartnerFamilyOffer offer);
+
+    /// <summary>
+    /// Tells the owners of a family vault that the offer has started, changed or ended. It does not name the business.
+    /// </summary>
+    /// <param name="ownerEmails">Personal addresses.</param>
+    /// <param name="validUntil">The end of the time that is free or paid for, or null when it is free.</param>
+    /// <param name="seats">How many people the family vault is for, which decides the price.</param>
+    /// <param name="paid">Whether some of the time until then was paid for.</param>
+    Task SendFamilyTermsChangedAsync(
+        IReadOnlyList<string> ownerEmails, PartnerFamilyOffer offer, DateTime? validUntil, int? seats, bool paid);
 }
 
 public class PartnerMailService(
     IMailer mailer,
     IDataProtectorTokenFactory<PartnerEmailChangeTokenable> tokenFactory,
+    IDataProtectorTokenFactory<PartnerFamilyTokenable> familyTokenFactory,
     IGlobalSettings globalSettings,
     TimeProvider timeProvider) : IPartnerMailService
 {
@@ -92,7 +118,7 @@ public class PartnerMailService(
 
     public Task SendStatusChangedAsync(IReadOnlyList<string> ownerEmails, PartnerBusiness business)
     {
-        var suspended = business.Status == Enums.PartnerBusinessStatus.Suspended;
+        var suspended = business.Status == PartnerBusinessStatus.Suspended;
         return SendAsync(
             ownerEmails,
             suspended ? "Your JAM Vault is now view only" : "Your JAM Vault is active",
@@ -106,6 +132,89 @@ public class PartnerMailService(
             "See your members",
             GetMembersUrl(globalSettings, business));
     }
+
+    public Task SendFamilyInvitationAsync(
+        PartnerMember member, PartnerFamilyClaim claim, string businessName, PartnerFamilyOffer offer) => SendAsync(
+        [member.Email],
+        "Claim your family vault",
+        [
+            $"{Show(businessName)} gives you a JAM Vault family vault {Describe(offer)}. It is for you and up to " +
+            $"{AccountPlanPrices.FamilyMembersIncluded - 1} other people, to keep your own passwords in.",
+            "It is separate from your work vault. You will use your own personal email address for it.",
+            "Your employer can see that you have claimed a family vault, but never your personal email address or " +
+            "anything you keep in it.",
+            $"This link is only for you. It works once, for {PartnerFamilyTokenable.DaysToClaim} days.",
+        ],
+        "Claim your family vault",
+        GetFamilyUrl("family-vault-claim", new PartnerFamilyTokenable(claim)));
+
+    public Task SendFamilyAlreadyClaimedAsync(PartnerMember member, string businessName) => SendAsync(
+        [member.Email],
+        "You have already claimed your family vault",
+        [
+            $"Someone asked for a new link to claim the family vault that comes with your job at {Show(businessName)}.",
+            "You already have one, so there is nothing to do. Sign in to JAM Vault with the personal email address you " +
+            "chose.",
+        ]);
+
+    public Task SendUseFamilyOfferAsync(
+        User user, PartnerFamilyClaim claim, Guid familyId, string businessName, PartnerFamilyOffer offer)
+    {
+        var token = new PartnerFamilyTokenable(claim) { FamilyId = familyId, OwnerId = user.Id };
+        return SendAsync(
+            [user.Email],
+            "Use your work offer for your family vault",
+            [
+                $"{Show(businessName)} gives its staff a family vault {Describe(offer)}. Someone who works there asked " +
+                "to use that for the family vault you already have.",
+                "Nothing you keep in it changes, and your employer cannot see it or this email address.",
+                "If you did not ask for this, you can ignore this email.",
+            ],
+            "Use the offer",
+            GetFamilyUrl("family-vault-offer", token));
+    }
+
+    public Task SendFamilyTermsChangedAsync(IReadOnlyList<string> ownerEmails, PartnerFamilyOffer offer,
+        DateTime? validUntil, int? seats, bool paid)
+    {
+        if (offer == PartnerFamilyOffer.Free)
+        {
+            return SendAsync(ownerEmails, "Your family vault is free",
+            [
+                "Your JAM Vault family vault is now free, because of your job. You do not need to do anything.",
+            ]);
+        }
+
+        var ended = offer == PartnerFamilyOffer.None;
+        var percentOff = PartnerFamilyTerms.GetPercentOff(offer);
+        var price = AccountPlanPrices.GetYearly(AccountPlanType.Family, seats, percentOff)!.Value
+            .ToString("0.00", CultureInfo.InvariantCulture);
+        var end = validUntil!.Value.ToString("d MMMM yyyy", CultureInfo.GetCultureInfo("en-GB"));
+        return SendAsync(ownerEmails,
+            ended ? "Your family vault is yours to keep" : "Your family vault offer has changed",
+            [
+                ended
+                    ? "Your JAM Vault family vault no longer comes with your job. It is still yours, and nothing in it " +
+                      "changes."
+                    : "Your JAM Vault family vault is now half price, because of your job.",
+                (ended, paid) switch
+                {
+                    (true, true) => $"We have added {PartnerFamilyClaim.FreeDaysAfterOffer} free days to the time you " +
+                        $"paid for, so it now runs until {end}.",
+                    (false, true) => $"You have paid until {end}.",
+                    _ => $"It is free until {end}.",
+                },
+                $"After that it costs £{price} a year if you want to carry on, which is {percentOff}% off. You will not " +
+                "be charged unless you choose to continue.",
+                "If you do not continue, you can still see, copy and export what is in it, but not add or change anything.",
+            ]);
+    }
+
+    private static string Describe(PartnerFamilyOffer offer) =>
+        offer == PartnerFamilyOffer.Free ? "for free" : "at half price";
+
+    private string GetFamilyUrl(string page, PartnerFamilyTokenable token) =>
+        $"{globalSettings.BaseServiceUri.VaultWithHash}/{page}?token={Uri.EscapeDataString(familyTokenFactory.Protect(token))}";
 
     public static string GetMembersUrl(IGlobalSettings globalSettings, PartnerBusiness business) =>
         $"{globalSettings.BaseServiceUri.VaultWithHash}/organizations/{business.OrganizationId}/members";
