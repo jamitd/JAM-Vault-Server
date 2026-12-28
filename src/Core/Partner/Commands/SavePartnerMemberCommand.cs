@@ -283,8 +283,13 @@ public class SavePartnerMemberCommand(
     private static void UpdateStatus(
         PartnerContext context, PartnerMember member, SavePartnerMemberRequest request, DateTime now)
     {
-        var leaves = member.Status == PartnerMemberStatus.Active && request.Status == PartnerMemberStatus.Left;
-        var turnsOff = !leaves && member.WorkVault && !request.WorkVault && request.Status == PartnerMemberStatus.Active;
+        // Someone with a leaving date is still here until it comes, so an earlier date is a removal too.
+        var leavesSooner = member.Status == PartnerMemberStatus.Left && !member.HasLeft(now) &&
+            !(request.LeavesAt >= member.LeavesAt);
+        var leaves = request.Status == PartnerMemberStatus.Left &&
+            (member.Status == PartnerMemberStatus.Active || leavesSooner);
+        var turnsOff = !leaves && member.WorkVault && !request.WorkVault &&
+            (request.Status == PartnerMemberStatus.Active || !member.HasLeft(now));
         var isNew = member.Revision == 0;
 
         if (!isNew && (leaves || turnsOff))
