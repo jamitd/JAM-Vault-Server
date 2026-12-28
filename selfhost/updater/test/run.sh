@@ -184,7 +184,9 @@ expect "The broken version is not tried again at night" "$(docker inspect --form
 release 14 "$app3" "$updater2" jam-build.yml
 docker exec -d jam-vault-updater jam-vault update nightly
 wait_until "the update that gets interrupted" journal_is installing
-docker kill jam-vault-updater $APP $DATABASE >/dev/null
+docker kill jam-vault-updater >/dev/null
+# The update may have stopped or removed the app by now, and the power cut still has to reach the database
+docker kill $APP $DATABASE >/dev/null || true
 docker start jam-vault-updater >/dev/null
 wait_until "recovering from the power cut" result_is interrupted
 expect "A power cut during an update loses nothing" "$(field .installed.version) $(saved_data)" "test-11 first file"
