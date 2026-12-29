@@ -80,11 +80,11 @@ public abstract class PartnerTestBase : IClassFixture<PartnerTestFactory>
         return body;
     }
 
-    protected JsonObject Leaver(string name, string role = "user")
+    protected JsonObject Leaver(string name, string role = "user", DateTime? leavesAt = null)
     {
         var body = Staff(name, role);
         body["status"] = "left";
-        body["leavesAt"] = DateTime.UtcNow.AddMinutes(-1).ToString("O");
+        body["leavesAt"] = (leavesAt ?? DateTime.UtcNow.AddMinutes(-1)).ToString("O");
         return body;
     }
 

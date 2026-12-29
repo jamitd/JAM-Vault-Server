@@ -4,6 +4,7 @@ using Bit.Api.IntegrationTest.Helpers;
 using Bit.Core.Auth.Repositories;
 using Bit.Core.Enums;
 using Bit.Core.Partner.Commands;
+using Bit.Core.Partner.Enums;
 using Bit.Core.Partner.Repositories;
 using Bit.Core.Repositories;
 using Xunit;
@@ -171,6 +172,93 @@ public class PartnerStaffControllerTests(PartnerTestFactory factory) : PartnerTe
         Assert.Equal("bulk_limit", (string?)sixth["pending"]!["reason"]);
         Assert.Equal("active", (string?)sixth["status"]);
         Assert.Equal("invited", State(sixth));
+    }
+
+    [Fact]
+    public async Task Leave_ManyDatesBroughtForward_TheRestWaitForAnOwner()
+    {
+        await SetUpBusinessAsync(seats: 40);
+        for (var i = 0; i < 30; i++)
+        {
+            await PutStaffAsync($"stf_{i}", Staff($"person{i}"), HttpStatusCode.OK);
+        }
+
+        for (var i = 0; i <= SavePartnerMemberCommand.BulkLimit; i++)
+        {
+            await PlanLeavingAsync($"stf_{i}", $"person{i}", DateTime.UtcNow.AddDays(30));
+        }
+
+        for (var i = 0; i < SavePartnerMemberCommand.BulkLimit; i++)
+        {
+            Assert.Equal("none", State(await PutStaffAsync($"stf_{i}", Leaver($"person{i}"), HttpStatusCode.OK)));
+        }
+
+        var sixth = await PutStaffAsync("stf_5", Leaver("person5"), HttpStatusCode.Accepted);
+        Assert.Equal("left", (string?)sixth["pending"]!["change"]);
+        Assert.Equal("bulk_limit", (string?)sixth["pending"]!["reason"]);
+        Assert.Equal("invited", State(sixth));
+    }
+
+    [Fact]
+    public async Task Leave_WithADateAlready_OnlyWaitsWhenThePersonWouldLoseTheirVaultSooner()
+    {
+        await SetUpBusinessAsync();
+        await PutStaffAsync("stf_2", Staff("alex"), HttpStatusCode.OK);
+        await JoinAsync("alex");
+        var date = DateTime.UtcNow.AddDays(30);
+        await PlanLeavingAsync("stf_2", "alex", date);
+        foreach (var (id, name) in new[] { ("stf_3", "beth"), ("stf_4", "cara") })
+        {
+            await PutStaffAsync(id, Staff(name), HttpStatusCode.OK);
+            await PutStaffAsync(id, Leaver(name), HttpStatusCode.OK);
+        }
+
+        // The same date with another name, a later date, and a repeat of that request.
+        var renamed = Leaver("alex", leavesAt: date);
+        renamed["name"] = "Alex Renamed";
+        Assert.Null((await PutStaffAsync("stf_2", renamed, HttpStatusCode.OK))["pending"]);
+        var later = Leaver("alex", leavesAt: date.AddDays(1));
+        Assert.Null((await PutStaffAsync("stf_2", later, HttpStatusCode.OK))["pending"]);
+        Assert.Null((await PutStaffAsync("stf_2", later, HttpStatusCode.OK))["pending"]);
+
+        var sooner = await PutStaffAsync("stf_2", Leaver("alex", leavesAt: date), HttpStatusCode.Accepted);
+        Assert.Equal("left", (string?)sooner["pending"]!["change"]);
+        Assert.Equal("ready", State(sooner));
+
+        var withoutVault = Leaver("alex", leavesAt: date.AddDays(1));
+        withoutVault["workVault"] = false;
+        var turnedOff = await PutStaffAsync("stf_2", withoutVault, HttpStatusCode.Accepted);
+        Assert.Equal("work_vault_off", (string?)turnedOff["pending"]!["change"]);
+        Assert.Equal("ready", State(turnedOff));
+
+        // Someone who has already gone has nothing more to lose.
+        await PutStaffAsync("stf_3", Leaver("beth", leavesAt: DateTime.UtcNow.AddDays(-2)), HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Owner_WithALeavingDate_CannotBeRemovedSoonerByThePortalAlone()
+    {
+        await SetUpBusinessAsync();
+        await AddByHandAsync("second", OrganizationUserType.Owner);
+        await PutStaffAsync("stf_2", Staff("second", role: "owner"), HttpStatusCode.OK);
+        var date = DateTime.UtcNow.AddDays(30);
+        await ChangeMemberAsync("stf_2", m =>
+        {
+            m.Status = PartnerMemberStatus.Left;
+            m.LeavesAt = date;
+        });
+
+        var saved = await PutStaffAsync("stf_2", Leaver("second", role: "owner"), HttpStatusCode.Accepted);
+
+        Assert.Equal("owner_removal", (string?)saved["pending"]!["reason"]);
+        Assert.Equal("ready", State(saved));
+    }
+
+    /// <summary>Gives the person a leaving date, as if that had been done a few days ago.</summary>
+    private async Task PlanLeavingAsync(string staffId, string name, DateTime date)
+    {
+        await PutStaffAsync(staffId, Leaver(name, leavesAt: date), HttpStatusCode.OK);
+        await ChangeMemberAsync(staffId, m => m.RemovalDate = DateTime.UtcNow.AddDays(-3));
     }
 
     [Fact]

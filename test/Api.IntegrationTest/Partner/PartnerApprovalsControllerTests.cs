@@ -69,6 +69,28 @@ public class PartnerApprovalsControllerTests(PartnerTestFactory factory) : Partn
     }
 
     [Fact]
+    public async Task EarlierLeavingDate_KeepsTheOldDateWhenRefused_AndLocksTheAccountWhenApproved()
+    {
+        var owner = await SetUpAsync();
+        await AddByHandAsync("second", OrganizationUserType.Owner);
+        await PutStaffAsync("stf_2", Staff("second", role: "owner"), HttpStatusCode.OK);
+        var planned = Leaver("second", role: "owner", leavesAt: DateTime.UtcNow.AddDays(30));
+        await PutStaffAsync("stf_2", planned, HttpStatusCode.Accepted);
+        Assert.True(await ApproveAsync(owner, await GetOnlyRequestAsync(owner)));
+
+        await PutStaffAsync("stf_2", Leaver("second", role: "owner"), HttpStatusCode.Accepted);
+        await SendAnswerAsync(owner, "refuse", await GetOnlyRequestAsync(owner));
+        await SyncAsync();
+        var refused = await GetStaffAsync("stf_2");
+        Assert.Null(refused["pending"]);
+        Assert.Equal("ready", State(refused));
+
+        await PutStaffAsync("stf_2", Leaver("second", role: "owner"), HttpStatusCode.Accepted);
+        Assert.True(await ApproveAsync(owner, await GetOnlyRequestAsync(owner), codeOffset: 1));
+        Assert.Equal("locked", State(await GetStaffAsync("stf_2")));
+    }
+
+    [Fact]
     public async Task Approve_ClosingAndNewDomain()
     {
         var owner = await SetUpAsync();
